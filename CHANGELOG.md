@@ -1,5 +1,9 @@
 # Lorebound
 
+## 0.3.9
+
+- Quest list update: 7 quests added, 3 removed (4897 in all).
+
 ## 0.3.8
 
 - **Riding has its own category**: Learning to Ride, the first-mount quests, Swift as the Wind and An Epic Ride
