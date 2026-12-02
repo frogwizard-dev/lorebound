@@ -1,5 +1,9 @@
 # Lorebound
 
+## 0.3.11
+
+- **Tidier code**: the journal's search reads more plainly inside. Nothing changes in game.
+
 ## 0.3.10
 
 - **Search shows whole quest chains**: a quest that is part of a chain now comes up with the chain's heading,

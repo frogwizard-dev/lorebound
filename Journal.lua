@@ -713,19 +713,17 @@ function Journal:FillQuests(keepScroll)
         for i = 1, math.min(#found, 200) do
             local id = found[i]
             local first = Lore.ChainOf(id)
-            local steps = {}
-            if first and not placed[first] then
-                for _, step in ipairs(Lore.ChainFor(first)) do
+            if not (first and placed[first]) then -- not already listed with its chain
+                local steps = {}
+                for _, step in ipairs(first and Lore.ChainFor(first) or {}) do
                     if matched[step] or Lore.StatusOf(step) ~= Lore.LOCKED then steps[#steps + 1] = step end
                 end
-            end
-            if first and placed[first] then
-                -- already listed with its chain
-            elseif #steps > 1 then
-                placed[first] = true
-                InsertBlock(provider, { first = first, steps = steps, here = {}, matched = matched })
-            else
-                provider:Insert({ id = id, showZone = true })
+                if #steps > 1 then
+                    placed[first] = true
+                    InsertBlock(provider, { first = first, steps = steps, here = {}, matched = matched })
+                else
+                    provider:Insert({ id = id, showZone = true })
+                end
             end
         end
     elseif type(page) == "number" then
