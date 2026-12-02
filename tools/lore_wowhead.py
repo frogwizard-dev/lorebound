@@ -69,6 +69,11 @@ def main():
     now = time.time()
     todo = [qid for qid in ids if str(qid) not in cache
             or (cache[str(qid)] is None and now - cache.get("_missing_at", {}).get(str(qid), 0) > RETRY_MISSING)]
+    if not sys.argv[1:]:
+        # The quests make_lore leaves out as unfinished are out of the list, so asked again each run: one Forever
+        # finishes comes back.
+        from make_lore import NOT_FINISHABLE, placeholders
+        todo += sorted(placeholders() - NOT_FINISHABLE - set(todo))
     print("wowhead: %d to fetch of %d" % (len(todo), len(ids)))
     for done, qid in enumerate(todo, 1):
         try:

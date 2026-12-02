@@ -544,9 +544,13 @@ local function InitQuestRow(row, data)
         row.progress = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         row.progress:SetPoint("RIGHT", -10, -2)
         row.dots = {}
+        row.match = row:CreateTexture(nil, "BACKGROUND") -- a search's own match among its chain's steps
+        row.match:SetAllPoints()
+        row.match:SetColorTexture(1, 0.82, 0.25, 0.09)
         row:SetScript("OnClick", QuestRowClick)
     end
     row.data = data
+    row.match:SetShown(data.match == true)
     local isHead = data.section ~= nil or data.chainHead ~= nil
     local folds = data.chainHead ~= nil or (data.section or 0) ~= 0 -- not "Nothing left to do here"
     row.head:SetShown(isHead)
@@ -674,10 +678,11 @@ local function InsertBlock(provider, block)
     local place = {} -- each step's number in the whole chain (the heading's dots, the quest page's list)
     for i, id in ipairs(Lore.ChainFor(first)) do place[id] = i end
     provider:Insert({ chainHead = first, label = Lore.Name(steps[1]) or "" })
-    if ns.db.foldedChains[first] then return end
+    if ns.db.foldedChains[first] and not block.matched then return end -- a search opens it: the match must show
     for i, id in ipairs(steps) do
         local before = steps[i - 1]
         provider:Insert({ id = id, step = place[id] or i, showZone = not block.here[id] or nil,
+            match = block.matched and block.matched[id] or nil,
             railTop = before and (Lore.StatusOf(before) == Lore.DONE and "done" or "open") or nil,
             railBottom = steps[i + 1] and (Lore.StatusOf(id) == Lore.DONE and "done" or "open") or nil })
     end
@@ -701,7 +706,28 @@ end
 function Journal:FillQuests(keepScroll)
     local provider = CreateDataProvider()
     if page == "search" then
-        for i = 1, math.min(#found, 200) do provider:Insert({ id = found[i], showZone = true }) end
+        -- A quest in a chain brings its whole chain, heading and every step, so a match on a middle step shows
+        -- where it sits; the steps that matched are marked.
+        local matched, placed = {}, {}
+        for i = 1, math.min(#found, 200) do matched[found[i]] = true end
+        for i = 1, math.min(#found, 200) do
+            local id = found[i]
+            local first = Lore.ChainOf(id)
+            local steps = {}
+            if first and not placed[first] then
+                for _, step in ipairs(Lore.ChainFor(first)) do
+                    if matched[step] or Lore.StatusOf(step) ~= Lore.LOCKED then steps[#steps + 1] = step end
+                end
+            end
+            if first and placed[first] then
+                -- already listed with its chain
+            elseif #steps > 1 then
+                placed[first] = true
+                InsertBlock(provider, { first = first, steps = steps, here = {}, matched = matched })
+            else
+                provider:Insert({ id = id, showZone = true })
+            end
+        end
     elseif type(page) == "number" then
         local byStatus = {}
         for _, id in ipairs(Lore.ZoneQuests(page)) do

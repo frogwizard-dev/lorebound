@@ -61,6 +61,22 @@ local function FactionName(id)
     return ok and name or "a faction"
 end
 
+-- An item's name if the game has it (Forever has no global GetItemInfo); one it hasn't loaded yet is asked for and
+-- the page redrawn when it comes.
+local waiting = {}
+local function ItemName(item)
+    local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(item)
+    if name then return name end
+    if not waiting[item] and Item and Item.CreateFromItemID then
+        waiting[item] = true
+        Item:CreateFromItemID(item):ContinueOnItemLoad(function()
+            waiting[item] = nil
+            if QuestPage.IsShown() then QuestPage.Redraw() end -- whichever page shows now may list it
+        end)
+    end
+    return nil
+end
+
 ------------------------------------------------------------------------------
 -- The parchment's contents, laid out top to bottom
 ------------------------------------------------------------------------------
@@ -195,7 +211,7 @@ local function Layout(id, keepScroll)
                     slot.item = item[1]
                     slot.icon:SetTexture(item[5] and ("Interface\\Icons\\" .. item[5])
                         or (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(item[1])) or 134400)
-                    slot.name:SetText(item[3] or (GetItemInfo(item[1])) or ("Item " .. item[1]))
+                    slot.name:SetText(item[3] or ItemName(item[1]) or ("Item " .. item[1]))
                     slot.count:SetText(item[2] > 1 and item[2] or "")
                     local col = (i - 1) % columns
                     slot:ClearAllPoints()
@@ -492,6 +508,10 @@ function QuestPage.Show(id)
     end)
     view.hint:SetText(ns.GamepadUI() and "D-pad up/down: scroll   left/right: the chain\nX: the map   B: back" or "")
     ns.Pad.Mark()
+end
+
+function QuestPage.Redraw()
+    if current then Layout(current, true) end
 end
 
 function QuestPage.Hide()

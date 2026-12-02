@@ -587,6 +587,30 @@ def pulled_numbers():
     return sorted(int(name[6:-4]) for name in names if re.fullmatch(r"issue-[0-9]+\.txt", name))
 
 
+WOWHEAD_CACHE = os.path.join(HERE, "lore_sources", "wowhead_quests.json")  # lore_wowhead.py's
+# Quests in the game's list that no one can finish: Forever's unfinished ones (Wowhead's objective still holds the
+# game's unfilled "$1oa" count, or it has no objective at all and the sources had only a name) and the Collector's
+# Edition gift ("Welcome!", hidden by Questie in the other starting zones). Left in, they would keep a zone's
+# badge out of reach.
+NOT_FINISHABLE = {92454}  # Welcome! (Zephras Isle's Collector's Edition gift)
+
+
+def placeholders():
+    found = set(NOT_FINISHABLE)
+    if not os.path.exists(WOWHEAD_CACHE):
+        return found
+    with open(WOWHEAD_CACHE, encoding="utf-8") as f:
+        cache = json.load(f)
+    for qid, entry in cache.items():
+        if not entry or not qid.isdigit():  # also its bookkeeping (_missing_at)
+            continue
+        objective = " ".join(entry.get("objective") or [])
+        empty = not objective.strip() and not entry.get("needs")
+        if re.search(r"\$\d", objective) or empty or "DISABLED" in (entry.get("name") or "").upper():
+            found.add(int(qid))
+    return found
+
+
 def main():
     if "--close-pulled" in sys.argv:
         close_reports(pulled_numbers())
@@ -623,6 +647,7 @@ def build():
     lua.execute(open(BLACKLIST, encoding="utf-8").read())
     blacklist = lua.eval('QuestieLoader:ImportModule("QuestieQuestBlacklist"):Load()')
     blacklisted = {qid for qid, flag in blacklist.items() if flag is True}
+    blacklisted |= placeholders()
 
     casc = GameFiles()  # the local client's files, or wago.tools's copy of Forever's newest build
     client, _ = db2.read(casc.read_fdid(QUEST_V2))

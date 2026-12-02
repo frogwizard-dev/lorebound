@@ -1,5 +1,15 @@
 # Lorebound
 
+## 0.3.10
+
+- **Search shows whole quest chains**: a quest that is part of a chain now comes up with the chain's heading,
+  its dots and "x of y done", and every step in order. The steps that matched your search are highlighted.
+  Searching "Stolen Silver" used to show only that quest, with a small "After Raptor Thieves" under it.
+- **Unfinished quests removed**: seven quests that can't be done were keeping zone badges out of reach.
+  Zephras Isle had Welcome! (the Collector's Edition gift), Violent Winds (Temp Disabled), Hopping Helpers and
+  Valanaar Vintages. The Darkspear Islands had three Care Package quests.
+- **Fixed**: opening some quest pages with item rewards (The Ancient Hilt) caused an error.
+
 ## 0.3.9
 
 - Quest list update: 7 quests added, 3 removed (4897 in all).
