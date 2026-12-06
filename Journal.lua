@@ -3,7 +3,9 @@ local _, ns = ...
 -- The journal (/lb): zones down the left, each with its own small ring, and on the right the page you
 -- pick. A zone's page has three nested rings over the zone's own map art (the zone, its continent or
 -- group, the whole Lorebound count) and its quests below: in your log, available now, coming up (and
--- what for), done, and the ones you're locked out of with the reason (hidden until asked for). Opening
+-- what for), at a higher level, done, and the ones you're locked out of with the reason (hidden until
+-- asked for). A chain that starts in another zone shows as a stub: its heading says where it starts,
+-- and only its steps here show until it's opened. Opening
 -- a quest shows its objective, the story text from when you last read it, and who gives it, with a
 -- button that shows the quest giver on a map of the zone and puts a map pin link in chat. The overview
 -- is the badge case: every zone's badge, under the continents' crests.
@@ -40,18 +42,23 @@ local searchTimer       -- the search waits for a pause in typing
 local events = CreateFrame("Frame")
 local refreshTimer           -- a coalesced refresh
 
+-- The quest list's sections: Lore's statuses, with coming up split in two. HELD is what waits only on your
+-- level (Lore.IsHeld): the rings' faint arc, and what stands between a silver badge and gold.
+local HELD = 7
 local SECTIONS = {
     { Lore.ACTIVE, "In your quest log" },
     { Lore.AVAILABLE, "Available now" },
     { Lore.LATER, "Coming up" },
+    { HELD, "At a higher level" },
     { Lore.DONE, "Done" },
     { Lore.LOCKED, "Locked out" },
 }
 local SHOWN_BY_FILTER = {
-    todo = { [Lore.ACTIVE] = true, [Lore.AVAILABLE] = true, [Lore.LATER] = true },
+    todo = { [Lore.ACTIVE] = true, [Lore.AVAILABLE] = true, [Lore.LATER] = true, [HELD] = true },
     done = { [Lore.DONE] = true },
-    all = { [Lore.ACTIVE] = true, [Lore.AVAILABLE] = true, [Lore.LATER] = true, [Lore.DONE] = true },
+    all = { [Lore.ACTIVE] = true, [Lore.AVAILABLE] = true, [Lore.LATER] = true, [HELD] = true, [Lore.DONE] = true },
 }
+local GOLD_TEXT, SILVER_TEXT, PLAIN_TEXT = { 1, 0.82, 0.25 }, { 0.8, 0.86, 1 }, { 0.9, 0.9, 0.9 }
 
 ------------------------------------------------------------------------------
 -- Small helpers
@@ -71,6 +78,45 @@ local function Levels(zone)
     if not low then return "" end
     if low == high then return ("Level %d"):format(low) end
     return ("Levels %d-%d"):format(low, high)
+end
+
+-- The section a quest is listed in.
+local function Section(id)
+    local state = Lore.StatusOf(id)
+    if state == Lore.LATER and Lore.IsHeld(id) then return HELD end
+    return state
+end
+
+-- What's left: "N to go", and how many of the rest wait on your level.
+local function ToGo(done, total, held)
+    local left = math.max(0, total - done - held)
+    if left == 0 and held > 0 then return ("Nothing to do for now  ·  %d at a higher level"):format(held) end
+    local text = ("%d to go"):format(left)
+    if held > 0 then text = text .. ("  ·  %d at a higher level"):format(held) end
+    return text
+end
+
+-- A ring showing counts: the faint arc of what waits on your level (Badge.LaterShare), then the share done.
+local function ShowCounts(ring, done, total, held, animate)
+    ring:SetLater(ns.Badge.LaterShare(total, held or 0))
+    ring:SetProgress(Fraction(done, total), animate)
+end
+
+-- A badge earned, in words: its step and when, its colour, and a second line (what's new since, or what
+-- gold needs). Nil when it isn't earned.
+local function BadgeStatus(kind, value)
+    local Badge = ns.Badge
+    local step, new, _, _, held = Badge.Step(kind, value)
+    if step == 0 then return nil end
+    local at = (step == 2 and Badge.Gilded(kind, value)) or Badge.Earned(kind, value)
+    local text = ("%s, %s"):format(step == 2 and "Gold" or "Silver", at and ("earned " .. date("%d %b %Y", at)) or "earned")
+    local more
+    if new > 0 then
+        more = ("%d new quest%s open to you since it was earned"):format(new, new == 1 and "" or "s")
+    elseif step == 1 then
+        more = ("Gold once the %d at a higher level %s done"):format(held, held == 1 and "is" or "are")
+    end
+    return text, step == 2 and GOLD_TEXT or SILVER_TEXT, more
 end
 
 -- The list's objective texts still hold the game's placeholders ($N for your name...).
@@ -202,16 +248,18 @@ local function ZonesOf(group)
 end
 
 local function ZoneTooltip(owner, zone)
-    local done, total, locked = Lore.Count(zone)
+    local done, total, locked, held = Lore.Count(zone)
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
     GameTooltip:SetText((Lore.Zone(zone)))
     GameTooltip:AddLine(("%d / %d quests  ·  %s"):format(done, total, Percent(done, total)), 1, 1, 1)
+    if held > 0 then GameTooltip:AddLine(("%d at a higher level"):format(held), 0.75, 0.8, 0.9) end
     if locked > 0 then GameTooltip:AddLine(("%d locked out"):format(locked), 0.85, 0.45, 0.45) end
     local levels = Levels(zone)
     if levels ~= "" then GameTooltip:AddLine(levels, 0.7, 0.7, 0.7) end
-    local earned = ns.Badge.Earned("zone", zone)
-    if earned then
-        GameTooltip:AddLine(("%s, earned %s"):format(ns.Badge.Name("zone", zone), date("%d %b %Y", earned)), 1, 0.82, 0.25)
+    local text, color, more = BadgeStatus("zone", zone)
+    if text then
+        GameTooltip:AddLine(("%s: %s"):format(ns.Badge.Name("zone", zone), (text:gsub("^%u", string.lower))), unpack(color))
+        if more then GameTooltip:AddLine(more, 0.75, 0.75, 0.75) end
     end
     GameTooltip:AddLine(Journal:IsPinned(zone) and "Right-click to unpin" or "Right-click to pin it to the top",
         0.55, 0.55, 0.55)
@@ -327,14 +375,14 @@ local function InitNavRow(row, data)
     DrawArt(row.art, uiMap, width, height, true, journal)
     row.arrow:Hide()
     row.ring:Show()
-    local done, total = Lore.Count(data.zone)
-    local closed = total > 0 and done >= total
-    local color = closed and COLORS.gold or COLORS.zone
-    row.ring:Paint(color, 0.35)
-    row.ring:SetGlow(closed)
-    row.ring:SetProgress(Fraction(done, total))
+    local done, total, _, held = Lore.Count(data.zone)
+    local step = ns.Badge.StepOf(done, total, held)
+    row.ring:Paint(step == 2 and COLORS.gold or step == 1 and COLORS.silver or COLORS.zone, 0.35)
+    row.ring:SetGlow(step == 2)
+    ShowCounts(row.ring, done, total, held)
     row.pin:SetShown(Journal:IsPinned(data.zone) and not data.pinned)
-    row.name:SetFontObject(closed and "GameFontNormal" or "GameFontHighlight")
+    row.name:SetFontObject(step == 2 and "GameFontNormal" or "GameFontHighlight")
+    if step == 1 then row.name:SetTextColor(unpack(SILVER_TEXT)) end
     row.name:SetPoint("TOPLEFT", 36, -3)
     row.name:SetPoint("RIGHT", row.count, "LEFT", -20, 0)
     row.name:SetText((Lore.Zone(data.zone)))
@@ -364,13 +412,13 @@ function Journal:FillNav()
     end
     frame.navList:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
     ns.Pad.Mark()
-    local done, total = Lore.TotalCount()
+    local done, total, held = Lore.TotalCount()
     frame.overview.count:SetText(("%d / %d  ·  %s"):format(done, total, Percent(done, total)))
     frame.overview.selected:SetShown(page == "overview")
     local rings = frame.overview.rings
-    rings[1]:SetProgress(Fraction(Lore.GroupCount(1)))
-    rings[2]:SetProgress(Fraction(Lore.GroupCount(2)))
-    rings[3]:SetProgress(Fraction(done, total))
+    ShowCounts(rings[1], Lore.GroupCount(1))
+    ShowCounts(rings[2], Lore.GroupCount(2))
+    ShowCounts(rings[3], done, total, held)
 end
 
 local function MarkSelected()
@@ -401,13 +449,21 @@ local function SetHeader(title, subtitle, uiMap, rings, summary, journal)
     local fresh = headerPage ~= key
     headerPage = key
     for i, ring in ipairs(frame.rings) do
-        local counts = rings[i]
+        local counts = rings[i] -- done, total, held
         if fresh then ring:Draw(0) end
-        ring:SetProgress(Fraction(counts[1], counts[2]), true)
+        ShowCounts(ring, counts[1], counts[2], counts[3], true)
     end
     local inner = rings[3]
     frame.rings[3].label:SetText(Percent(inner[1], inner[2]))
-    header.summary:SetText(summary or "")
+    -- The summary as big as fits; without its last part (texts[2]: no locked-out count) if even small won't.
+    local texts = type(summary) == "table" and summary or { summary or "" }
+    local room = (width > 0 and width or ns.db.size[1] - NAV_W - 20) - 264
+    for _, try in ipairs({ { "GameFontNormalLarge", 1 }, { "GameFontNormal", 1 }, { "GameFontNormal", 2 } }) do
+        header.summary:SetFontObject(try[1])
+        header.summary:SetText(texts[try[2]] or texts[1])
+        if header.summary:GetUnboundedStringWidth() <= room then break end
+    end
+    header.summary:SetTextColor(0.95, 0.95, 0.95)
     local today, week = ns.TurnInCounts()
     header.days:SetText(("Today %d  ·  this week %d"):format(today, week))
 end
@@ -451,10 +507,11 @@ end
 Journal.SetStatusIcon, Journal.Summary, Journal.Fill, Journal.TITLE_FONT = SetStatusIcon, Summary, Fill, TITLE_FONT
 Journal.NamesWithTicks = NamesWithTicks
 
--- A heading of the quest list (a section or a chain) folded or unfolded.
+-- A heading of the quest list folded or unfolded: a section, a chain, or a chain's stub opened to the whole
+-- chain and back.
 function Journal:ToggleFold(data)
     if not data then return end
-    local folded, key = ns.db.foldedChains, data.chainHead
+    local folded, key = data.startsIn and ns.db.openChains or ns.db.foldedChains, data.chainHead
     if not key then folded, key = ns.db.foldedSections, data.section end
     if not key or key == 0 then return end
     folded[key] = not folded[key] or nil
@@ -508,6 +565,7 @@ local function InitQuestRow(row, data)
         row.fold:SetPoint("LEFT", 8, -2)
         row.head = row:CreateFontString(nil, "OVERLAY", "GameFontNormalMed3")
         row.head:SetJustifyH("LEFT")
+        row.head:SetWordWrap(false)
         row.rule = row:CreateTexture(nil, "ARTWORK")
         row.rule:SetHeight(1)
         row.rule:SetPoint("LEFT", row.head, "RIGHT", 8, 0)
@@ -560,26 +618,43 @@ local function InitQuestRow(row, data)
     row.fold:SetShown(folds)
     if folds then
         local folded
-        if data.chainHead then folded = ns.db.foldedChains[data.chainHead] else folded = ns.db.foldedSections[data.section] end
+        if data.startsIn then
+            folded = not ns.db.openChains[data.chainHead]
+        elseif data.chainHead then
+            folded = ns.db.foldedChains[data.chainHead]
+        else
+            folded = ns.db.foldedSections[data.section]
+        end
         row.fold:SetTexture(folded and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
     end
     row.head:ClearAllPoints()
     row.head:SetPoint("LEFT", folds and 28 or 10, -2)
+    row.head:SetWidth(0) -- its text's own width (a chain's heading may cut its name short)
     row.progress:SetShown(data.chainHead ~= nil)
     for _, dot in ipairs(row.dots) do dot:Hide() end
     Rail(row.railTop, data.railTop)
     Rail(row.railBottom, data.railBottom)
-    if data.chainHead then -- a chain's heading: its name, a dot for each step, how many are done
+    if data.chainHead then -- a chain's heading: its name, a dot for each step, how many are done (and where it starts)
         row.head:SetFontObject("GameFontHighlight")
         row.head:SetText(data.label)
         local steps = Lore.ChainFor(data.chainHead)
         local done = 0
-        for i, id in ipairs(steps) do
-            local state = Lore.StatusOf(id)
-            if state == Lore.DONE then done = done + 1 end
-            if i <= MAX_DOTS then ChainDot(row, i, state, Lore.IsPassed(id)) end
+        for _, id in ipairs(steps) do
+            if Lore.StatusOf(id) == Lore.DONE then done = done + 1 end
         end
-        row.progress:SetText(("%d of %d done"):format(done, #steps))
+        local progress = ("%d of %d done"):format(done, #steps)
+        if data.startsIn then progress = ("Starts in %s  ·  %s"):format(Lore.Zone(data.startsIn) or "?", progress) end
+        row.progress:SetText(progress)
+        -- Between the name and the count: as many dots as fit (each 13 wide, 10 in from the name), the name cut
+        -- short if even it won't.
+        local width = frame.questList:GetWidth()
+        if width <= 0 then width = ns.db.size[1] - NAV_W - 42 end -- (not laid out yet: as the header guesses)
+        local room = width - 28 - row.progress:GetUnboundedStringWidth() - 18
+        local nameWidth = math.min(row.head:GetUnboundedStringWidth(), math.max(80, room))
+        row.head:SetWidth(nameWidth)
+        for i = 1, math.min(#steps, MAX_DOTS, math.floor((room - nameWidth - 6) / 13)) do
+            ChainDot(row, i, Lore.StatusOf(steps[i]), Lore.IsPassed(steps[i]))
+        end
         return
     end
     if isHead then
@@ -627,10 +702,11 @@ end
 
 -- The chains with a step listed here, each placed once: in the section of its first step not done (a filter that
 -- hides that section: the first shown one any of its steps is in), drawn as its heading and then all its steps in
--- order, joined by a line, the ones in other zones too (a dungeon's chain often starts outside it), as long as two
--- or more are for this character. Returns { [section state] = { block, ... } } and the listed quests the blocks
--- hold (the others stay counted in their own zones).
-local function ChainBlocks(listed, wanted, showLocked)
+-- order, joined by a line, the ones in other zones too, as long as two or more are for this character. A chain
+-- starting in another zone is a stub (Eagle's Fist in Loch Modan, a late step of a chain from The Barrens):
+-- placed by its steps here, and only those shown until it's opened. Returns { [section] = { block, ... } } and
+-- the listed quests the blocks hold (the others stay counted in their own zones).
+local function ChainBlocks(listed, wanted, showLocked, zone)
     local here, order, seen = {}, {}, {}
     for _, id in ipairs(listed) do
         here[id] = true
@@ -640,59 +716,77 @@ local function ChainBlocks(listed, wanted, showLocked)
             order[#order + 1] = chainFirst
         end
     end
-    local placed, held = {}, {}
+    local placed, claimed = {}, {}
     for _, first in ipairs(order) do
         local steps = {}
         for _, id in ipairs(Lore.ChainFor(first)) do
             if here[id] or Lore.StatusOf(id) ~= Lore.LOCKED or showLocked then steps[#steps + 1] = id end
         end
         if #steps > 1 then
+            local start = Lore.Row(Lore.ChainFor(first)[1])[F.zone] -- (whether locked-out steps show or not)
+            local stub = start ~= zone
+            local anchor = steps -- the steps that place it: a stub's own here
+            if stub then
+                anchor = {}
+                for _, id in ipairs(steps) do
+                    if here[id] then anchor[#anchor + 1] = id end
+                end
+            end
             local at = Lore.DONE
-            for _, id in ipairs(steps) do
-                local state = Lore.StatusOf(id)
-                if state ~= Lore.DONE then
-                    at = state
+            for _, id in ipairs(anchor) do
+                local section = Section(id)
+                if section ~= Lore.DONE then
+                    at = section
                     break
                 end
             end
             if not wanted(at) then
                 at = nil
                 for _, section in ipairs(SECTIONS) do
-                    for _, id in ipairs(steps) do
-                        if not at and wanted(section[1]) and Lore.StatusOf(id) == section[1] then at = section[1] end
+                    for _, id in ipairs(anchor) do
+                        if not at and wanted(section[1]) and Section(id) == section[1] then at = section[1] end
                     end
                 end
             end
-            if at then
+            if at and #anchor > 0 then
                 placed[at] = placed[at] or {}
-                table.insert(placed[at], { first = first, steps = steps, here = here })
-                for _, id in ipairs(steps) do held[id] = here[id] or nil end
+                table.insert(placed[at], { first = first, steps = steps, here = here, anchor = anchor,
+                    startsIn = stub and start or nil })
+                for _, id in ipairs(steps) do claimed[id] = here[id] or nil end
             end
         end
     end
-    return placed, held
+    return placed, claimed
 end
 
 local function InsertBlock(provider, block)
     local first, steps = block.first, block.steps
+    local all = Lore.ChainFor(first)
     local place = {} -- each step's number in the whole chain (the heading's dots, the quest page's list)
-    for i, id in ipairs(Lore.ChainFor(first)) do place[id] = i end
-    provider:Insert({ chainHead = first, label = Lore.Name(steps[1]) or "" })
-    if ns.db.foldedChains[first] and not block.matched then return end -- a search opens it: the match must show
+    for i, id in ipairs(all) do place[id] = i end
+    provider:Insert({ chainHead = first, label = Lore.Name(steps[1]) or "", startsIn = block.startsIn })
+    if block.startsIn then
+        if not ns.db.openChains[first] then steps = block.anchor end -- a stub: its steps here
+    elseif ns.db.foldedChains[first] and not block.matched then
+        return -- (a search opens it: the match must show)
+    end
+    local after = {} -- each step's next one when the chain is open: a closed stub's line joins only those
+    for i, id in ipairs(block.steps) do after[id] = block.steps[i + 1] end
     for i, id in ipairs(steps) do
-        local before = steps[i - 1]
-        provider:Insert({ id = id, step = place[id] or i, showZone = not block.here[id] or nil,
-            match = block.matched and block.matched[id] or nil,
-            railTop = before and (Lore.StatusOf(before) == Lore.DONE and "done" or "open") or nil,
-            railBottom = steps[i + 1] and (Lore.StatusOf(id) == Lore.DONE and "done" or "open") or nil })
+        local before, following = steps[i - 1], steps[i + 1]
+        provider:Insert({ id = id, step = place[id] or i, of = block.startsIn and #all or nil,
+            showZone = not block.here[id] or nil, match = block.matched and block.matched[id] or nil,
+            railTop = before and after[before] == id and (Lore.StatusOf(before) == Lore.DONE and "done" or "open") or nil,
+            railBottom = following and after[id] == following and (Lore.StatusOf(id) == Lore.DONE and "done" or "open") or nil })
     end
 end
 
--- Where a section's entries go: chains by the level of the step you're on, quests by their own.
+-- Where a section's entries go: chains by the level of the step you're on (of a stub's steps here), quests by
+-- their own.
 local function EntryLevel(entry)
-    local id = entry.block and entry.block.steps[1] or entry.id
+    local id = entry.block and entry.block.anchor[1] or entry.id
     if entry.block then
-        for _, step in ipairs(entry.block.steps) do
+        for _, step in ipairs(entry.block.anchor) do
             if Lore.StatusOf(step) ~= Lore.DONE then
                 id = step
                 break
@@ -720,19 +814,19 @@ function Journal:FillQuests(keepScroll)
                 end
                 if #steps > 1 then
                     placed[first] = true
-                    InsertBlock(provider, { first = first, steps = steps, here = {}, matched = matched })
+                    InsertBlock(provider, { first = first, steps = steps, anchor = steps, here = {}, matched = matched })
                 else
                     provider:Insert({ id = id, showZone = true })
                 end
             end
         end
     elseif type(page) == "number" then
-        local byStatus = {}
+        local byStatus = {} -- by section
         for _, id in ipairs(Lore.ZoneQuests(page)) do
-            local state = Lore.StatusOf(id)
-            if state ~= Lore.HIDDEN then
-                byStatus[state] = byStatus[state] or {}
-                table.insert(byStatus[state], id)
+            local section = Section(id)
+            if section ~= Lore.HIDDEN then
+                byStatus[section] = byStatus[section] or {}
+                table.insert(byStatus[section], id)
             end
         end
         local shown = SHOWN_BY_FILTER[ns.db.filter] or SHOWN_BY_FILTER.todo
@@ -744,10 +838,10 @@ function Journal:FillQuests(keepScroll)
                 for _, id in ipairs(byStatus[section[1]] or {}) do listed[#listed + 1] = id end
             end
         end
-        local blocks, held = ChainBlocks(listed, Wanted, ns.db.showLocked)
+        local blocks, held = ChainBlocks(listed, Wanted, ns.db.showLocked, page)
         local asked = {} -- what the list doesn't know, from the game (not for folded sections)
         for _, id in ipairs(listed) do
-            if not ns.db.foldedSections[Lore.StatusOf(id)] then asked[#asked + 1] = id end
+            if not ns.db.foldedSections[Section(id)] then asked[#asked + 1] = id end
         end
         ns.AskRewards(asked)
         for _, section in ipairs(SECTIONS) do
@@ -815,7 +909,7 @@ function Journal:UpdateFilters(byStatus)
         end
         return n
     end
-    local todo = Count(Lore.ACTIVE, Lore.AVAILABLE, Lore.LATER)
+    local todo = Count(Lore.ACTIVE, Lore.AVAILABLE, Lore.LATER, HELD)
     local done = Count(Lore.DONE)
     local counts = { todo = todo, done = done, all = todo + done }
     for key, button in pairs(frame.filters) do
@@ -853,14 +947,15 @@ local function MedalEnter(medal)
     GameTooltip:SetOwner(medal, "ANCHOR_RIGHT")
     local name = ns.Badge.Name(kind, value)
     GameTooltip:SetText(name:sub(1, 1):upper() .. name:sub(2))
-    local earned = ns.Badge.Earned(kind, value)
-    if earned then
-        GameTooltip:AddLine(("Earned %s"):format(date("%d %b %Y", earned)), 1, 0.82, 0.25)
+    local done, total, held = ns.Badge.Counts(kind, value)
+    GameTooltip:AddLine(("%d / %d quests in this %s"):format(done, total, kind == "group" and "continent" or "journal"), 1, 1, 1)
+    if held > 0 then GameTooltip:AddLine(("%d at a higher level"):format(held), 0.75, 0.8, 0.9) end
+    local text, color, more = BadgeStatus(kind, value)
+    if text then
+        GameTooltip:AddLine(text, unpack(color))
+        if more then GameTooltip:AddLine(more, 0.75, 0.75, 0.75) end
     else
-        local done, total
-        if kind == "group" then done, total = Lore.GroupCount(value) else done, total = Lore.TotalCount() end
-        GameTooltip:AddLine(("%d / %d quests: every one for this %s."):format(done, total,
-            kind == "group" and "continent" or "journal"), 1, 1, 1)
+        GameTooltip:AddLine(ns.Badge.RULE, 0.75, 0.75, 0.75, true)
     end
     GameTooltip:Show()
 end
@@ -922,18 +1017,18 @@ local function InitWallRow(row, data)
     end
     for i, entry in ipairs(data.zones or data.specials) do
         local medal = Medal(row, i)
-        local name, lit
+        local name, step
         if data.specials then
             medal.special = entry
-            lit = medal.badge:Set(entry[1], entry[2])
+            step = medal.badge:Set(entry[1], entry[2])
             name = ns.Badge.Name(entry[1], entry[2]):gsub("^the ", "")
         else
             medal.zone = entry
-            lit = medal.badge:Set("zone", entry)
+            step = medal.badge:Set("zone", entry)
             name = (Lore.Zone(entry))
         end
         medal.name:SetText(name)
-        medal.name:SetTextColor(lit and 1 or 0.9, lit and 0.82 or 0.9, lit and 0.25 or 0.9)
+        medal.name:SetTextColor(unpack(step == 2 and GOLD_TEXT or step == 1 and SILVER_TEXT or PLAIN_TEXT))
         medal:Show()
     end
 end
@@ -944,8 +1039,8 @@ function Journal:FillWall(keepScroll)
     if not width or width < MEDAL_W then width = ns.db.size[1] - NAV_W - 50 end -- not laid out yet (first open)
     local perRow = math.max(1, math.floor((width - 8) / MEDAL_W))
     local order = {} -- the badge case in order, for the inspector's arrows
-    local earned, all = ns.Badge.Count()
-    provider:Insert({ title = "Crests", count = ("%d of %d zone badges"):format(earned, all) })
+    local earned, gold, all = ns.Badge.Count()
+    provider:Insert({ title = "Crests", count = ("%d of %d zone badges, %d gold"):format(earned, all, gold) })
     provider:Insert({ specials = SPECIALS })
     for _, special in ipairs(SPECIALS) do order[#order + 1] = special end
     local function Add(group)
@@ -1009,30 +1104,33 @@ function Journal:Draw(keepScroll)
     end
     frame.questList:SetPoint("TOPLEFT", frame.header, "BOTTOMLEFT", 0, type(page) == "number" and -34 or -6)
 
-    local allDone, allTotal = Lore.TotalCount()
+    local allDone, allTotal, allHeld = Lore.TotalCount()
     if type(page) == "number" then
         local zone = page
         local name, group, uiMap, journal = Lore.Zone(zone)
-        local done, total, locked = Lore.Count(zone)
-        local groupDone, groupTotal = Lore.GroupCount(group)
+        local done, total, locked, held = Lore.Count(zone)
+        local groupDone, groupTotal, groupHeld = Lore.GroupCount(group)
         local groupName = Lore.Groups()[group] or "Other"
         Legend(1, COLORS.zone, ("%s  |cffffffff%d / %d|r"):format(name, done, total))
         Legend(2, COLORS.group, ("%s  |cffffffff%d / %d|r"):format(groupName, groupDone, groupTotal))
         Legend(3, COLORS.total, ("Lorebound  |cffffffff%d / %d|r"):format(allDone, allTotal))
         local summary
-        if total > 0 and done >= total then
+        local step = ns.Badge.StepOf(done, total, held)
+        if step == 2 then
             summary = "|cffffd040Complete!|r"
+        elseif step == 1 then
+            summary = ("|cffc8d4f0Done for now|r  ·  %d at a higher level"):format(held)
         else
-            summary = ("%d to go"):format(total - done)
+            summary = ToGo(done, total, held)
         end
-        if locked > 0 then summary = summary .. ("  ·  |cffd97373%d locked out|r"):format(locked) end
+        if locked > 0 then summary = { summary .. ("  ·  |cffd97373%d locked out|r"):format(locked), summary } end
         local levels = Levels(zone)
         SetHeader(name, groupName .. (levels ~= "" and ("  ·  " .. levels) or ""), uiMap,
-            { { done, total }, { groupDone, groupTotal }, { allDone, allTotal } }, summary, journal)
+            { { done, total, held }, { groupDone, groupTotal, groupHeld }, { allDone, allTotal, allHeld } }, summary, journal)
         self:FillQuests(keepScroll)
     else
-        local ekDone, ekTotal = Lore.GroupCount(1)
-        local kalDone, kalTotal = Lore.GroupCount(2)
+        local ekDone, ekTotal, ekHeld = Lore.GroupCount(1)
+        local kalDone, kalTotal, kalHeld = Lore.GroupCount(2)
         Legend(1, COLORS.zone, ("Eastern Kingdoms  |cffffffff%d / %d|r"):format(ekDone, ekTotal))
         Legend(2, COLORS.group, ("Kalimdor  |cffffffff%d / %d|r"):format(kalDone, kalTotal))
         Legend(3, COLORS.total, ("Lorebound  |cffffffff%d / %d|r"):format(allDone, allTotal))
@@ -1042,8 +1140,8 @@ function Journal:Draw(keepScroll)
             local shown = #found > 200 and ("%d (the first 200 shown)"):format(#found) or tostring(#found)
             title, subtitle = "Search", ('"%s": %s quest%s'):format(searchText, shown, #found == 1 and "" or "s")
         end
-        SetHeader(title, subtitle, nil, { { ekDone, ekTotal }, { kalDone, kalTotal }, { allDone, allTotal } },
-            ("%d to go"):format(allTotal - allDone))
+        SetHeader(title, subtitle, nil, { { ekDone, ekTotal, ekHeld }, { kalDone, kalTotal, kalHeld },
+            { allDone, allTotal, allHeld } }, ToGo(allDone, allTotal, allHeld))
         if page == "search" then self:FillQuests(keepScroll) else self:FillWall(keepScroll) end
     end
 end
@@ -1120,7 +1218,6 @@ local function BuildInspect()
     flash:SetBlendMode("ADD")
     flash:SetSize(INSPECT_SIZE * 1.8, INSPECT_SIZE * 1.8)
     flash:SetPoint("CENTER", view.badge, "CENTER")
-    flash:SetVertexColor(1, 0.85, 0.4)
     flash:SetAlpha(0)
     local burst = flash:CreateAnimationGroup()
     local bloom = burst:CreateAnimation("Scale")
@@ -1132,7 +1229,7 @@ local function BuildInspect()
     fade:SetFromAlpha(0.8)
     fade:SetToAlpha(0)
     fade:SetDuration(0.7)
-    view.ring, view.pop, view.spring, view.burst = ring, pop, spring, burst
+    view.ring, view.pop, view.spring, view.burst, view.flash = ring, pop, spring, burst, flash
 
     view.title = view:CreateFontString(nil, "OVERLAY", TITLE_FONT)
     view.title:SetPoint("TOPLEFT", view.badge, "TOPRIGHT", 40, -10)
@@ -1141,6 +1238,8 @@ local function BuildInspect()
     view.title:SetTextColor(1, 0.82, 0.25)
     view.when = view:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     view.when:SetPoint("TOPLEFT", view.title, "BOTTOMLEFT", 0, -10)
+    view.when:SetPoint("RIGHT", view, "RIGHT", -24, 0) -- long ones wrap
+    view.when:SetJustifyH("LEFT")
     view.what = view:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     view.what:SetPoint("TOPLEFT", view.when, "BOTTOMLEFT", 0, -16)
     view.what:SetPoint("RIGHT", view, "RIGHT", -24, 0)
@@ -1182,27 +1281,35 @@ local function BuildInspect()
 end
 
 local RING_COLORS = { zone = COLORS.zone, group = COLORS.group, seal = COLORS.total }
+-- By step (silver, gold): the ring, the light behind the badge, and the turn-in's fanfare (Toast.lua) for a
+-- zone and for a crest or the Seal.
+local STEP_LOOKS = {
+    { ring = COLORS.silver, light = { 0.72, 0.84, 1 }, sounds = { "UI_EPICLOOT_TOAST", "UI_WORLDQUEST_COMPLETE" } },
+    { ring = COLORS.gold, light = { 1, 0.78, 0.32 }, sounds = { "UI_WORLDQUEST_COMPLETE", "UI_LEGENDARY_LOOT_TOAST" } },
+}
 
--- The opening, from an empty ring: it fills to the badge's share (all the way, gold, for one earned),
--- then pops and the badge springs out of it.
-local function PlayOpening(view, kind, share, earned)
+-- The opening, from an empty ring: it fills to the badge's share (silver: past the faint arc of what waits on
+-- your level; gold: all the way), then pops and the badge springs out of it.
+local function PlayOpening(view, kind, share, step, later)
     local ring, badge = view.ring, view.badge
+    local look = STEP_LOOKS[step]
     view.pop:Stop()
     view.spring:Stop()
     view.burst:Stop()
     badge:SetAlpha(0)
-    ring:Paint(earned and COLORS.gold or RING_COLORS[kind], 0.3)
+    ring:Paint(look and look.ring or RING_COLORS[kind], 0.3)
     ring:SetGlow(false)
+    ring:SetLater(step == 2 and 0 or later)
     ring:SetProgress(0)
     ring:SetAlpha(1)
     ring:Show()
-    ring:SetProgress(earned and 1 or share, true, function()
-        if earned then
+    ring:SetProgress(step == 2 and 1 or share, true, function()
+        if look then
             ring:SetGlow(true)
+            view.flash:SetVertexColor(unpack(look.light))
             view.burst:Play()
-            if ns.db.sound then -- the turn-in's fanfare (Toast.lua): a zone's, or the bigger one for a crest or the Seal
-                PlaySound(kind == "zone" and SOUNDKIT.UI_WORLDQUEST_COMPLETE or SOUNDKIT.UI_LEGENDARY_LOOT_TOAST)
-            end
+            local sound = SOUNDKIT[look.sounds[kind == "zone" and 1 or 2]]
+            if ns.db.sound and sound then PlaySound(sound) end
         end
         view.pop:Play()
         badge:SetAlpha(1)
@@ -1222,21 +1329,27 @@ function Journal:Inspect(entry, quiet)
     local view = frame.inspect
     view.entry = entry
     local kind, value = entry[1], entry[2]
-    local earnedNow = view.badge:Set(kind, value)
+    local step = view.badge:Set(kind, value)
     view.badge.label:SetText("") -- the text beside it says how far along
-    local earnedAt = ns.Badge.Earned(kind, value)
-    local done, total, locked, first, last = ns.Badge.Stats(kind, value)
+    view.badge.new:SetText("")
+    local done, total, locked, first, last, held = ns.Badge.Stats(kind, value)
     local name = ns.Badge.Name(kind, value):gsub("^the ", "")
     view.title:SetText(name)
-    if earnedNow or earnedAt then
-        view.when:SetText(earnedAt and ("Earned " .. DateText(earnedAt)) or "Earned")
-        view.when:SetTextColor(1, 0.82, 0.25)
+    local status, color, more = BadgeStatus(kind, value)
+    if status then
+        view.when:SetText(status)
+        view.when:SetTextColor(unpack(color))
+        view.halo:SetVertexColor(unpack(STEP_LOOKS[step].light))
         view.breathe:Play()
         view.halo:Show()
         view.badge.shine:Show()
     else
         view.badge.shine:Hide()
-        view.when:SetText(("Not earned yet: %d to go"):format(math.max(0, total - done)))
+        if done >= total - held and held > 0 then -- all open done, but most of it waits on your level
+            view.when:SetText("Not earned yet: silver once no more than half wait on your level")
+        else
+            view.when:SetText("Not earned yet: " .. ToGo(done, total, held))
+        end
         view.when:SetTextColor(0.8, 0.8, 0.8)
         view.breathe:Stop()
         view.halo:Hide()
@@ -1253,9 +1366,13 @@ function Journal:Inspect(entry, quiet)
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = ("|cffffd100Quests|r  %d / %d  (%s)"):format(done, total, Percent(done, total))
+    if held > 0 then lines[#lines + 1] = ("|cffc8d4f0At a higher level|r  %d"):format(held) end
     if locked > 0 then lines[#lines + 1] = ("|cffd97373Locked out|r  %d"):format(locked) end
     if first then lines[#lines + 1] = ("|cffffd100First quest here|r  %s"):format(DateText(first)) end
     if last and last ~= first then lines[#lines + 1] = ("|cffffd100Latest|r  %s"):format(DateText(last)) end
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = more and ("|cffbfbfbf%s.|r"):format(more)
+        or ("|cff9a9a9a%s|r"):format(ns.Badge.RULE)
     view.what:SetText(table.concat(lines, "\n"))
     view.open:SetShown(kind == "zone")
     local count = #(frame.badgeOrder or {})
@@ -1263,7 +1380,7 @@ function Journal:Inspect(entry, quiet)
     view.next:SetEnabled(count > 1)
     view.hint:SetText(ns.GamepadUI() and ("D-pad left/right: the next badge   %sB: close"):format(kind == "zone" and "A: open the zone   " or "") or "")
     view:Show()
-    if not quiet then PlayOpening(view, kind, total > 0 and done / total or 0, earnedNow or earnedAt ~= nil) end
+    if not quiet then PlayOpening(view, kind, Fraction(done, total), step, ns.Badge.LaterShare(total, held)) end
     ns.Pad.Mark()
 end
 

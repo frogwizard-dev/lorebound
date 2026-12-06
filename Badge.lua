@@ -3,9 +3,11 @@ local _, ns = ...
 -- Badges, one per zone, like a gym leader's: the zone's own map art in a gold frame shaped by its kind
 -- (a medal for a zone, a shield for a dungeon or battleground, a crest for a raid, a sigil for class and
 -- profession quests, which show their icon instead). Each continent closed earns its crest, and the lot
--- the Lorebound Seal. Earned when the ring closes, and kept: LoreboundCharDB.badges notes the day.
--- Not earned yet: greyed out. Also here: laying a zone's map art out in a frame (DrawArt), which the
--- journal's header, its rows and the badges share.
+-- the Lorebound Seal. Two steps, each kept once earned (LoreboundCharDB.badges and .gilded note the day):
+-- silver when every quest open to you is done, the ones waiting only on your level aside (as long as
+-- they're no more than half of it), and gold when every quest is. A quest opening later (a level up) doesn't
+-- take a badge back: the badge counts it as new. Not earned yet: greyed out. Also here: laying a zone's
+-- map art out in a frame (DrawArt), which the journal's header, its rows and the badges share.
 
 local Badge = {}
 ns.Badge = Badge
@@ -199,27 +201,54 @@ local function KeyOf(kind, value)
     return "seal"
 end
 
-local function Closed(kind, value)
-    local done, total
+-- Done, total and held (coming up only through your level) among the quests a badge covers.
+function Badge.Counts(kind, value)
+    local done, total, held
     if kind == "zone" then
-        done, total = ns.Lore.Count(value)
+        done, total, _, held = ns.Lore.Count(value)
     elseif kind == "group" then
-        done, total = ns.Lore.GroupCount(value)
+        done, total, held = ns.Lore.GroupCount(value)
     else
-        done, total = ns.Lore.TotalCount()
+        done, total, held = ns.Lore.TotalCount()
     end
-    return total > 0 and done >= total, done, total
+    return done, total, held
 end
 
--- Notes every badge whose ring is closed now (after a recount). Returns the keys newly earned.
+-- The step counts reach: 2 (gold) with every quest done, 1 (silver) with every one done but those held,
+-- when they're no more than half, else 0.
+function Badge.StepOf(done, total, held)
+    if total <= 0 then return 0 end
+    if done >= total then return 2 end
+    if held * 2 <= total and done >= total - held then return 1 end
+    return 0
+end
+
+-- The steps in words, wherever a badge not earned yet is explained.
+Badge.RULE = "Silver once every quest open to you is done, as long as no more than half wait on your level; "
+    .. "gold once every one is."
+
+-- A ring's faint arc (its share): the quests waiting on your level, drawn only while silver can be had
+-- without them (no more than half), so the fill meeting the arc always means silver.
+function Badge.LaterShare(total, held)
+    if total <= 0 or held * 2 > total then return 0 end
+    return held / total
+end
+
+-- Notes every badge step reached now (after a recount). Returns the keys of the badges this changed, with
+-- .gold[key] = true for those that turned gold (perhaps silver and gold at once), or nil.
 function Badge.Record()
-    local badges, now, new = ns.charDB.badges, time(), nil
+    local badges, gilded, now, new = ns.charDB.badges, ns.charDB.gilded, time(), nil
     local function Check(kind, value)
         local key = KeyOf(kind, value)
-        if key and not badges[key] and Closed(kind, value) then
-            badges[key] = now
-            new = new or {}
-            new[#new + 1] = key
+        if not key or gilded[key] then return end
+        local step = Badge.StepOf(Badge.Counts(kind, value))
+        if step == 0 or (step == 1 and badges[key]) then return end
+        badges[key] = badges[key] or now
+        new = new or { gold = {} }
+        new[#new + 1] = key
+        if step == 2 then
+            gilded[key] = now
+            new.gold[key] = true
         end
     end
     for zone in ipairs(ns.Lore.Zones()) do Check("zone", zone) end
@@ -229,10 +258,30 @@ function Badge.Record()
     return new
 end
 
--- When a badge was earned (a time), or nil.
+-- When a badge was earned, silver or gold (a time), or nil.
 function Badge.Earned(kind, value)
     local key = KeyOf(kind, value)
     return key and ns.charDB.badges[key]
+end
+
+-- When a badge turned gold, or nil.
+function Badge.Gilded(kind, value)
+    local key = KeyOf(kind, value)
+    return key and ns.charDB.gilded[key]
+end
+
+-- The badge's step: what's been earned, or what the counts reach now if that's more (a ring closed before the
+-- recount that records it). Also how many quests open to you aren't done though it's earned (new since).
+function Badge.Step(kind, value)
+    local done, total, held = Badge.Counts(kind, value)
+    local step = Badge.StepOf(done, total, held)
+    if step < 2 and Badge.Gilded(kind, value) then
+        step = 2
+    elseif step < 1 and Badge.Earned(kind, value) then
+        step = 1
+    end
+    local new = step > 0 and math.max(0, total - held - done) or 0
+    return step, new, done, total, held
 end
 
 function Badge.Name(kind, value)
@@ -242,8 +291,8 @@ function Badge.Name(kind, value)
     return ("the %s %s"):format(name or "?", WORDS[SHAPES[group] or "Medal"])
 end
 
--- For the inspector: done, total and locked out, and the first and latest turn-ins (noted since
--- Lorebound was installed) among the quests the badge covers.
+-- For the inspector: done, total and locked out, the first and latest turn-ins (noted since Lorebound was
+-- installed) and how many are held (coming up only through your level) among the quests the badge covers.
 function Badge.Stats(kind, value)
     local Lore, turned = ns.Lore, ns.charDB.turned
     local zones = {}
@@ -256,10 +305,10 @@ function Badge.Stats(kind, value)
             end
         end
     end
-    local done, total, locked, first, last = 0, 0, 0, nil, nil
+    local done, total, locked, held, first, last = 0, 0, 0, 0, nil, nil
     for _, zone in ipairs(zones) do
-        local zoneDone, zoneTotal, zoneLocked = Lore.Count(zone)
-        done, total, locked = done + zoneDone, total + zoneTotal, locked + zoneLocked
+        local zoneDone, zoneTotal, zoneLocked, zoneHeld = Lore.Count(zone)
+        done, total, locked, held = done + zoneDone, total + zoneTotal, locked + zoneLocked, held + zoneHeld
         for _, id in ipairs(Lore.ZoneQuests(zone)) do
             local at = turned[id]
             if at then
@@ -268,19 +317,22 @@ function Badge.Stats(kind, value)
             end
         end
     end
-    return done, total, locked, first, last
+    return done, total, locked, first, last, held
 end
 
+-- Zone badges earned (silver or gold), gold, and zones with quests for this character.
 function Badge.Count()
-    local earned, all = 0, 0
+    local earned, gold, all = 0, 0, 0
     for zone in ipairs(ns.Lore.Zones()) do
         local _, total = ns.Lore.Count(zone)
         if total > 0 then
             all = all + 1
-            if Badge.Earned("zone", zone) then earned = earned + 1 end
+            local step = Badge.Step("zone", zone)
+            if step > 0 then earned = earned + 1 end
+            if step == 2 then gold = gold + 1 end
         end
     end
-    return earned, all
+    return earned, gold, all
 end
 
 ------------------------------------------------------------------------------
@@ -293,11 +345,17 @@ local function SetShape(badge, shape)
     if badge.shape == shape then return end
     badge.shape = shape
     badge.rim:SetTexture(MEDIA .. "Badge" .. shape)
+    badge.rimLift:SetTexture(MEDIA .. "Badge" .. shape)
     badge.mask:SetTexture(MEDIA .. "Badge" .. shape .. "Mask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 end
 
-local function Paint(badge, earned)
-    local grey = not earned
+-- The rim by step: grey, silver (the gold frame without its colour, cooled, and brightened by rimLift, as
+-- the colour alone can only darken it), gold; and the glow behind it.
+local RIMS = { [0] = { 0.55, 0.55, 0.55 }, { 0.86, 0.9, 1 }, { 1, 1, 1 } }
+local GLOWS = { { 0.7, 0.82, 1, 0.55 }, { 1, 0.8, 0.3, 0.8 } }
+
+local function Paint(badge, step)
+    local grey = step == 0
     local shade = grey and 0.4 or 1
     for _, list in ipairs({ badge.window.tiles or {}, badge.window.overlays or {}, { badge.window.journal } }) do
         for _, tile in ipairs(list) do
@@ -307,14 +365,20 @@ local function Paint(badge, earned)
     end
     badge.icon:SetDesaturated(grey)
     badge.icon:SetVertexColor(grey and 0.45 or 1, grey and 0.45 or 1, grey and 0.45 or 1)
-    badge.rim:SetDesaturated(grey)
-    badge.rim:SetVertexColor(grey and 0.55 or 1, grey and 0.55 or 1, grey and 0.55 or 1)
-    badge.glow:SetShown(earned and true or false)
+    badge.rim:SetDesaturated(step < 2)
+    badge.rim:SetVertexColor(unpack(RIMS[step]))
+    badge.rimLift:SetDesaturated(true)
+    badge.rimLift:SetShown(step == 1)
+    local glow = GLOWS[step]
+    badge.glow:SetShown(glow ~= nil)
+    if glow then badge.glow:SetVertexColor(unpack(glow)) end
 end
 
--- kind: "zone" (value = zone), "group" (value = 1 or 2: a continent's crest) or "seal". asEarned: drawn earned
--- whatever the record says (the toast's closing moment, which a settings test only pretends).
-function Widget:Set(kind, value, asEarned)
+-- kind: "zone" (value = zone), "group" (value = 1 or 2: a continent's crest) or "seal". asStep: drawn at that
+-- step (1 silver, 2 gold) whatever the record says (the toast's closing moment, which a settings test only
+-- pretends). Returns the step drawn. In the middle, how far along a badge not earned yet is; at the corner of
+-- an earned one, "+N" for quests open to you that aren't done (new since it was earned).
+function Widget:Set(kind, value, asStep)
     local size = self:GetWidth()
     local shape, uiMap, icon, journal = "Crest", nil, nil, nil
     if kind == "zone" then
@@ -341,13 +405,14 @@ function Widget:Set(kind, value, asEarned)
         self.window:SetSize(inner, inner)
         ns.DrawArt(self.window, uiMap, inner, inner, true, journal)
     end
-    local closed, done, total = Closed(kind, value)
-    local earned = asEarned or closed or Badge.Earned(kind, value) ~= nil
-    Paint(self, earned)
-    self.earned = earned
-    self.label:SetText(earned and "" or ("%d%%"):format(total > 0 and math.floor(done / total * 100) or 0))
+    local step, new, done, total = Badge.Step(kind, value)
+    if asStep then step, new = asStep, 0 end
+    Paint(self, step)
+    self.step = step
+    self.label:SetText(step == 0 and ("%d%%"):format(total > 0 and math.floor(done / total * 100) or 0) or "")
+    self.new:SetText(new > 0 and ("+%d"):format(new) or "")
     if self.leanArea then self:RefreshTilt() end
-    return earned
+    return step
 end
 
 function ns.NewBadge(parent, size)
@@ -360,7 +425,6 @@ function ns.NewBadge(parent, size)
     badge.glow:SetBlendMode("ADD")
     badge.glow:SetPoint("CENTER")
     badge.glow:SetSize(size * 1.5, size * 1.5)
-    badge.glow:SetVertexColor(1, 0.8, 0.3, 0.8)
     badge.glow:Hide()
 
     -- The window: map art (or an icon) seen through the badge's shape.
@@ -383,9 +447,17 @@ function ns.NewBadge(parent, size)
     badge.over = over
     badge.rim = over:CreateTexture(nil, "OVERLAY")
     badge.rim:SetAllPoints()
+    badge.rimLift = over:CreateTexture(nil, "OVERLAY", nil, 1) -- the rim again, added on: silver's shine
+    badge.rimLift:SetAllPoints()
+    badge.rimLift:SetBlendMode("ADD")
+    badge.rimLift:SetVertexColor(0.36, 0.38, 0.42)
+    badge.rimLift:Hide()
     badge.label = over:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     badge.label:SetPoint("CENTER")
     badge.label:SetShadowOffset(1, -1)
+    badge.new = over:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    badge.new:SetPoint("BOTTOMRIGHT", -size * 0.04, size * 0.06)
+    badge.new:SetShadowOffset(1, -1)
     SetShape(badge, "Medal")
     return badge
 end

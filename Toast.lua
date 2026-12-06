@@ -1,10 +1,12 @@
 local _, ns = ...
 
 -- After each quest turned in: a toast near the top of the screen with the zone's ring ticking up. When a
--- turn-in closes a ring (the zone, its continent or group, or the whole Lorebound count) a bigger banner
--- instead: the ring sweeps shut, a halo bursts, sparks fly out, a fanfare plays and the badge it earns
--- (Badge.lua) takes the ring's place. Our own frame on UIParent, built the first time it's needed;
--- clicking it opens the journal on that zone, dragging it moves where toasts appear (ns.db.toastPoint).
+-- turn-in earns a badge step (Badge.lua) for the zone, its continent or the whole Lorebound count, a bigger
+-- banner instead: the ring sweeps round, a halo bursts, sparks fly out, a fanfare plays and the badge takes
+-- the ring's place. Silver (all done but what waits on your level) sweeps up to the faint arc of those;
+-- gold (all done) sweeps shut. Both at once: one banner, gold. Our own frame on UIParent, built the first
+-- time it's needed; clicking it opens the journal on that zone, dragging it moves where toasts appear
+-- (ns.db.toastPoint).
 
 local Toast = {}
 ns.Toast = Toast
@@ -288,7 +290,6 @@ local function Build()
     rays:SetTexture(ns.MEDIA .. "Spark")
     rays:SetBlendMode("ADD")
     rays:SetSize(230, 230)
-    rays:SetVertexColor(1, 0.82, 0.35)
     rays:SetAlpha(0)
     local open = rays:CreateAnimationGroup()
     local unfold = open:CreateAnimation("Scale")
@@ -333,11 +334,11 @@ local function Build()
         frame.linesIn[i] = group
     end
 
-    -- The border flashing gold at the close, easing back.
+    -- The border flashing gold (or silver) at the close, easing back to its grey.
     frame.flashBorder = function(self, elapsed)
         self.flashed = math.min(1, (self.flashed or 0) + elapsed / 1.4)
-        local k = 1 - self.flashed
-        self:SetBackdropBorderColor(0.32 + 0.68 * k, 0.32 + 0.5 * k, 0.38 - 0.13 * k, 1)
+        local k, to = 1 - self.flashed, self.flashTo
+        self:SetBackdropBorderColor(0.32 + (to[1] - 0.32) * k, 0.32 + (to[2] - 0.32) * k, 0.38 + (to[3] - 0.38) * k, 1)
         if self.flashed >= 1 then self.fx:SetScript("OnUpdate", nil) end
     end
     frame.fx = CreateFrame("Frame", nil, frame)
@@ -375,6 +376,7 @@ local function Layout(big)
     frame.band:SetPoint("CENTER", frame, "LEFT", -band / 2, 0)
     frame.bandAcross:SetOffset((big and 500 or 340) + band, 0)
     local left = big and 128 or 78
+    frame.textWidth = (big and 500 or 340) - left - 12
     frame.title:ClearAllPoints()
     frame.title:SetPoint("TOPLEFT", left, big and -30 or -14)
     frame.title:SetPoint("TOPRIGHT", -12, big and -30 or -14)
@@ -404,10 +406,19 @@ local function Sheen()
     frame.bandSweep:Play()
 end
 
-local function Celebrate(ring)
+-- The light of each step: the flash, the starburst and the border.
+local LIGHTS = {
+    { flash = { 0.85, 0.9, 1 }, rays = { 0.78, 0.86, 1 }, border = { 0.85, 0.9, 1 } },  -- silver
+    { flash = { 1, 0.9, 0.6 }, rays = { 1, 0.82, 0.35 }, border = { 1, 0.82, 0.25 } }, -- gold
+}
+
+local function Celebrate(ring, step)
+    local light = LIGHTS[step] or LIGHTS[2]
     ring:SetGlow(true)
     frame.burst:SetVertexColor(unpack(ring.color))
-    frame.flash:SetVertexColor(1, 0.9, 0.6)
+    frame.flash:SetVertexColor(unpack(light.flash))
+    frame.rays:SetVertexColor(unpack(light.rays))
+    frame.flashTo = light.border
     for _, group in ipairs({ frame.swell, frame.blaze, frame.jolt, frame.raysOpen }) do
         group:Stop()
         group:Play()
@@ -427,38 +438,69 @@ local function Sound(kit)
 end
 
 -- What a toast shows for a zone: its counts, its group's and the whole count (Lore.TurnedIn's shape).
-local function InfoFor(zone, allDone, allTotal)
+local function InfoFor(zone)
     local Lore = ns.Lore
     local _, group = Lore.Zone(zone)
-    local done, total = Lore.Count(zone)
-    local groupDone, groupTotal = Lore.GroupCount(group)
+    local done, total, _, held = Lore.Count(zone)
+    local groupDone, groupTotal, groupHeld = Lore.GroupCount(group)
+    local allDone, allTotal, allHeld = Lore.TotalCount()
     return { zone = zone, group = group, counted = Lore.IN_TOTAL[group], zoneDone = done, zoneTotal = total,
-             groupDone = groupDone, groupTotal = groupTotal, allDone = allDone, allTotal = allTotal }
+             zoneHeld = held, groupDone = groupDone, groupTotal = groupTotal, groupHeld = groupHeld,
+             allDone = allDone, allTotal = allTotal, allHeld = allHeld }
 end
 
-local function Has(list, key)
-    for _, value in ipairs(list or {}) do
-        if value == key then return true end
+-- The step a badge reached by this turn-in (Badge.Record's answer): 0, 1 silver or 2 gold.
+local function StepIn(earned, key)
+    for _, value in ipairs(earned or {}) do
+        if value == key then return earned.gold[key] and 2 or 1 end
     end
-    return false
+    return 0
+end
+
+-- Sets the first of the texts that fits on one line (else the last): the toast's lines don't wrap, and some
+-- zone names are long.
+local function Fit(text, options)
+    for _, option in ipairs(options) do
+        text:SetText(option)
+        if text:GetUnboundedStringWidth() <= frame.textWidth then return end
+    end
+end
+
+local function Capital(text) return text:sub(1, 1):upper() .. text:sub(2) end
+
+-- What waits on your level, for a silver banner's last line.
+local function GoldLine(held)
+    return ("|cffc8d4f0Gold once you've done the %d that wait%s on your level.|r"):format(held, held == 1 and "s" or "")
 end
 
 -- info: Lore.TurnedIn's counts after the turn-in, or nil for a quest the list hasn't got. earned: the
--- badges this turn-in earned (Badge.Record), so a ring closed long ago isn't celebrated again.
+-- badges this turn-in earned (Badge.Record), so a ring closed long ago isn't celebrated again; of those, only
+-- in a zone the turn-in moved (info.moved), so one recorded now but reached before (by a quest going out of
+-- reach, or before the two steps) isn't either.
 function Toast.Show(info, earned)
     if not info or info.zoneTotal == 0 then return end
-    -- A ring closed somewhere else by this turn-in (a quest there counted done with it): that one.
-    if earned and not Has(earned, (ns.Lore.Zone(info.zone))) then
-        for zone, entry in ipairs(ns.Lore.Zones()) do
-            if Has(earned, entry[1]) then
-                info = InfoFor(zone, info.allDone, info.allTotal)
+    local Lore = ns.Lore
+    local moved = info.moved
+    -- The Seal only when the turn-in moved a zone it counts (not a profession's or PvP's).
+    local sealMoved = not moved
+    for zone, entry in ipairs(Lore.Zones()) do
+        if moved and moved[zone] and Lore.IN_TOTAL[entry[2]] then sealMoved = true end
+    end
+    local allStep = sealMoved and StepIn(earned, "seal") or 0
+    local zoneStep = StepIn(earned, (Lore.Zone(info.zone)))
+    local groupStep = StepIn(earned, "group:" .. info.group)
+    -- A badge earned somewhere else by this turn-in (a quest there counted done with it), when nothing here
+    -- outranks it: that zone's, and its continent's crest.
+    if earned and zoneStep + groupStep + allStep == 0 then
+        for zone, entry in ipairs(Lore.Zones()) do
+            if (not moved or moved[zone]) and StepIn(earned, entry[1]) > 0 then
+                info = InfoFor(zone)
+                zoneStep, groupStep = StepIn(earned, entry[1]), StepIn(earned, "group:" .. info.group)
                 break
             end
         end
     end
-    local zoneClosed = Has(earned, (ns.Lore.Zone(info.zone)))
-    local groupClosed = Has(earned, "group:" .. info.group)
-    local allClosed = Has(earned, "seal")
+    local zoneClosed, groupClosed, allClosed = zoneStep > 0, groupStep > 0, allStep > 0
     local closing = zoneClosed or groupClosed or allClosed
     if not closing and not ns.db.toasts and not testing then return end
     if not frame then Build() end
@@ -478,7 +520,7 @@ function Toast.Show(info, earned)
     frame.line2:SetAlpha(1)
     for _, fly in ipairs(frame.sparks) do fly:Stop() end
 
-    local Lore, colors = ns.Lore, ns.COLORS
+    local colors = ns.COLORS
     local zoneName = Lore.Zone(info.zone)
     local groupName = Lore.Groups()[info.group] or ""
     frame.zone = info.zone
@@ -486,37 +528,64 @@ function Toast.Show(info, earned)
     ring:SetGlow(false)
 
     local Badge = ns.Badge
-    local done, outOf, color, sound, badge
+    -- step: the badge step the banner is for; held: the quests waiting on your level, the ring's faint arc.
+    local done, outOf, held, color, sound, badge, step
     if allClosed then
-        done, outOf, color = info.allDone, info.allTotal, colors.total
-        frame.title:SetText("Lorebound!")
-        frame.line1:SetText(("Every one of the %d quests Lorebound counts, done."):format(outOf))
-        frame.line2:SetText(("The last was in %s. You've earned %s."):format(zoneName, Badge.Name("seal")))
-        sound = SOUNDKIT.UI_LEGENDARY_LOOT_TOAST
-        badge = { "seal" }
+        done, outOf, held, step, badge = info.allDone, info.allTotal, info.allHeld or 0, allStep, { "seal" }
+        if step == 2 then
+            frame.title:SetText("Lorebound!")
+            frame.line1:SetText(("Every one of the %d quests Lorebound counts, done."):format(outOf))
+            Fit(frame.line2, { ("The last was in %s. You've earned %s in gold."):format(zoneName, Badge.Name("seal")),
+                ("You've earned %s in gold."):format(Badge.Name("seal")) })
+        else
+            Fit(frame.title, { "Lorebound, done for now!", "Lorebound: silver!" })
+            frame.line1:SetText(("%s is yours in silver."):format(Capital(Badge.Name("seal"))))
+            frame.line2:SetText(GoldLine(held))
+        end
+        color = colors.total
+        sound = step == 2 and SOUNDKIT.UI_LEGENDARY_LOOT_TOAST or SOUNDKIT.UI_WORLDQUEST_COMPLETE
     elseif groupClosed then
-        done, outOf, color = info.groupDone, info.groupTotal, colors.group
-        frame.title:SetText(("%s complete!"):format(groupName))
-        local crest = info.group == 1 or info.group == 2
-        badge = crest and { "group", info.group } or { "zone", info.zone }
-        frame.line1:SetText(crest and ("You've earned %s."):format(Badge.Name("group", info.group))
-            or ("All %d quests in %s."):format(outOf, groupName))
-        frame.line2:SetText(("Lorebound %d / %d"):format(info.allDone, info.allTotal))
-        sound = SOUNDKIT.UI_LEGENDARY_LOOT_TOAST
+        done, outOf, held, step = info.groupDone, info.groupTotal, info.groupHeld or 0, groupStep
+        badge = { "group", info.group }
+        local crest = Badge.Name("group", info.group)
+        if step == 2 then
+            Fit(frame.title, { ("%s complete!"):format(groupName), groupName })
+            frame.line1:SetText(("You've earned %s in gold."):format(crest))
+            frame.line2:SetText(("Lorebound %d / %d"):format(info.allDone, info.allTotal))
+        else
+            Fit(frame.title, { ("%s, done for now!"):format(groupName), ("%s: silver!"):format(groupName) })
+            frame.line1:SetText(("You've earned %s in silver."):format(crest))
+            frame.line2:SetText(GoldLine(held))
+        end
+        color = colors.group
+        sound = step == 2 and SOUNDKIT.UI_LEGENDARY_LOOT_TOAST or SOUNDKIT.UI_WORLDQUEST_COMPLETE
     elseif zoneClosed then
-        done, outOf, color = info.zoneDone, info.zoneTotal, colors.zone
-        frame.title:SetText(("%s complete!"):format(zoneName))
-        frame.line1:SetText(("All %d quests done: %s is yours."):format(outOf, Badge.Name("zone", info.zone)))
-        frame.line2:SetText(("|cffa870ff%s %d / %d|r"):format(groupName, info.groupDone, info.groupTotal))
-        sound = SOUNDKIT.UI_WORLDQUEST_COMPLETE
-        badge = { "zone", info.zone }
+        done, outOf, held, step, badge = info.zoneDone, info.zoneTotal, info.zoneHeld or 0, zoneStep, { "zone", info.zone }
+        local name = Badge.Name("zone", info.zone)
+        if step == 2 then
+            Fit(frame.title, { ("%s complete!"):format(zoneName), zoneName })
+            Fit(frame.line1, { ("All %d quests done: %s is yours in gold."):format(outOf, name),
+                ("%s is yours in gold."):format(Capital(name)) })
+            frame.line2:SetText(("|cffa870ff%s %d / %d|r"):format(groupName, info.groupDone, info.groupTotal))
+        else
+            Fit(frame.title, { ("%s, done for now!"):format(zoneName), ("%s: silver!"):format(zoneName), zoneName })
+            frame.line1:SetText(("%s is yours in silver."):format(Capital(name)))
+            frame.line2:SetText(GoldLine(held))
+        end
+        color = colors.zone
+        sound = step == 2 and SOUNDKIT.UI_WORLDQUEST_COMPLETE or SOUNDKIT.UI_EPICLOOT_TOAST
     else
-        done, outOf, color = info.zoneDone, info.zoneTotal, colors.zone
+        done, outOf, held, color = info.zoneDone, info.zoneTotal, info.zoneHeld or 0, colors.zone
         frame.title:SetText(zoneName)
-        local left = outOf - done
-        frame.line1:SetText(("%d / %d quests  ·  %d to go"):format(done, outOf, left))
+        local left = outOf - done - held
+        local toGo = left > 0 and ("  ·  %d to go"):format(left) or ""
+        local higher = held > 0 and ("  ·  %d at a higher level"):format(held) or ""
+        Fit(frame.line1, { ("%d / %d quests%s%s"):format(done, outOf, toGo, higher),
+            ("%d / %d%s%s"):format(done, outOf, toGo, higher), ("%d / %d quests%s"):format(done, outOf, toGo) })
         frame.line2:SetText(("|cffa870ff%s %d / %d|r"):format(groupName, info.groupDone, info.groupTotal))
     end
+    -- Silver sweeps up to the faint arc and stays its colour; gold sweeps shut and turns gold.
+    local reach = step == 1 and (outOf - held) / outOf or 1
     local finalTitle = frame.title:GetText()
     frame.title:SetTextColor(1, 1, 1)
     if closing then -- until the close: the name of what's closing, and nothing below it yet
@@ -525,6 +594,7 @@ function Toast.Show(info, earned)
         frame.line2:SetAlpha(0)
     end
     ring:Paint(color, 0.25)
+    ring:SetLater(Badge.LaterShare(outOf, held))
     frame.pulse:SetVertexColor(color[1], color[2], color[3])
     ring.label:SetText("")
 
@@ -535,15 +605,16 @@ function Toast.Show(info, earned)
     C_Timer.After(BEAT, function() -- once the toast has arrived, so the eye is on it
         if this ~= shown or not frame:IsShown() then return end
         if closing then
-            ring:SetProgress(1, true, function(closedRing)
-                Celebrate(closedRing)
+            ring:SetProgress(reach, true, function(closedRing)
+                if step == 1 then closedRing:Paint(ns.COLORS.silver, 0.25) end
+                Celebrate(closedRing, step)
                 Sound(sound)
                 frame.title:SetText(finalTitle)
-                frame.title:SetTextColor(1, 0.82, 0.25)
+                if step == 1 then frame.title:SetTextColor(0.86, 0.9, 1) else frame.title:SetTextColor(1, 0.82, 0.25) end
                 frame.titlePop:Play()
                 for _, group in ipairs(frame.linesIn) do group:Play() end
                 -- The badge takes the ring's place.
-                frame.badge:Set(badge[1], badge[2], true)
+                frame.badge:Set(badge[1], badge[2], step)
                 frame.badge:Show()
                 frame.reveal:Play()
                 closedRing:Hide()
@@ -561,7 +632,7 @@ function Toast.Show(info, earned)
 end
 
 -- A pretend turn-in for the settings' test buttons: the toast for the zone you're in (or the first with
--- quests), or with closing the fanfare for closing its ring. Nothing is recorded.
+-- quests), or with closing the fanfare for its gold badge. Nothing is recorded.
 function Toast.Test(closing)
     local Lore = ns.Lore
     if not ns.LoadData() then return end
@@ -574,9 +645,11 @@ function Toast.Test(closing)
         end
     end
     if not zone then return end
-    local info = InfoFor(zone, Lore.TotalCount())
+    local info = InfoFor(zone)
     info.zoneDone = closing and info.zoneTotal or math.max(1, info.zoneDone)
+    if closing then info.zoneHeld = 0 end
+    local name = Lore.Zone(zone)
     testing = true
-    Toast.Show(info, closing and { (Lore.Zone(zone)) } or nil)
+    Toast.Show(info, closing and { name, gold = { [name] = true } } or nil)
     testing = false
 end

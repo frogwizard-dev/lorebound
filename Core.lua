@@ -26,6 +26,7 @@ ns.defaults = {
     collapsed = {},      -- [group] = true: folded in the zone list
     foldedSections = {}, -- [status] = true: a section of the zone's quests folded (Available now, Done...), in every zone
     foldedChains = {},   -- [first quest] = true: a chain folded to its heading
+    openChains = {},     -- [first quest] = true: a chain starting in another zone opened from its stub to every step
     pinned = {},         -- [zone name] = true: pinned to the top of the zone list and the overview
     size = { 980, 640 }, -- the journal's width and height (its resize grip)
     scale = 1,           -- the journal's scale (the grip with Shift held)
@@ -42,7 +43,8 @@ ns.defaults = {
 }
 local CHAR_DEFAULTS = {
     days = {},           -- ["2026-11-21"] = quests turned in that day (the last 30 days)
-    badges = {},         -- [zone name, "group:N" or "seal"] = when its badge was earned (Badge.lua)
+    badges = {},         -- [zone name, "group:N" or "seal"] = when its badge was earned, silver or gold (Badge.lua)
+    gilded = {},         -- [the same keys] = when it turned gold
     met = {},            -- [questID] = true: learned quests this character has met
     turned = {},         -- [questID] = when it was turned in (since Lorebound was installed)
 }
@@ -631,7 +633,13 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         if arg1 ~= ADDON then return end
         events:UnregisterEvent("ADDON_LOADED")
         LoreboundDB = CopyDefaults(ns.defaults, type(LoreboundDB) == "table" and LoreboundDB or {})
-        LoreboundCharDB = CopyDefaults(CHAR_DEFAULTS, type(LoreboundCharDB) == "table" and LoreboundCharDB or {})
+        local char = type(LoreboundCharDB) == "table" and LoreboundCharDB or {}
+        if type(char.badges) == "table" and char.gilded == nil then
+            -- Badges from before there were two steps were earned with every quest done: gold.
+            char.gilded = {}
+            for key, at in pairs(char.badges) do char.gilded[key] = at end
+        end
+        LoreboundCharDB = CopyDefaults(CHAR_DEFAULTS, char)
         ns.db, ns.charDB = LoreboundDB, LoreboundCharDB
         local cutoff = date("%Y-%m-%d", time() - 30 * 86400)
         for day in pairs(ns.charDB.days) do

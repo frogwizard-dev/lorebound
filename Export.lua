@@ -14,7 +14,8 @@ local _, ns = ...
 -- so the site says what the journal says.
 -- learned: quests met in game that the list hasn't got, "id^name^zone^level^status letter", joined by ";".
 -- badges: "zone index:time" (a zone of the list), "z<zone name>:time" (a zone only learned quests made),
--- "g1:time" (a continent's crest) or "s:time" (the Seal), joined by ";".
+-- "g1:time" (a continent's crest) or "s:time" (the Seal), joined by ";": gold, earned at that time, or with
+-- ":s" after it still silver (codes from before the two steps have only gold ones).
 
 local Export = {}
 ns.Export = Export
@@ -72,12 +73,14 @@ function Export.Code()
     for zone, entry in ipairs(Lore.Zones()) do
         if zone <= Lore.listZones then zoneIndex[entry[1]] = zone else learnedZone[entry[1]] = true end
     end
+    local gilded = ns.charDB.gilded
     for key, at in pairs(ns.charDB.badges) do
+        local when = gilded[key] and (":" .. gilded[key]) or (":" .. at .. ":s")
         local index = zoneIndex[key]
-        if index then badges[#badges + 1] = index .. ":" .. at end
-        if learnedZone[key] then badges[#badges + 1] = "z" .. Plain(key):gsub(":", " ") .. ":" .. at end
-        if key == "group:1" or key == "group:2" then badges[#badges + 1] = "g" .. key:sub(-1) .. ":" .. at end
-        if key == "seal" then badges[#badges + 1] = "s:" .. at end
+        if index then badges[#badges + 1] = index .. when end
+        if learnedZone[key] then badges[#badges + 1] = "z" .. Plain(key):gsub(":", " ") .. when end
+        if key == "group:1" or key == "group:2" then badges[#badges + 1] = "g" .. key:sub(-1) .. when end
+        if key == "seal" then badges[#badges + 1] = "s" .. when end
     end
 
     local name = FullName()

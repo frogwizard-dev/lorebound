@@ -15,9 +15,11 @@ const CLASSES = { 1: 'Warrior', 2: 'Paladin', 3: 'Hunter', 4: 'Rogue', 5: 'Pries
   9: 'Warlock', 11: 'Druid' }
 const LETTERS = { a: 'hidden', b: 'done', c: 'active', d: 'available', e: 'later', f: 'locked', g: 'skip' }
 const MARKS = { done: '✓', skip: '✓', active: '?', available: '!', later: '!', locked: '✕' }
+// A zone's sections: the statuses, with coming up split in two (held: waiting only on the character's level).
 const SECTIONS = [['active', 'In your quest log'], ['available', 'Available now'], ['later', 'Coming up'],
-  ['done', 'Done'], ['skip', 'Done by moving past it'], ['locked', 'Locked out']]
-const FILTERS = { todo: ['active', 'available', 'later'], done: ['done', 'skip'], all: ['active', 'available', 'later', 'done', 'skip'] }
+  ['held', 'At a higher level'], ['done', 'Done'], ['skip', 'Done by moving past it'], ['locked', 'Locked out']]
+const FILTERS = { todo: ['active', 'available', 'later', 'held'], done: ['done', 'skip'], all: ['active', 'available', 'later', 'held', 'done', 'skip'] }
+const LEVEL = 12, AFTER = 10, WHILE = 11 // Lore.lua's Why codes for coming up
 const VERSION = /^[0-9a-f]{10}$/
 
 const page = document.getElementById('page')
@@ -90,9 +92,10 @@ function unpack(progress, list) {
     const [id, name, zone, level, letter] = entry.split('^')
     return { id: +id, name, zone, level: +level || null, status: LETTERS[letter] || 'available' }
   })
+  // Each badge earned: gold, or silver with ":s" after it (codes from before the two steps have only gold).
   const earned = new Map((progress.badges ? progress.badges.split(';') : []).map((entry) => {
-    const [key, at] = entry.split(':')
-    return [key, +at]
+    const [key, at, step] = entry.split(':')
+    return [key, { at: +at, silver: step === 's' }]
   }))
   return { ...progress, letters, why, learnt, earned }
 }
@@ -142,27 +145,70 @@ function visible(id, view = shown) {
   return quest === 'both sides' || quest === (side === 'alliance' ? 'the Alliance' : 'the Horde')
 }
 
+// Coming up only through the character's level (Lore.lua's Held): it needs a higher level, or waits on a quest
+// that does (one of several it could follow: held only if every one still open is). The journal sends the
+// reason for every quest coming up. known: answers so far, false while one is being worked out (a loop).
+function isHeld(id, view = shown, known = new Map()) {
+  if (known.has(id)) return known.get(id)
+  known.set(id, false)
+  let result = false
+  const why = statusOf(id, view) === 'later' && view.progress.why.get(id)
+  if (why) {
+    result = why.reason === LEVEL || ((why.reason === AFTER || why.reason === WHILE) && why.a != null && isHeld(why.a, view, known))
+    const any = (view.quests[id] || [])[view.list.field.needsAny] || []
+    if (result && why.reason === AFTER && any.some((need) => Math.abs(need) === why.a)) {
+      result = any.every((need) => {
+        const state = statusOf(Math.abs(need), view)
+        return state === 'hidden' || state === 'locked' || state === 'skip' || isHeld(Math.abs(need), view, known)
+      })
+    }
+  }
+  known.set(id, result)
+  return result
+}
+
+const sectionOf = (id) => (statusOf(id) === 'later' && isHeld(id) ? 'held' : statusOf(id))
+
 function count(view) {
-  const zones = view.zones.map(() => ({ done: 0, total: 0, locked: 0 }))
-  const add = (zoneIndex, status) => {
+  const zones = view.zones.map(() => ({ done: 0, total: 0, locked: 0, held: 0 }))
+  const add = (zoneIndex, status, held) => {
     const tally = zones[zoneIndex]
     if (!tally || status === 'hidden') return
     if (status === 'locked') { tally.locked++; return }
     tally.total++
     if (status === 'done' || status === 'skip') tally.done++
+    if (held) tally.held++
   }
-  for (const id of view.list.ids) if (visible(id, view)) add(view.quests[id][view.list.field.zone] - 1, statusOf(id, view))
-  for (const quest of view.progress ? view.progress.learnt : []) add(view.zones.findIndex((tally) => tally.name === quest.zone), quest.status)
-  const groups = view.list.groups.map(() => ({ done: 0, total: 0 }))
-  const all = { done: 0, total: 0 }
+  const known = new Map()
+  for (const id of view.list.ids) {
+    if (visible(id, view)) add(view.quests[id][view.list.field.zone] - 1, statusOf(id, view), view.progress && isHeld(id, view, known))
+  }
+  for (const quest of view.progress ? view.progress.learnt : []) add(view.zones.findIndex((tally) => tally.name === quest.zone), quest.status, false)
+  const groups = view.list.groups.map(() => ({ done: 0, total: 0, held: 0 }))
+  const all = { done: 0, total: 0, held: 0 }
   zones.forEach((tally, i) => {
     const group = view.zones[i].group
-    groups[group - 1].done += tally.done
-    groups[group - 1].total += tally.total
-    if (IN_TOTAL.has(group)) { all.done += tally.done; all.total += tally.total }
+    for (const key of ['done', 'total', 'held']) {
+      groups[group - 1][key] += tally[key]
+      if (IN_TOTAL.has(group)) all[key] += tally[key]
+    }
   })
   return { zones, groups, all }
 }
+
+// Badge.lua's steps: 2 gold with every quest done, 1 silver with every one done but those waiting on the
+// level (when they're no more than half), else 0.
+function stepOf({ done, total, held }) {
+  if (total <= 0) return 0
+  if (done >= total) return 2
+  if (held * 2 <= total && done >= total - held) return 1
+  return 0
+}
+const RING_COLOR = ['zone', 'silver', 'gold']
+const RULE = 'Silver once every quest open to you is done, as long as no more than half wait on your level; gold once every one is.'
+// A ring's faint arc (Badge.lua's LaterShare): the quests waiting on the level, drawn only while silver can be
+// had without them, so the fill meeting the arc always means silver.
+const laterShare = ({ total, held }) => (total > 0 && held * 2 <= total ? held / total : 0)
 
 function levels(zoneIndex) {
   const found = shown.list.ids.map(row).filter((quest) => field(quest, 'zone') === zoneIndex + 1)
@@ -184,17 +230,20 @@ function zoneArt(zone) {
 }
 const artStyle = (url) => (url ? ` style="--art:url('${esc(url)}')"` : '')
 
-// Rings, outermost first: [{ share, color }], color one of zone, group, total, gold.
+// Rings, outermost first: [{ share, later, color }], color one of zone, group, total, silver, gold; later: the
+// share waiting on the level, a faint arc ending at twelve o'clock.
 function rings(list, size) {
   const width = size * 0.12
   const gap = size * 0.03
   let radius = size / 2 - width / 2
   const middle = size / 2
-  const parts = list.map(({ share, color }) => {
+  const parts = list.map(({ share, later = 0, color }) => {
     const length = 2 * Math.PI * radius
     const arc = Math.max(0, Math.min(1, share)) * length
+    const faint = Math.max(0, Math.min(1, later)) * length
     const circle = (cls, extra) => `<circle class="${cls} c-${color}" cx="${middle}" cy="${middle}" r="${radius}" stroke-width="${width}"${extra}/>`
-    const svg = circle('ring-track', '') + (arc > 0.01
+    const svg = circle('ring-track', '') + (faint > 0.01
+      ? circle('ring-later', ` stroke-dasharray="${faint} ${length}" transform="rotate(${-90 - later * 360} ${middle} ${middle})"`) : '') + (arc > 0.01
       ? circle('ring-fill', ` stroke-dasharray="${arc} ${length}" transform="rotate(-90 ${middle} ${middle})"`) : '')
     radius -= width + gap
     return svg
@@ -222,10 +271,11 @@ function badge(kind, value, size) {
     look = 'icon'
   }
   const { done, total } = badgeCount(kind, value)
-  const earned = isEarned(kind, value)
-  return `<span class="badge shape-${shape} ${look} ${earned ? 'earned' : ''}" style="--size:${size}px${art ? `;--art:url('${esc(art)}')` : ''}">
+  const { step, fresh } = badgeStep(kind, value)
+  const look2 = step ? `earned ${step === 2 ? 'gold' : 'silver'}` : ''
+  return `<span class="badge shape-${shape} ${look} ${look2}" style="--size:${size}px${art ? `;--art:url('${esc(art)}')` : ''}">
     <span class="art"></span><img class="rim" src="/art/badge-${shape}.png" alt="">
-    ${earned ? '' : `<span class="pct">${percent(done, total)}</span>`}</span>`
+    ${step ? (fresh ? `<span class="new" aria-hidden="true">+${fresh}</span>` : '') : `<span class="pct" aria-hidden="true">${percent(done, total)}</span>`}</span>`
 }
 
 function badgeCount(kind, value) {
@@ -235,12 +285,17 @@ function badgeCount(kind, value) {
   return counts.all
 }
 
-function isEarned(kind, value) {
+// A badge's step (Badge.lua's Step): what the code says was earned, or what the counts reach if that's more;
+// fresh: quests open to the character that aren't done though it's earned (new since).
+function badgeStep(kind, value) {
   const progress = shown.progress
-  if (!progress) return false
-  const { done, total } = badgeCount(kind, value)
-  return progress.earned.has(badgeKey(kind, value)) || (total > 0 && done >= total)
+  if (!progress) return { step: 0, fresh: 0 }
+  const tally = badgeCount(kind, value)
+  const kept = progress.earned.get(badgeKey(kind, value))
+  const step = Math.max(stepOf(tally), kept ? (kept.silver ? 1 : 2) : 0)
+  return { step, fresh: step ? Math.max(0, tally.total - tally.held - tally.done) : 0 }
 }
+const isEarned = (kind, value) => badgeStep(kind, value).step > 0
 
 // The code's badge keys (Export.lua): a list zone by its number, a zone only learned quests made by its name.
 function badgeKey(kind, value) {
@@ -272,9 +327,9 @@ function drawSide() {
       <div class="group-zones"${open ? '' : ' hidden'}>`
     for (const [zone, i] of zones) {
       const zoneCount = counts.zones[i]
-      const closed = mine && zoneCount.done >= zoneCount.total
-      html += `<a class="zone-row${closed ? ' closed' : ''}" href="${shown.base}/zone/${i + 1}" data-zone="${i + 1}"${artStyle(zoneArt(zone))}>
-        ${mine ? rings([{ share: fraction(zoneCount.done, zoneCount.total), color: closed ? 'gold' : 'zone' }], 30) : ''}
+      const step = mine ? stepOf(zoneCount) : 0
+      html += `<a class="zone-row${step === 2 ? ' closed' : step === 1 ? ' silver' : ''}" href="${shown.base}/zone/${i + 1}" data-zone="${i + 1}"${artStyle(zoneArt(zone))}>
+        ${mine ? rings([{ share: fraction(zoneCount.done, zoneCount.total), later: laterShare(zoneCount), color: RING_COLOR[step] }], 30) : ''}
         <span class="text"><span class="name">${esc(zone.name)}</span><br><span class="levels">${levels(i)}</span></span>
         <span class="tally">${mine ? `${zoneCount.done} / ${zoneCount.total}` : `${zoneCount.total} quest${zoneCount.total === 1 ? '' : 's'}`}</span></a>`
     }
@@ -353,8 +408,9 @@ function drawOverview() {
     title: esc(progress.name || 'Your character'),
     sub: esc(who) + (progress.realm ? `, ${esc(progress.realm)}` : ''),
     meta: `Exported ${esc(when)}. ${progress.today} turned in that day, ${progress.week} that week.`,
-    ringList: [{ share: fraction(ek.done, ek.total), color: 'zone' }, { share: fraction(kal.done, kal.total), color: 'group' },
-      { share: fraction(counts.all.done, counts.all.total), color: 'total' }],
+    ringList: [{ share: fraction(ek.done, ek.total), later: laterShare(ek), color: 'zone' },
+      { share: fraction(kal.done, kal.total), later: laterShare(kal), color: 'group' },
+      { share: fraction(counts.all.done, counts.all.total), later: laterShare(counts.all), color: 'total' }],
     legend: [['zone', `Eastern Kingdoms ${number(ek.done)} / ${number(ek.total)}`],
       ['group', `Kalimdor ${number(kal.done)} / ${number(kal.total)}`],
       ['total', `Lorebound ${number(counts.all.done)} / ${number(counts.all.total)}, ${percent(counts.all.done, counts.all.total)}`]],
@@ -362,6 +418,7 @@ function drawOverview() {
   // Each group's badges fold away on a phone, where the zone list follows the page.
   const open = window.matchMedia('(min-width: 901px)').matches ? ' open' : ''
   let earned = 0
+  let gold = 0
   let all = 0
   let groupsHtml = ''
   shown.list.groups.forEach((groupName, groupIndex) => {
@@ -370,20 +427,30 @@ function drawOverview() {
     const got = zones.filter((i) => isEarned('zone', i)).length
     all += zones.length
     earned += got
+    gold += zones.filter((i) => badgeStep('zone', i).step === 2).length
     groupsHtml += `<details class="fold"${open}><summary>${esc(groupName)} <span class="muted">${got} of ${zones.length}</span></summary>
       <div class="case">${zones.map((i) => medal('zone', i, `${shown.base}/zone/${i + 1}`)).join('')}</div></details>`
   })
-  html += `<div class="section"><h2>Badges <span class="muted">${earned} of ${all} zones</span></h2>
+  html += `<div class="section"><h2>Badges <span class="muted">${earned} of ${all} zones, ${gold} gold</span></h2>
+    <p class="muted">${RULE}</p>
     <div class="case">${medal('group', 1)}${medal('group', 2)}${medal('seal')}</div>${groupsHtml}</div>`
   page.innerHTML = html
 }
 
 function medal(kind, value, href) {
-  const earned = isEarned(kind, value)
+  const { step, fresh } = badgeStep(kind, value)
   const tag = href ? 'a' : 'div'
-  const { done, total } = badgeCount(kind, value)
-  const title = earned ? 'Earned' : `${done} of ${total} quests`
-  return `<${tag} class="medal${earned ? ' earned' : ''}"${href ? ` href="${href}"` : ''} title="${esc(title)}">
+  const { done, total, held } = badgeCount(kind, value)
+  // As the journal's tooltip has it: what's new since it was earned, else what gold needs.
+  let title = `Not earned yet: ${done} of ${total} quests done`
+  if (step) {
+    const news = `${fresh} new quest${fresh === 1 ? '' : 's'} open to you since it was earned`
+    title = step === 2 ? `Gold: ${fresh ? news : 'every quest done'}`
+      : `Silver: ${fresh ? news : `gold once the ${held} at a higher level ${held === 1 ? 'is' : 'are'} done`}`
+  }
+  title += '.'
+  const label = `${badgeName(kind, value)}. ${title}`
+  return `<${tag} class="medal${step ? ` earned ${step === 2 ? 'gold' : 'silver'}` : ''}"${href ? ` href="${href}"` : ' role="img"'} title="${esc(title)}" aria-label="${esc(label)}">
     ${badge(kind, value, 76)}<span class="label">${esc(badgeName(kind, value))}</span></${tag}>`
 }
 
@@ -444,7 +511,7 @@ function reasonOf(id, status) {
   return 'Coming up.'
 }
 
-function questItem(id, { withZone, step } = {}) {
+function questItem(id, { withZone, step, of, startsIn } = {}) {
   const quest = row(id)
   const status = statusOf(id)
   const reason = status ? reasonOf(id, status) : null
@@ -457,11 +524,12 @@ function questItem(id, { withZone, step } = {}) {
     const done = ['done', 'skip'].includes(statusOf(Math.abs(need)))
     return esc(questName(Math.abs(need))) + (done ? ' (done)' : '')
   })
-  const zone = withZone ? ` <span class="zone-tag">in ${esc(shown.zones[field(quest, 'zone') - 1].name)}</span>` : ''
+  const zone = withZone ? ` <span class="zone-tag">in ${esc(shown.zones[field(quest, 'zone') - 1].name)}</span>`
+    : startsIn ? ` <span class="zone-tag">of a chain starting in ${esc(startsIn)}</span>` : ''
   return `<li class="quest st-${status || 'none'}"><details><summary>
       <span class="mark" aria-label="${esc(status || '')}">${status ? MARKS[status] || '' : ''}</span>
       <span class="lvl">${field(quest, 'level') > 0 ? field(quest, 'level') : ''}</span>
-      <span class="qname">${step ? `<span class="part">Part ${step}</span>` : ''}${questLink(id)}${zone}</span>
+      <span class="qname">${step ? `<span class="part">Part ${step}${of ? ` of ${of}` : ''}</span>` : ''}${questLink(id)}${zone}</span>
       <span class="giver">${esc(giver || '')}</span>
       ${reason || objective ? `<span class="qline">${esc(reason || objective)}</span>` : ''}
     </summary><div class="more">
@@ -474,6 +542,8 @@ function questItem(id, { withZone, step } = {}) {
 
 // The quests in order, each chain's steps gathered at its first one: [id] for a quest alone, or
 // { first, steps: [[id, step, of]] } for a chain (its steps here; others may be elsewhere or done).
+// (A chain alone here comes back as [id, its chain item], for its step and where it starts.) Steps are numbered
+// among those the view shows, as the journal numbers the ones a character can have (Lore.ChainFor).
 function chained(ids) {
   const items = []
   const chains = new Map()
@@ -481,22 +551,62 @@ function chained(ids) {
     const chain = field(row(id), 'chain')
     if (!chain) { items.push([id]); continue }
     if (!chains.has(chain[0])) {
-      const item = { first: chain[0], of: chain[2], steps: [] }
+      const all = chainSteps(chain[0])
+      const item = { first: chain[0], of: all.length || chain[2], all, steps: [] }
       chains.set(chain[0], item)
       items.push(item)
     }
-    chains.get(chain[0]).steps.push([id, chain[1]])
+    const item = chains.get(chain[0])
+    item.steps.push([id, item.all.indexOf(id) + 1 || chain[1]])
   }
-  return items.map((item) => (item.steps && item.steps.length === 1 ? [item.steps[0][0]] : item))
+  return items.map((item) => (item.steps && item.steps.length === 1 ? [item.steps[0][0], item] : item))
 }
 
-function questList(ids) {
+// A chain's quests the view shows, in step order, by its first quest. As in the journal (Lore.ChainFor), when
+// the first is hidden from the character (another race's version, another home's copy), their own quest of the
+// pair outside the chain takes its place: a tauren's Ashenvale Hunt from Thunder Bluff.
+function chainSteps(first) {
+  const list = shown.list
+  if (!list.chainIndex) {
+    list.chainIndex = new Map()
+    for (const id of list.ids) {
+      const chain = list.quests[id][list.field.chain]
+      if (!chain) continue
+      if (!list.chainIndex.has(chain[0])) list.chainIndex.set(chain[0], [])
+      list.chainIndex.get(chain[0]).push([id, chain[1]])
+    }
+    for (const steps of list.chainIndex.values()) steps.sort((a, b) => a[1] - b[1])
+  }
+  const all = (list.chainIndex.get(first) || []).map(([id]) => id)
+  const steps = all.filter((id) => visible(id))
+  const head = all[0]
+  if (head && shown.progress && !visible(head)) {
+    const own = (field(row(head), 'exclusiveTo') || []).filter((other) => row(other) && !field(row(other), 'chain') && !all.includes(other) && visible(other))
+    const pick = own.find((other) => ['done', 'skip'].includes(statusOf(other))) || own[0]
+    if (pick) steps.unshift(pick)
+  }
+  return steps
+}
+
+// A chain starting in another zone says where (Eagle's Fist in Loch Modan, a chain from The Barrens), like the
+// journal's stubs; its first quest's page has the whole chain.
+function questList(ids, zoneNumber) {
+  const startZone = (first) => {
+    const start = field(row(first), 'zone')
+    return zoneNumber && start && start !== zoneNumber ? shown.zones[start - 1] : null
+  }
   return `<ul class="quests">${chained(ids).map((item) => {
-    if (Array.isArray(item)) return questItem(item[0])
+    if (Array.isArray(item)) {
+      const chain = item[1]
+      const elsewhere = chain && chain.of > 1 && startZone(chain.all[0])
+      return questItem(item[0], elsewhere ? { step: chain.steps[0][1], of: chain.of, startsIn: elsewhere.name } : {})
+    }
     const steps = item.steps.sort((a, b) => a[1] - b[1])
-    return `<li class="storyline"><div class="storyline-head">${esc(questName(steps[0][0]))}
-      <span class="muted">a chain of ${item.of} quest${item.of === 1 ? '' : 's'}${steps.length < item.of ? `, ${steps.length} here` : ''}</span></div>
-      <ol class="quests steps">${steps.map(([id, step]) => questItem(id, { step })).join('')}</ol></li>`
+    const elsewhere = item.all.length && startZone(item.all[0])
+    const name = elsewhere ? questLink(item.all[0]) : esc(questName(steps[0][0]))
+    return `<li class="storyline"><div class="storyline-head">${name}
+      <span class="muted">a chain of ${item.of} quest${item.of === 1 ? '' : 's'}${steps.length < item.of ? `, ${steps.length} here` : ''}${elsewhere ? `, starting in ${esc(elsewhere.name)}` : ''}</span></div>
+      <ol class="quests steps">${steps.map(([id, step]) => questItem(id, { step, of: item.of })).join('')}</ol></li>`
   }).join('')}</ul>`
 }
 
@@ -514,9 +624,10 @@ function drawZone(number) {
   let meta = `${esc(group)}${levels(number - 1) ? `, ${levels(number - 1).toLowerCase()}` : ''}`
   if (progress) {
     const groupCount = counts.groups[zone.group - 1]
-    ringList = [{ share: fraction(zoneCount.done, zoneCount.total), color: zoneCount.done >= zoneCount.total && zoneCount.total ? 'gold' : 'zone' },
-      { share: fraction(groupCount.done, groupCount.total), color: 'group' }, { share: fraction(counts.all.done, counts.all.total), color: 'total' }]
-    meta += `. ${zoneCount.done} of ${zoneCount.total} done${zoneCount.locked ? `, ${zoneCount.locked} locked out` : ''}.`
+    ringList = [{ share: fraction(zoneCount.done, zoneCount.total), later: laterShare(zoneCount), color: RING_COLOR[stepOf(zoneCount)] },
+      { share: fraction(groupCount.done, groupCount.total), later: laterShare(groupCount), color: 'group' },
+      { share: fraction(counts.all.done, counts.all.total), later: laterShare(counts.all), color: 'total' }]
+    meta += `. ${zoneCount.done} of ${zoneCount.total} done${zoneCount.held ? `, ${zoneCount.held} at a higher level` : ''}${zoneCount.locked ? `, ${zoneCount.locked} locked out` : ''}.`
   } else {
     meta += `. ${ids.length} quest${ids.length === 1 ? '' : 's'}${storylines < ids.length ? ` in ${storylines} storylines` : ''}${side === 'both' ? ', both sides' : ''}.`
   }
@@ -530,8 +641,8 @@ function drawZone(number) {
     const wanted = new Set([...FILTERS[filter], ...(showLocked ? ['locked'] : [])])
     for (const [key, title] of SECTIONS) {
       if (!wanted.has(key)) continue
-      const list = ids.filter((id) => statusOf(id) === key)
-      if (list.length) html += `<div class="heading">${title} <span class="muted">${list.length}</span></div>${questList(list)}`
+      const list = ids.filter((id) => sectionOf(id) === key)
+      if (list.length) html += `<div class="heading">${title} <span class="muted">${list.length}</span></div>${questList(list, number)}`
     }
     const learnt = progress.learnt.filter((quest) => quest.zone === zone.name && wanted.has(quest.status))
     if (learnt.length) {
@@ -542,7 +653,7 @@ function drawZone(number) {
     }
     if (!html.includes('class="heading"')) html += '<div class="section"><p class="muted">Nothing here for this filter.</p></div>'
   } else {
-    html += questList(ids)
+    html += questList(ids, number)
   }
   page.innerHTML = html
   page.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => {

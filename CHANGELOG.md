@@ -1,5 +1,22 @@
 # Lorebound
 
+## 0.3.13
+
+- **Badges in two steps, silver then gold**: a zone's badge turns silver once every quest open to you is done,
+  so quests far above your level no longer hold it back (as long as they're no more than half the zone's). A
+  level-10 night elf can earn Teldrassil's badge without waiting for Tyrande and Remulos at 60. It turns gold,
+  with a second fanfare, once every quest is done. If both happen on the same turn-in, you get one celebration.
+  Continents' crests and the Lorebound Seal work the same way. Badges you already have are gold.
+- **A badge is never taken back**: when a level up opens a quest, the ring shows the gap again and the badge
+  keeps its step with a "+1" at its corner.
+- **"At a higher level"**: quests that wait only on your level now have their own section under Coming up. They
+  show as a faint arc at a ring's end while silver is within reach, so the fill meeting the arc means silver.
+- **Quest chains from other zones**: a chain that starts somewhere else now shows only its steps in this zone,
+  under a heading that says where it starts. Eagle's Fist in Loch Modan reads "Stepping Stones, starts in The
+  Barrens" with Part 4 of 5 under it, instead of every step from four zones. Click the heading for the whole
+  chain.
+- **The website** shows silver and gold badges, the faint arcs and where a chain starts.
+
 ## 0.3.12
 
 - **One copy of quests given in every starting area or capital**: Camping 101 (one per profession), The

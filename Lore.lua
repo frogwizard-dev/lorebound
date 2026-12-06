@@ -88,9 +88,11 @@ local passed = {}       -- [questID] = true: skipped, counted done, but the game
 local whyCode, whyA, whyB = {}, {}, {}
 local doneCache, reached, active = {}, {}, {}
 local justDone = {}     -- turned in this session: the completed flag can lag behind the event
-local counts = {}       -- [zone] = { total, done, locked }
-local groupCounts = {}  -- [group] = { total, done }
-local total = { 0, 0 }
+local undone            -- a quest counted as not done for one count (Lore.TurnedIn's count from before it)
+local counts = {}       -- [zone] = { total, done, locked, held }
+local groupCounts = {}  -- [group] = { total, done, held }
+local total = { 0, 0, 0 }
+local held = {}         -- [questID] = true or false: coming up only through your level (Lore.IsHeld)
 local levelRange = {}   -- [zone] = { low, high }, for the quests this character can have
 Lore.fresh = false
 
@@ -355,7 +357,7 @@ end
 local function IsDone(id)
     local done = doneCache[id]
     if done == nil then
-        done = justDone[id] or C_QuestLog.IsQuestFlaggedCompleted(id) or false
+        done = id ~= undone and (justDone[id] or C_QuestLog.IsQuestFlaggedCompleted(id)) or false
         doneCache[id] = done
     end
     return done
@@ -694,6 +696,34 @@ Status = function(id)
     return state
 end
 
+-- Coming up only through your level: it needs a higher level, or waits on a quest that does (a chain whose
+-- next step does). The rest of what's coming up you can bring about now: a quest to do first, a reputation, a
+-- skill. The badge's first step (Badge.lua) leaves these out.
+local function Held(id)
+    local known = held[id]
+    if known ~= nil then return known end
+    held[id] = false -- also stops a loop in the links
+    local result = false
+    if Status(id) == LATER then
+        local code, wait = whyCode[id], whyA[id]
+        result = code == LEVEL or ((code == AFTER or code == WHILE) and Held(wait))
+        local any = quests[id][F.needsAny]
+        if result and code == AFTER and Lists(any, wait) then
+            -- One of several quests will do: held only if every one still to be had is.
+            for _, need in ipairs(any) do
+                need = math.abs(need)
+                local state = Settled(need)
+                if state ~= HIDDEN and state ~= LOCKED and not Held(need) then
+                    result = false
+                    break
+                end
+            end
+        end
+    end
+    held[id] = result
+    return result
+end
+
 local function FactionName(factionID)
     local _, name = Standing(factionID)
     return name or "a faction you haven't met"
@@ -742,14 +772,15 @@ function Lore.Refresh()
     wipe(doneCache)
     wipe(reached)
     wipe(levelRange)
+    wipe(held)
     Facts()
     ReadLog()
     for zone in ipairs(zones) do
         local tally = counts[zone]
         if tally then
-            tally[1], tally[2], tally[3] = 0, 0, 0
+            tally[1], tally[2], tally[3], tally[4] = 0, 0, 0, 0
         else
-            counts[zone] = { 0, 0, 0 }
+            counts[zone] = { 0, 0, 0, 0 }
         end
     end
     for id, row in pairs(quests) do
@@ -761,53 +792,84 @@ function Lore.Refresh()
             tally[3] = tally[3] + 1
         elseif state ~= HIDDEN then
             tally[1] = tally[1] + 1
+            if state == LATER and Held(id) then tally[4] = tally[4] + 1 end
         end
     end
     for group = 1, math.max(#groups, OTHER_GROUP) do
         local groupTally = groupCounts[group]
-        if groupTally then groupTally[1], groupTally[2] = 0, 0 else groupCounts[group] = { 0, 0 } end
+        if groupTally then
+            groupTally[1], groupTally[2], groupTally[3] = 0, 0, 0
+        else
+            groupCounts[group] = { 0, 0, 0 }
+        end
     end
-    total[1], total[2] = 0, 0
+    total[1], total[2], total[3] = 0, 0, 0
     for zone, tally in pairs(counts) do
         local group = zones[zone][2]
         local groupTally = groupCounts[group]
-        groupTally[1], groupTally[2] = groupTally[1] + tally[1], groupTally[2] + tally[2]
-        if IN_TOTAL[group] then total[1], total[2] = total[1] + tally[1], total[2] + tally[2] end
+        groupTally[1], groupTally[2], groupTally[3] = groupTally[1] + tally[1], groupTally[2] + tally[2], groupTally[3] + tally[4]
+        if IN_TOTAL[group] then
+            total[1], total[2], total[3] = total[1] + tally[1], total[2] + tally[2], total[3] + tally[4]
+        end
     end
     Lore.fresh = true
 end
 
--- Quest turned in: counted done now (the game's flag can lag), and what changed for the toast.
+-- Quest turned in: counted done now (the game's flag can lag), and what changed for the toast. moved: the zones
+-- whose done count it raised (its own, and others where a quest counted done with it) since the last count, or
+-- with no count yet this session, since one made first without it.
 function Lore.TurnedIn(id)
-    justDone[id] = true
     local row = quests and quests[id]
+    if not row then
+        justDone[id] = true
+        Lore.Refresh()
+        return nil
+    end
+    if not counts[1] then -- no count yet this session: one without this quest (the game may have marked it done)
+        undone = id
+        Lore.Refresh()
+        undone = nil
+    end
+    local before = {}
+    for zone, tally in pairs(counts) do before[zone] = tally[2] end
+    justDone[id] = true
     Lore.Refresh()
-    if not row then return nil end
     local zone = row[F.zone]
     local group = zones[zone][2]
     local tally, groupTally = counts[zone], groupCounts[group]
+    local moved = { [zone] = true }
+    for other, otherTally in pairs(counts) do
+        if otherTally[2] > (before[other] or 0) then moved[other] = true end
+    end
     return {
-        id = id, zone = zone, group = group, counted = IN_TOTAL[group],
-        zoneDone = tally[2], zoneTotal = tally[1], groupDone = groupTally[2], groupTotal = groupTally[1],
-        allDone = total[2], allTotal = total[1],
+        id = id, zone = zone, group = group, counted = IN_TOTAL[group], moved = moved,
+        zoneDone = tally[2], zoneTotal = tally[1], zoneHeld = tally[4],
+        groupDone = groupTally[2], groupTotal = groupTally[1], groupHeld = groupTally[3],
+        allDone = total[2], allTotal = total[1], allHeld = total[3],
     }
 end
 
--- Done, total and locked out for a zone.
+-- Done, total, locked out and held (coming up only through your level, counted in the total) for a zone.
 function Lore.Count(zone)
     local tally = counts[zone]
-    if not tally then return 0, 0, 0 end
-    return tally[2], tally[1], tally[3]
+    if not tally then return 0, 0, 0, 0 end
+    return tally[2], tally[1], tally[3], tally[4]
 end
 
+-- Done, total and held for a group (a continent...).
 function Lore.GroupCount(group)
     local groupTally = groupCounts[group]
-    if not groupTally then return 0, 0 end
-    return groupTally[2], groupTally[1]
+    if not groupTally then return 0, 0, 0 end
+    return groupTally[2], groupTally[1], groupTally[3]
 end
 
 function Lore.TotalCount()
-    return total[2], total[1]
+    return total[2], total[1], total[3]
+end
+
+-- Whether a quest is coming up only through your level (Held).
+function Lore.IsHeld(id)
+    return quests ~= nil and Held(id)
 end
 
 -- The status and, for locked out and later, why (as text).
