@@ -10,7 +10,8 @@ local _, ns = ...
 -- - nextInChain: the quest after it is done.
 -- - untilDone: it was only there until a quest you've now done.
 -- - exclusiveTo: you did the other quest of the pair (only one of them can ever be done), so both count.
---   Except another race's version of a class quest (OtherRacesVersion): not for you, unless you took it.
+--   Except another race's version of a class quest (OtherRacesVersion), or another home's copy of a quest given in
+--   every starting area or capital (OtherHomesCopy): not for you, unless you took it.
 -- (While the later or other quest is only in your log, this one shows as locked out until it's done.)
 --
 -- Locked out, from the list's links (QuestieDB's rules): cut off from later stages for good.
@@ -75,6 +76,7 @@ local zoneByName = {}   -- [name] = zone (outdoor zones win, being first)
 local learnedRow = {}   -- [questID] = true: learned in game, not from the list
 local versionOf = {}    -- [questID] = the first quest of the one race's version it's part of (OtherRacesVersion)
 local versionSteps = {} -- [first quest] = the quests of its version
+local copies = {}       -- [questID] = true: one of the same quest given in several races' homes (OtherHomesCopy)
 local wantText = {}     -- [questID] = true: its Forever text isn't known (Share.lua asks for it)
 local wantRewards = {}  -- [questID] = true: its rewards aren't known (likewise, and Core.lua asks the game)
 local wantChoices = {}  -- [questID] = true: its rewards are known but for any choice (shared from players' logs)
@@ -147,6 +149,21 @@ local function MarkVersions()
     end
 end
 
+-- The same quest given in several races' homes, only one of which can be done (Camping 101 in every starting area,
+-- A Call to Arms in every capital): not a class quest (those are MarkVersions'), with an exclusive partner of its name.
+local function MarkCopies()
+    for id, row in pairs(quests) do
+        if not row[F.classes] and row[F.exclusiveTo] and ANY_HOME[row[F.map]] then
+            for _, other in ipairs(row[F.exclusiveTo]) do
+                if quests[other] and quests[other][F.name] == row[F.name] then
+                    copies[id] = true
+                    break
+                end
+            end
+        end
+    end
+end
+
 local function ZoneNamed(name)
     local zone = zoneByName[name]
     if not zone then
@@ -183,6 +200,7 @@ function Lore.Init(data)
     end
     for id, row in pairs(quests) do Index(id, row) end
     MarkVersions()
+    MarkCopies()
     local learned = ns.db.learned
     for id, entry in pairs(learned) do
         if type(entry) ~= "table" or type(entry[1]) ~= "string" or type(entry[2]) ~= "string" then
@@ -427,6 +445,21 @@ local function OtherRacesVersion(id, row)
     return false
 end
 
+-- Another home's copy (MarkCopies): a dwarf gets Camping 101: Alchemy in Ironforge, not Dolanaar's. Left out, not
+-- counted done, while the copy given in your home is open to you, unless you took this one: it's in your log, you
+-- turned it in (Lorebound saw it), or it's done while yours isn't (the game may mark the whole group done).
+local function OtherHomesCopy(id, row)
+    if not copies[id] or not me.home or me.home[row[F.map]] or active[id] then return false end
+    if (ns.charDB.turned or EMPTY)[id] then return false end
+    for _, other in ipairs(row[F.exclusiveTo]) do
+        local otherRow = quests[other]
+        if copies[other] and otherRow[F.name] == row[F.name] and me.home[otherRow[F.map]] and ForMe(otherRow) then
+            return not IsDone(id) or IsDone(other)
+        end
+    end
+    return false
+end
+
 -- Not to be had: hidden, locked out, or skipped (the game never marked it done, so what needs it can't
 -- follow).
 local function Settled(id)
@@ -546,7 +579,7 @@ local function Work(id, row)
         if not rank then return HIDDEN end
         short = rank < (skill[2] or 0)
     end
-    if OtherRacesVersion(id, row) then return HIDDEN end
+    if OtherRacesVersion(id, row) or OtherHomesCopy(id, row) then return HIDDEN end
 
     -- Prerequisites that rule it out, and the first one still to do.
     local waitFor
@@ -646,8 +679,10 @@ Status = function(id)
     local row = quests[id]
     if not row then return HIDDEN end
     if IsDone(id) then
-        -- Marked done by the game for another race's version you didn't take (Took): not yours either way.
-        local state = versionOf[id] and OtherRacesVersion(id, row) and HIDDEN or DONE
+        -- Marked done by the game for another race's version you didn't take (Took), or another home's copy of
+        -- the one you did: not yours either way.
+        local other = (versionOf[id] and OtherRacesVersion(id, row)) or OtherHomesCopy(id, row)
+        local state = other and HIDDEN or DONE
         status[id] = state
         return state
     end
@@ -846,7 +881,8 @@ function Lore.ChainFor(first)
         if Status(id) ~= HIDDEN then steps[#steps + 1] = id end
     end
     local head = all[1]
-    if head and versionOf[head] and Status(head) == HIDDEN then -- another race's version of the first step
+    -- Another race's version of the first step, or another home's copy: yours in its place.
+    if head and (versionOf[head] or copies[head]) and Status(head) == HIDDEN then
         local own, inChain = nil, {}
         for _, id in ipairs(all) do inChain[id] = true end
         for _, other in ipairs(quests[head][F.exclusiveTo] or EMPTY) do

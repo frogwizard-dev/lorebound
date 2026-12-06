@@ -1,5 +1,17 @@
 # Lorebound
 
+## 0.3.12
+
+- **One copy of quests given in every starting area or capital**: Camping 101 (one per profession), The
+  Adventurer, A Call to Arms: The Plaguelands!, the riding quests and others are offered in several homes, and
+  only one copy can ever be done. You now see the copy in your own race's home: a dwarf gets Camping 101: Alchemy
+  in Ironforge, not in Dolanaar as well. Another home's copy still shows if you pick it up there.
+- **Minimum levels for Forever's newest quests**: 189 quests, most of Mount Hyjal's, had none, so they showed as
+  open at any level. Praise, a level-58 quest, showed as open to a level-26 character in Redridge.
+- **Quests filed in the game's own zone**: 36 quests the list placed where their giver stands now sit in the zone
+  the game files them under. Praise (a breadcrumb to Mount Hyjal) moved from Redridge and Thousand Needles to
+  Mount Hyjal, and Alcaz Prison's quests from Dustwallow Marsh and the capitals to Alcaz Prison.
+
 ## 0.3.11
 
 - **Tidier code**: the journal's search reads more plainly inside. Nothing changes in game.

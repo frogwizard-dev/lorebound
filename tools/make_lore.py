@@ -910,7 +910,7 @@ def build():
         area = map_area.get(ui)
         return zones.of(area) if area else None
 
-    placed_by_giver = 0
+    placed_by_giver = placed_by_completist = 0
     for qid, quest in quests.items():
         if qid not in client:
             dropped["not on Forever"] += 1
@@ -926,10 +926,20 @@ def build():
             skip.add(qid)
             continue
         zone = zones.of(quest[ZONE_OR_SORT])
-        if zone is None and not quest[ZONE_OR_SORT]:  # the export gives it no zone at all: where its giver stands
-            started = giver(quest[STARTED_BY])
-            zone = zone_of_map((started[3] if started[1] != 3 else None) or giver(quest[FINISHED_BY])[3])
-            placed_by_giver += zone is not None
+        if zone is None and not quest[ZONE_OR_SORT]:
+            # The export gives it no zone at all: Quest Completist's, the game's own zone for it (Praise, a level-58
+            # breadcrumb to Mount Hyjal, is given in Redridge); else where its giver stands.
+            # Only for a normal quest on Forever that isn't a holiday's or a profession's (as for its own quests below).
+            listed = completist.qcQuestDatabase[qid]
+            usable = (listed is not None and listed[4] == 1 and completist.qcQuestHoliday[qid] is None
+                      and completist.qcQuestProfession[qid] is None
+                      and (completist.qcUnavailableQuests is None or completist.qcUnavailableQuests[qid] is None))
+            zone = zones.of(listed[3]) if usable else None
+            placed_by_completist += zone is not None
+            if zone is None:
+                started = giver(quest[STARTED_BY])
+                zone = zone_of_map((started[3] if started[1] != 3 else None) or giver(quest[FINISHED_BY])[3])
+                placed_by_giver += zone is not None
         if zone is None:
             dropped["seasonal or no zone"] += 1
             skip.add(qid)
@@ -1028,7 +1038,8 @@ def build():
                 horde[qid][I["zone"] + 1] = target
             moved += 1
     print("dungeon quests moved from the zone outside to their dungeon", moved)
-    print("quests the export gives no zone, placed where their giver stands", placed_by_giver)
+    print("quests the export gives no zone, placed by Quest Completist's zone", placed_by_completist,
+          "and where their giver stands", placed_by_giver)
 
     # Quest Completist's quests that Zquest hasn't got.
     qc_db = completist.qcQuestDatabase
@@ -1096,6 +1107,18 @@ def build():
             row[I["needsAll"]] = [prereq[qid]]
         rows[qid] = row
         added += 1
+
+    # Zquest leaves some quests' minimum level out (Forever's newest, most of Mount Hyjal's), and a few levels:
+    # Quest Completist's, so a level-58 quest isn't offered at level 1. Where both have one, Zquest's stands.
+    min_filled = level_filled = 0
+    for qid, row in rows.items():
+        if row[I["minLevel"]] is None and min_level[qid]:
+            row[I["minLevel"]] = min_level[qid]
+            min_filled += 1
+        if row[I["level"]] is None and qc_db[qid] is not None and qc_db[qid][2]:
+            row[I["level"]] = qc_db[qid][2]
+            level_filled += 1
+    print("from Quest Completist: minimum levels", min_filled, "levels", level_filled)
 
     # ForeverDungeonJournal: its dungeons' quests go on their dungeon's page (wings on their dungeon's),
     # and the ones the others haven't got are added from it.
