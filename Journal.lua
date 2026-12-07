@@ -119,12 +119,19 @@ local function BadgeStatus(kind, value)
     return text, step == 2 and GOLD_TEXT or SILVER_TEXT, more
 end
 
--- The list's objective texts still hold the game's placeholders ($N for your name...).
+-- Your name, class and race into a quest's text, as the game puts them: the list's objectives and the text you
+-- kept hold the game's placeholders ($N for your name...), the quest pages <name>, <class> and <race>. Class and
+-- race come out in lower case, and both Skyborne races (95, 96) as "skyborne".
 local you -- { name, class, race }, read once
 local function Fill(text)
-    if not text or not text:find("$", 1, true) then return text end
-    you = you or { UnitName("player") or "", (UnitClass("player")) or "", (UnitRace("player")) or "" }
-    return (text:gsub("%$[Bb]", "\n"):gsub("%$[Nn]", you[1]):gsub("%$[Cc]", you[2]):gsub("%$[Rr]", you[3]))
+    if not text or not text:find("[%$<]") then return text end
+    if not you then
+        local race, _, raceID = UnitRace("player")
+        you = { UnitName("player") or "", ((UnitClass("player")) or ""):lower(),
+                (raceID == 95 or raceID == 96) and "skyborne" or (race or ""):lower() }
+    end
+    return (text:gsub("%$[Bb]", "\n"):gsub("%$[Nn]", you[1]):gsub("<name>", you[1]):gsub("%$[Cc]", you[2])
+        :gsub("<class>", you[2]):gsub("%$[Rr]", you[3]):gsub("<race>", you[3]))
 end
 
 local function QuestColor(id, state)

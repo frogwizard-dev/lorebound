@@ -341,6 +341,27 @@ def reveal(casc):
 VERIFIED = os.path.join(REPORTS, ".verified.json")
 TEXT_FIELDS = {"d": "description", "o": "objective", "c": "completion", "p": "progress"}  # an LT1 line's field
 QUEST_ID = re.compile(r"[1-9][0-9]{0,6}")  # ASCII digits only ("²".isdigit() is True)
+# The game fills in $c (class) and $r (race) before the quest window shows the text, always in lower case, so a
+# player's copy says "My time is short, druid, for..." where Classic has "$c". Where a lower-case class or race
+# is how the reader is addressed, it was theirs, and the markup goes back in: after a comma ("Well done, young
+# druid.") or opening a sentence ("druid, listen"). A race word before a comma is left alone ("demons, undead,
+# and other monstrosities": "tauren" and "undead" are their own plurals). Measured on Classic's text, where every
+# one is marked, this finds four classes in five and two races in three; the words it changes that Classic didn't
+# mark are nearly all in class quests ("Greetings, warrior."), where the reader's class is that word anyway.
+CLASS_WORDS = "warrior|paladin|hunter|rogue|priest|shaman|mage|warlock|druid"
+RACE_WORDS = "human|dwarf|night elf|gnome|orc|undead|tauren|troll|skyborne"
+ADDRESS_WORDS = ["young", "noble", "brave", "mighty", "great", "fellow", "dear", "my", "little"]
+ADDRESSED = [rule for words, mark, after in ((CLASS_WORDS, "$c", "[.,!?;:]"), (RACE_WORDS, "$r", "[.!?;:]"))
+             for rule in (
+    (re.compile(r"(, (?:(?:%s) )?)(?:%s)(?=%s)" % ("|".join(ADDRESS_WORDS), words, after)), r"\1" + mark),
+    (re.compile(r"((?:^|\$B|[.!?] +)\"?(?:(?:%s) )?)(?:%s)(?=, )"
+                % ("|".join(w.capitalize() for w in ADDRESS_WORDS), words)), r"\1" + mark))]
+
+
+def readers_markup(text):
+    for pattern, by in ADDRESSED:
+        text = pattern.sub(by, text)
+    return text
 
 
 REWARD_ITEMS = re.compile(r"([1-9][0-9]{0,6}:[1-9][0-9]{0,3}(,[1-9][0-9]{0,6}:[1-9][0-9]{0,3}){0,9})?")
@@ -565,7 +586,7 @@ def pull_reports():
     os.makedirs(REPORTS, exist_ok=True)
     for issue in issues:
         # Split as the report page does (line feeds only): splitlines() would also break on U+2028 and the like.
-        lines = [line.rstrip("\r") for line in issue["body"].split("\n") if line.startswith(("LM1^", "LT1^"))]
+        lines = [line.rstrip("\r") for line in issue["body"].split("\n") if line.startswith(("LM1^", "LT1^", "LR1^"))]
         with open(os.path.join(REPORTS, "issue-%d.txt" % issue["number"]), "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
     print("pulled", len(issues), "approved report issues from", REPORT_REPO)
@@ -1200,7 +1221,7 @@ def build():
         for line in open(os.path.join(REPORTS, name), encoding="utf-8", errors="replace", newline="\n"):
             parts = line.strip().split("^", 3) if line.startswith("LT1^") else line.strip().split("^")
             if len(parts) == 4 and parts[0] == "LT1" and QUEST_ID.fullmatch(parts[1]) and parts[2] in TEXT_FIELDS and parts[3].strip():
-                shared_text.setdefault(int(parts[1]), {})[TEXT_FIELDS[parts[2]]] = parts[3].strip()
+                shared_text.setdefault(int(parts[1]), {})[TEXT_FIELDS[parts[2]]] = readers_markup(parts[3].strip())
                 continue
             if len(parts) == 5 and parts[0] == "LR1" and QUEST_ID.fullmatch(parts[1]):
                 found = reward_line(parts)

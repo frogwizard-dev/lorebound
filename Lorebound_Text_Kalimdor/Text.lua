@@ -1081,7 +1081,7 @@ local pages = {
 [86925]=[=[{r={m=11156,xp=5250},k=false}]=],
 [86926]=[=[{n={{"Satyrweed",5}},r={m=11156,xp=5250},k=false}]=],
 [86927]=[=[{r={it={{236754,1,"Recipe: Distilled Firewater",2,"inv_scroll_06"}},xp=5250},k=false}]=],
-[87288]=[=[{n={{"Soft Nightsaber Pelt",6}},r={it={{280088,1,"Soft Saber Sack",1,"inv_misc_bag_10_blue"}}},k=false}]=],
+[87288]=[=[{n={{"Soft Nightsaber Pelt",6}},d="Hello, traveler! I hope you are enjoying your visit to our village. I like Dolanaar because it is small and rustic and everyone is friendly.\n\nI'm a local trader, and I bring in all sorts of tools and trinkets that might be useful to you in your travels. Indeed, if you are interested in a trade, I find myself in need of some nightsaber pelts. While these majestic creatures are beautiful, the local ones are rather aggressive, so don't feel too bad about defending yourself.",r={it={{280088,1,"Soft Saber Sack",1,"inv_misc_bag_10_blue"}}},k=false,s=true}]=],
 [87346]=[=[{r={m=13419,xp=5650},k=false}]=],
 [87492]=[=[{r={m=16783,xp=5650},k=false}]=],
 [87494]=[=[{r={ch={{281261,1,"Crystal-flecked Cord",2,nil},{281262,1,"Crystal-flecked Waistguard",2,nil}},m=8500,xp=5650},k=false}]=],

@@ -1,5 +1,15 @@
 # Lorebound
 
+## 0.3.15
+
+- **Forever's own text on 53 more quest pages**, shared by a player: Northshire's stolen books, the start of
+  Zephras Isle (Thendal Grove and Shen'dar Village), the Ruins of Lordaeron, Hillsbrad's Horde quests from Tarren
+  Mill and others. These pages showed Classic's text, or none, where Forever rewrote the quest.
+- **Quest givers address you by your own class and race** on shared pages: "My time is short, druid" now names
+  your class, not the class of the player who shared the text. Class and race read as the game writes them, in
+  lower case, and a Skyborne is "skyborne" rather than "Windshaper Skyborne".
+- **Your name on the pages of quests you've read**: where the quest giver says your name, the page showed "$N".
+
 ## 0.3.14
 
 - Quest list update: 2 quests added, 66 removed (4826 in all).

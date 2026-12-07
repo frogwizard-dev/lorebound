@@ -23,13 +23,7 @@ local current    -- the quest shown
 local pool = { text = {}, slot = {}, chain = {} }
 local used = { text = 0, slot = 0 }
 
-local function Words(text)
-    if not text then return nil end
-    local name = UnitName("player") or "you"
-    local class = UnitClass("player") or ""
-    local race = UnitRace("player") or ""
-    return (text:gsub("<name>", name):gsub("<class>", class:lower()):gsub("<race>", race))
-end
+local Words = ns.Journal.Fill -- your name, class and race into the text (Journal.lua loads first)
 
 -- 12345 as "12,345".
 local function Thousands(number)
@@ -162,7 +156,7 @@ local function Layout(id, keepScroll)
     local saved = ns.db.text[id]
 
     Heading("Objectives")
-    Paragraphs(Words((saved and saved[2]) or details.o or ns.Journal.Fill(row[F.objective]))
+    Paragraphs(Words((saved and saved[2]) or details.o or row[F.objective])
         or "Its objective isn't known yet.")
     local lines = {}
     local active = C_QuestLog.GetQuestObjectives and C_QuestLog.GetQuestObjectives(id)
