@@ -1,5 +1,9 @@
 # Lorebound
 
+## 0.3.14
+
+- Quest list update: 2 quests added, 66 removed (4826 in all).
+
 ## 0.3.13
 
 - **Badges in two steps, silver then gold**: a zone's badge turns silver once every quest open to you is done,
