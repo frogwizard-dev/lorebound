@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install lupa pillow numpy
+      - run: pip install lupa luaparser==4.2.0 pillow numpy # make_lore relies on luaparser 4's tree (positional fields)
       # wago.tools's game files and CMaNGOS's database, kept between runs (saved below even when a run fails, so the
       # next one doesn't fetch everything again and trip wago.tools's rate limit).
       - uses: actions/cache/restore@v4
@@ -50,6 +50,13 @@ jobs:
             https://raw.githubusercontent.com/cmangos/classic-db/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz
       - name: Questie's quest blacklist, fresh from its repository
         run: curl -sfL -o sources/Questie/QuestieQuestBlacklist.lua https://raw.githubusercontent.com/Questie/Questie/master/Database/Corrections/QuestieQuestBlacklist.lua
+      - name: QuestieDB's Forever quest fixes and the names they use, fresh from its repository
+        run: |
+          base=https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections
+          curl -sfL -o sources/QuestieDB/foreverQuestFixes.lua $base/Forever/foreverQuestFixes.lua
+          for name in quests zones factions professions icons; do
+            curl -sfL -o sources/QuestieDB/enum/$name.lua $base/enum/$name.lua
+          done
       - name: Quest list (with players' reports)
         working-directory: tools
         run: python make_lore.py --pull

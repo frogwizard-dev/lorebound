@@ -14,6 +14,9 @@ Sources (the addons' files are copied into sources/ by refresh_sources.py; the w
 - Zquest's Data folder (an export of QuestieDB's Forever database, GPL-3.0): quests with their chains,
   breadcrumbs and exclusive groups, the Horde view's differences, and the NPCs, objects and items
   that start and end them (names and spawn points, with Zquest's zone-to-map table).
+- QuestieDB's Forever quest fixes (GPL-3.0, fetched fresh on GitHub each week with the names they use):
+  whole quests Questie has added for Forever since Zquest's export (Forever's own Dungeon Set quests
+  among them), in the same shape as Zquest's rows. Read as data: the Lua is parsed, never run.
 - Quest Completist's Forever data: quests the first hasn't got (name, level, zone, faction, classes,
   one prerequisite, minimum level). Its holiday and profession quests are left out.
 - Questie's quest blacklist: quests it hides on Forever ("Welcome!" in each starting zone, duplicates,
@@ -54,6 +57,7 @@ import urllib.request
 
 import lupa
 import numpy as np
+from luaparser import ast as lua_ast, astnodes as lua_nodes
 from PIL import Image
 
 import db2
@@ -66,6 +70,7 @@ ADDON_SOURCES = os.path.join(HERE, "..", "sources")
 ZQUEST = os.path.join(ADDON_SOURCES, "Zquest", "Data")
 COMPLETIST = os.path.join(ADDON_SOURCES, "QuestCompletist", "qcQuestData.lua")
 BLACKLIST = os.path.join(ADDON_SOURCES, "Questie", "QuestieQuestBlacklist.lua")
+QUESTIEDB = os.path.join(ADDON_SOURCES, "QuestieDB")  # foreverQuestFixes.lua and enum/ (the names it uses)
 JOURNAL = os.path.join(ADDON_SOURCES, "ForeverDungeonJournal", "Dungeons.lua")
 ONE_FOR_ALL = os.path.join(ADDON_SOURCES, "OneForAll", "QuestRewards.lua")  # GPL-3: gear rewards by quest
 GAME_REWARDS = os.path.join(ADDON_SOURCES, "Game", "rewards.json")  # the game server's own answers (tools/harvest)
@@ -137,6 +142,107 @@ def run_addon_file(lua, path, ns):
     """Runs a Zquest data file (`local _, ns = ...`) against our own ns table."""
     src = open(path, encoding="utf-8").read()
     lua.eval("function(src, ns) return assert(load(src))('Zquest', ns) end")(src, ns)
+
+
+# QuestieDB's quest fields in order (its src/meta/questMeta.lua): Zquest's rows number them the same way.
+QUESTIE_FIELDS = ("name startedBy finishedBy requiredLevel questLevel requiredRaces requiredClasses objectivesText "
+                  "triggerEnd objectives sourceItemId preQuestGroup preQuestSingle childQuests inGroupWith exclusiveTo "
+                  "zoneOrSort requiredSkill requiredMinRep requiredMaxRep requiredSourceItems nextQuestInChain "
+                  "questFlags specialFlags parentQuest reputationReward breadcrumbForQuestId breadcrumbs "
+                  "extraObjectives requiredSpell requiredSpecialization requiredMaxLevel availableUntilCompleted "
+                  "availableStartingWith requiredRanks disabledByQuest").split()
+RACE_NAMES = {"NONE": 0, "HUMAN": 1, "ORC": 2, "DWARF": 4, "NIGHT_ELF": 8, "UNDEAD": 16, "TAUREN": 32, "GNOME": 64,
+              "TROLL": 128, "SKYBORNE_ALLIANCE": SKYBORNE_A, "ALL_ALLIANCE": ALLIANCE_CLASSIC + SKYBORNE_A,
+              "SKYBORNE_HORDE": SKYBORNE_H, "ALL_HORDE": HORDE_CLASSIC + SKYBORNE_H}
+CLASS_NAMES = {"NONE": 0, "WARRIOR": 1, "PALADIN": 2, "HUNTER": 4, "ROGUE": 8, "PRIEST": 16, "SHAMAN": 64,
+               "MAGE": 128, "WARLOCK": 256, "DRUID": 1024}
+
+
+class NotData(Exception):
+    pass
+
+
+def lua_data(node, names):
+    """A parsed Lua expression's value when it's plain data: tables, numbers, strings, nil, true and false, sums and
+    negatives, NAME.KEY constants from names, and l10n("text"). Anything else raises NotData."""
+    if isinstance(node, lua_nodes.Number):
+        return node.n
+    if isinstance(node, lua_nodes.String):
+        return node.s.decode("utf-8") if isinstance(node.s, bytes) else node.s
+    if isinstance(node, (lua_nodes.Nil, lua_nodes.TrueExpr, lua_nodes.FalseExpr)):
+        return {lua_nodes.Nil: None, lua_nodes.TrueExpr: True, lua_nodes.FalseExpr: False}[type(node)]
+    if isinstance(node, lua_nodes.UMinusOp):
+        return -lua_data(node.operand, names)
+    if isinstance(node, lua_nodes.AddOp):
+        return lua_data(node.left, names) + lua_data(node.right, names)
+    if (isinstance(node, lua_nodes.Index) and node.notation == lua_nodes.IndexNotation.DOT
+            and isinstance(node.value, lua_nodes.Name) and node.idx.id in names.get(node.value.id, {})):
+        return names[node.value.id][node.idx.id]
+    if (isinstance(node, lua_nodes.Call) and isinstance(node.func, lua_nodes.Name) and node.func.id == "l10n"
+            and len(node.args) == 1):
+        return lua_data(node.args[0], names)
+    if isinstance(node, lua_nodes.Table):
+        out, position = {}, 0
+        for field in node.fields:
+            if field.key is None:  # positional
+                position += 1
+                key = position
+            else:
+                key = lua_data(field.key, names) if field.between_brackets else field.key.id
+            value = lua_data(field.value, names)
+            if value is not None:
+                out[key] = value
+        return out
+    raise NotData(type(node).__name__)
+
+
+QUESTIEDB_LEAST = 100  # whole quests the fixes must hold (144 on 2026-12-07): fewer means its files changed shape
+
+
+def questiedb_quests():
+    """QuestieDB's whole Forever quests as { quest: { field number: value } }, and the whole quests it couldn't read
+    (a field or name this doesn't know). Whole: a fix that gives a name and a quest level (a name alone may only
+    rename a quest another source has). The files are parsed and only their data read: the fixes table and the
+    enum tables of names it uses."""
+    def parse(*path):
+        return lua_ast.parse(open(os.path.join(QUESTIEDB, *path), encoding="utf-8").read())
+    enum = {}
+    for name in ("quests", "zones", "factions", "professions", "icons"):
+        for node in lua_ast.walk(parse("enum", name + ".lua")):  # constants.<table> = { NAME = value, ... }
+            if (isinstance(node, lua_nodes.Assign) and isinstance(node.targets[0], lua_nodes.Index)
+                    and getattr(node.targets[0].value, "id", None) == "constants"
+                    and isinstance(node.values[0], lua_nodes.Table)):
+                table = enum[node.targets[0].idx.id] = {}
+                for field in node.values[0].fields:
+                    if isinstance(field.key, lua_nodes.Name) and not field.between_brackets:
+                        try:
+                            table[field.key.id] = lua_data(field.value, {})
+                        except (NotData, TypeError):
+                            pass  # worked out from other names: a quest that uses it isn't read
+    keys = {}
+    for i, field in enumerate(QUESTIE_FIELDS, 1):
+        keys[field] = keys[field + "_add"] = i  # adding to a field of a quest no other source has is setting it
+    names = {"questKeys": keys, "raceIDs": RACE_NAMES, "classIDs": CLASS_NAMES, "zoneIDs": enum["zoneIDs"],
+             "sortKeys": enum["sortKeys"], "specialFlags": enum["specialFlags"], "factionIDs": enum["factionIDs"],
+             "questFlags": enum["questFlags"], "profKeys": enum["professionKeys"],
+             "specKeys": enum["specializationKeys"], "rankKeys": enum["rankNames"], "Questie": enum["iconTypes"]}
+    fixes = max((node.values[0] for node in lua_ast.walk(parse("foreverQuestFixes.lua"))
+                 if isinstance(node, lua_nodes.Return) and node.values and isinstance(node.values[0], lua_nodes.Table)),
+                key=lambda table: len(table.fields))  # Load()'s `return { [quest] = { ... }, ... }`
+    quests, unread = {}, []
+    for field in fixes.fields:
+        given = {inner.key.idx.id for inner in getattr(field.value, "fields", [])
+                 if isinstance(inner.key, lua_nodes.Index) and isinstance(inner.key.idx, lua_nodes.Name)}
+        if {"name", "questLevel"} <= given:
+            try:
+                quests[lua_data(field.key, names)] = lua_data(field.value, names)
+            except (NotData, TypeError):
+                unread.append(getattr(field.key, "n", "?"))
+    if len(quests) + len(unread) < QUESTIEDB_LEAST:
+        sys.exit("QuestieDB's Forever fixes hold %d whole quests, not the %d+ they had: its files changed shape, so"
+                 " questiedb_quests() needs a look before the list can be built" % (len(quests) + len(unread),
+                                                                                    QUESTIEDB_LEAST))
+    return quests, unread
 
 
 def seq(value):
@@ -650,6 +756,19 @@ def build():
     data = ns.Data
     quests, npcs, objects, items = data.Q, data.N, data.O, data.I
     horde_fix = data.HordeFix.Q or lua.eval("{}")
+    whole, unread = questiedb_quests()
+    added = {qid: row for qid, row in whole.items() if quests[qid] is None}
+    for qid, row in added.items():
+        quests[qid] = lua.table_from(row, recursive=True)
+    print("quests from QuestieDB's Forever fixes that Zquest hasn't got", len(added))
+    if unread:
+        # One the list has now would quietly leave it (and the weekly update would release that): stop instead.
+        listed = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
+        lost = [qid for qid in unread if quests[qid] is None and re.search(r"^\[%s\]=\{" % qid, listed, re.M)]
+        if lost:
+            sys.exit("QuestieDB quests in the list now that can't be read any more (a field or name"
+                     " questiedb_quests() doesn't know): %s" % lost)
+        print("QuestieDB quests not read (a field or name this doesn't know):", unread)
 
     completist = lua.eval("function(src) local env = {} ; assert(load(src, 'qc', 't', env))() ; return env end")(
         open(COMPLETIST, encoding="utf-8").read())

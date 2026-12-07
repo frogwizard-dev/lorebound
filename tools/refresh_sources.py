@@ -1,6 +1,7 @@
 """Copies the quest addons' data files Lorebound builds from into the repository's sources/ folder, from this PC's
 AddOns folder (run it after Zquest, Quest Completist, ForeverDungeonJournal or OneForAll update, then commit the change; the
-weekly update on GitHub builds from these copies). Questie's blacklist is also fetched fresh on GitHub each week.
+weekly update on GitHub builds from these copies). Questie's blacklist is also fetched fresh on GitHub each week, and
+QuestieDB's Forever quest fixes (sources/QuestieDB) only come from there.
 
     python tools/refresh_sources.py
 """

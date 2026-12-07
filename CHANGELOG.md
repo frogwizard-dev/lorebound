@@ -1,5 +1,18 @@
 # Lorebound
 
+## 0.3.16
+
+- **Forever's Dungeon Set quests**: Just Compensation, Anthion's Parting Words and Saving the Best for Last, one
+  for each class on each side, are in the list again (45 quests). 0.3.14 took out the old Classic versions that
+  Forever replaced, but the new ones weren't in Lorebound's sources until now: they come from QuestieDB, Questie's
+  quest database. Also new: Karolek and A Quick Craft in Orgrimmar, Field of Honor: Week 4 and Darkspear's
+  Advanced Care Package.
+- **Givers, objectives and places for 12 quests** the list only knew by name: An Earnest Proposition and the
+  Dungeon Set quests it already had. They now show only to their own class, where every class saw them before.
+- **Dungeon Set chains start where everyone starts**: "In Search of Anthion" opens its chain (part 1 of 8), and
+  each class's own version of Just Compensation stands on its own before it, rather than one class's version
+  heading or ending the chain for everyone.
+
 ## 0.3.15
 
 - **Forever's own text on 53 more quest pages**, shared by a player: Northshire's stolen books, the start of

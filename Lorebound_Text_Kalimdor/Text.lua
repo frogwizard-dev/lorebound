@@ -1311,6 +1311,7 @@ local pages = {
 [95793]=[=[{n={{"Felguard Sentinel",12}},r={m=20556,xp=6400},k=false}]=],
 [95805]=[=[{r={it={{277200,1,"Scorched Leather Pouch",1,"inv_misc_bag_09_black"}}},k=false}]=],
 [95819]=[=[{r={m=900,xp=650},sd={i=270887,by={{"Sold by",{"Gishah"},1}},m=1413,at={48,32.6,49,28.6,49.2,30.2,49.3,29.3,49.4,28.3,49.6,30.6,50.2,29.2}},k=false}]=],
+[95821]=[=[{n={{"Heavy Leather",30},{"Mithril Bar",12},{"Goldthorn",5}},k=false}]=],
 [95924]=[=[{n={{"Ravasaur Matriarch",6},{"Ironhide Ravasaur",9}},r={ch={{279903,1,nil,nil,"inv_shoulder_28"},{279905,1,nil,nil,nil}},m=9000,xp=17650},k=false}]=],
 [95925]=[=[{r={ch={{279908,1,nil,nil,"inv_axe_21"},{279910,1,nil,nil,nil},{279912,1,nil,nil,nil}},xp=17650},k=false}]=],
 [95926]=[=[{r={ch={{279908,1,nil,nil,"inv_axe_21"},{279910,1,nil,nil,nil},{279912,1,nil,nil,nil}},xp=17650},k=false}]=],

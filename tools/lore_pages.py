@@ -187,12 +187,20 @@ def other_rewards(qid, journal_rewards, shared_rewards, forever, gear=None, game
 # ---------------------------------------------------------------- chains
 
 def chains(rows, I):
-    """{ quest: [the chain it's in, in order] } from nextInChain, else a single prerequisite."""
-    next_of, before = {}, {}
+    """{ quest: [the chain it's in, in order] } from nextInChain, else a single prerequisite. A quest that a version
+    for each class leads into (Just Compensation for each class, then In Search of Anthion) starts its chain, and the
+    versions stand alone: otherwise one class's version would head the chain for everyone."""
+    next_of, before, into = {}, {}, {}
     for qid, row in rows.items():
         if row[I["nextInChain"]] in rows:
-            next_of[qid] = row[I["nextInChain"]]
-            before.setdefault(row[I["nextInChain"]], qid)
+            into.setdefault(row[I["nextInChain"]], []).append(qid)
+    for target, ids in into.items():
+        classes = [rows[qid][I["classes"]] for qid in ids]
+        if len(ids) > 1 and all(c and c & (c - 1) == 0 for c in classes) and len(set(classes)) > 1:  # one class each
+            continue
+        before[target] = ids[0]
+        for qid in ids:
+            next_of[qid] = target
     for qid, row in rows.items():
         needs = row[I["needsAll"]] or []
         if len(needs) == 1 and abs(needs[0]) in rows and qid not in before:
