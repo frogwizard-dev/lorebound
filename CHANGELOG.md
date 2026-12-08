@@ -1,5 +1,12 @@
 # Lorebound
 
+## 0.3.17
+
+- **What's new box**: the first login after an update shows what changed since the version you last played, in a
+  box you close with Escape (with the gamepad interface on, one line in chat instead). Nothing on a new install,
+  and in a fight it waits until it's over. The weekly quest list updates stay quiet: their notes join the next
+  update that has its own.
+
 ## 0.3.16
 
 - **Forever's Dungeon Set quests**: Just Compensation, Anthion's Parting Words and Saving the Best for Last, one

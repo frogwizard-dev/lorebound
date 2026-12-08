@@ -16,3 +16,5 @@ site/node_modules/
 site/.wrangler/
 # Written by tools/harvest/make_harvest.py each time it installs the harvest add-on
 tools/harvest/LoreboundHarvest/Quests.lua
+# FrogLib: added by the packager (.pkgmeta externals), and locally by _tools/sync_froglib.py
+Libs/FrogLib/

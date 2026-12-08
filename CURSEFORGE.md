@@ -44,6 +44,10 @@ Type `/lb export` and paste the code at lb.frogwizard.net to see your rings, bad
 
 Works with the gamepad UI: the D-pad moves, A opens, B goes back, X shows the quest giver, LB and RB change the filter.
 
+## What's new
+
+Each update's notes are on the Files tab (click a version). In game, the first login after an update shows what changed in a box (with the gamepad UI on, a line in chat). The weekly quest list updates stay quiet.
+
 ## Commands
 
 - `/lb` or `/lorebound`: open or close the journal

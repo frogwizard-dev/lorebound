@@ -632,6 +632,7 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "ADDON_LOADED" then
         if arg1 ~= ADDON then return end
         events:UnregisterEvent("ADDON_LOADED")
+        local fresh = type(LoreboundDB) ~= "table" -- a new install: no What's new box
         LoreboundDB = CopyDefaults(ns.defaults, type(LoreboundDB) == "table" and LoreboundDB or {})
         local char = type(LoreboundCharDB) == "table" and LoreboundCharDB or {}
         if type(char.badges) == "table" and char.gilded == nil then
@@ -641,6 +642,8 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         end
         LoreboundCharDB = CopyDefaults(CHAR_DEFAULTS, char)
         ns.db, ns.charDB = LoreboundDB, LoreboundCharDB
+        -- FrogLib comes from its latest release when the weekly job packages this, which may not have News yet.
+        if FrogLib.News then FrogLib.News.Add(ADDON, ns.news, LoreboundDB, fresh) end
         local cutoff = date("%Y-%m-%d", time() - 30 * 86400)
         for day in pairs(ns.charDB.days) do
             if day < cutoff then ns.charDB.days[day] = nil end

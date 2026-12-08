@@ -20,3 +20,9 @@ ignore:
   - CURSEFORGE.md
   - README.md
   - ROUTINE.md
+
+# What's new after an update (FrogLib News): FrogLib's latest release, of which the .toc loads three parts.
+externals:
+  Libs/FrogLib:
+    url: https://github.com/frogwizard-dev/frog-lib
+    tag: latest
