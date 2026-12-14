@@ -343,6 +343,8 @@ local function Side(id)
         end
     end
     if #needs > 0 then Fact("Needs first", ns.Journal.NamesWithTicks(needs)) end
+    if row[F.startingWith] then Fact("Picked up first", ns.Journal.NamesWithTicks({ row[F.startingWith] })) end
+    if row[F.disabledBy] then Fact("Not while in your log", ns.Journal.NamesWithTicks({ row[F.disabledBy] })) end
     if row[F.breadcrumbFor] then Fact("Leads to", ns.Journal.NamesWithTicks({ row[F.breadcrumbFor] })) end
     if Lore.IsLearned(id) then Fact("Learned in game", "Not in Lorebound's list yet: share it from the overview.") end
     Fact("Quest ID", tostring(id))
@@ -352,6 +354,9 @@ local function Side(id)
     local dropped = drops and item.by and item.by[1] and item.by[1][1] == "Dropped by"
     view.giver:SetText(dropped and "Show where it drops" or drops and "Show where it is"
         or row[F.starterKind] == 3 and "Show on the map" or "Show quest giver")
+    local tracked = ns.Track.IsTracked(id)
+    view.track:SetText(tracked and "Stop tracking" or "Track")
+    view.track:SetEnabled(tracked or ns.Track.CanTrack(id))
 
     for _, line in ipairs(pool.chain) do line:Hide() end
     local chainFirst = Lore.ChainOf(id)
@@ -360,7 +365,8 @@ local function Side(id)
     local steps = ChainFor(chainFirst, id)
     view.chainHead:SetText(("Quest chain  |cff9a9a9a%d quests|r"):format(#steps))
     -- As many rows as fit the column under the facts, around the quest shown.
-    local room = view.side:GetHeight() - view.facts:GetStringHeight() - (view.item:IsShown() and 44 or 0) - 14 - 22 - 18 - 18 - 36
+    local room = view.side:GetHeight() - view.facts:GetStringHeight() - (view.item:IsShown() and 44 or 0) - 14 - 22 - 6
+        - 22 - 18 - 18 - 36
     local rows = math.max(3, math.min(MAX_CHAIN, math.floor(room / 20)))
     local at = 1
     for i, step in ipairs(steps) do
@@ -451,8 +457,22 @@ local function Build()
     view.giver:SetText("Show quest giver")
     view.giver:SetPoint("TOPLEFT", view.facts, "BOTTOMLEFT", 0, -14)
     view.giver:SetScript("OnClick", function() if current then ns.Journal:ShowMap(current) end end)
+    -- Tracked: the way to its giver shown until you pick it up (Track.lua).
+    view.track = CreateFrame("Button", nil, view.side, "UIPanelButtonTemplate")
+    view.track:SetSize(170, 22)
+    view.track:SetText("Track")
+    view.track:SetPoint("TOPLEFT", view.giver, "BOTTOMLEFT", 0, -6)
+    view.track:SetScript("OnClick", function() if current then QuestPage.Track() end end)
+    view.track:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Track")
+        GameTooltip:AddLine("Until you pick it up: an arrow to its giver, a star on the minimap and the world map, and"
+            .. " the star raid marker on the giver once it's near. What shows is in the settings.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    view.track:SetScript("OnLeave", GameTooltip_Hide)
     view.chainHead = view.side:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    view.chainHead:SetPoint("TOPLEFT", view.giver, "BOTTOMLEFT", 0, -18)
+    view.chainHead:SetPoint("TOPLEFT", view.track, "BOTTOMLEFT", 0, -18)
     view.hint = view.side:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     view.hint:SetPoint("BOTTOMLEFT")
     view.hint:SetWidth(SIDE_W)
@@ -484,7 +504,8 @@ local function Build()
     view:SetScript("OnHide", function() ns.Pad.Mark() end)
 end
 
-function QuestPage.Show(id)
+-- keepScroll: the same page drawn again where it was scrolled to (a refresh).
+function QuestPage.Show(id, keepScroll)
     if not id or not Lore.Row(id) then return end
     if not view then Build() end
     current = id
@@ -495,12 +516,13 @@ function QuestPage.Show(id)
     view.side:SetPoint("BOTTOMRIGHT", -14, ns.GamepadUI() and 36 or 14) -- clear of the controller's hint bar
     view.child:SetWidth(math.max(1, view.scroll:GetWidth()))
     view:Show()
-    Layout(id)
+    Layout(id, keepScroll)
     Side(id)
     ns.AskRewardsNow(id, function() -- not known: the game's answer redraws the page
         if current == id and QuestPage.IsShown() then Layout(id, true) end
     end)
-    view.hint:SetText(ns.GamepadUI() and "D-pad up/down: scroll   left/right: the chain\nX: the map   B: back" or "")
+    view.hint:SetText(ns.GamepadUI() and "D-pad up/down: scroll   left/right: the chain\nX: the map   Y: track   B: back"
+        or "")
     ns.Pad.Mark()
 end
 
@@ -536,15 +558,24 @@ function QuestPage.Step(direction)
     end
 end
 
+-- Tracked or not, as the button says (Track.lua), and the page's button shows which.
+function QuestPage.Track()
+    if not current then return end
+    if not ns.Track.IsTracked(current) and not ns.Track.CanTrack(current) then return end
+    ns.Track.Toggle(current)
+    Side(current)
+end
+
 -- Shown again with fresh statuses and quest log progress (the journal's refresh after quest events).
 function QuestPage.Refresh()
-    if current and QuestPage.IsShown() then QuestPage.Show(current) end
+    if current and QuestPage.IsShown() then QuestPage.Show(current, true) end
 end
 
 -- A controller's press while the page is up (Pad.lua).
 function QuestPage.Press(key)
     if key == "PAD2" then QuestPage.Hide()
     elseif key == "PAD3" then ns.Journal:ShowMap(current)
+    elseif key == "PAD4" then QuestPage.Track()
     elseif key == "PADDUP" then QuestPage.Scroll(-SCROLL_STEP)
     elseif key == "PADDDOWN" then QuestPage.Scroll(SCROLL_STEP)
     elseif key == "PADLTRIGGER" then QuestPage.Scroll(-view.scroll:GetHeight())

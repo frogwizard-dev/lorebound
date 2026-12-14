@@ -12,9 +12,13 @@ ns.F = {
     classes = 9, needsAll = 10, needsAny = 11, exclusiveTo = 12, nextInChain = 13, breadcrumbFor = 14,
     parent = 15, skill = 16, minRep = 17, maxRep = 18, maxLevel = 19, untilDone = 20, faction = 21,
     finisher = 22, map = 23, x = 24, y = 25,
-    starterFrom = 26, -- where a quest-starting item comes from ("Dropped by Rockjaw mobs in Dun Morogh")
-    chain = 27, -- { first quest, this one's step, steps in all } for a quest in a chain
-    mine = 28, -- not from the list: a learned profession quest, only for characters that met it
+    starterIDs = 26, -- the giver's creature ID, or a list of them (one NPC in several places): to know it nearby
+    starterFrom = 27, -- where a quest-starting item comes from ("Dropped by Rockjaw mobs in Dun Morogh")
+    chain = 28, -- { first quest, this one's step, steps in all } for a quest in a chain
+    mine = 29, -- not from the list: a learned profession quest, only for characters that met it
+    startingWith = 30, -- a quest you must have picked up (or done) first: in your log is enough
+    disabledBy = 31, -- a quest that shuts this one off while it's in your log
+    spell = 32, -- a spell you must know first (riding); below 0, one you mustn't know (what it teaches)
 }
 
 ns.defaults = {
@@ -40,6 +44,11 @@ ns.defaults = {
     rewards = {},        -- [questID] = { ch = { { item, count } }, it = { { item, count } }, m = copper, xp = experience }: as the game showed
     rewardsShared = {},  -- [questID] = true: its rewards already shared (Share.lua)
     unanswered = {},     -- { version = the list's, [questID] = true }: the game gave nothing when asked (Core.lua)
+    trackArrow = true,   -- tracked quests (Track.lua): an arrow to the nearest giver,
+    trackMinimap = true, --   stars on the minimap,
+    trackMap = true,     --   stars on the world map,
+    trackMarker = true,  --   and the star raid marker on the giver once it's near
+    -- arrowPoint = { x, y }: the arrow's middle in UIParent pixels, once dragged
 }
 local CHAR_DEFAULTS = {
     days = {},           -- ["2026-11-21"] = quests turned in that day (the last 30 days)
@@ -47,6 +56,7 @@ local CHAR_DEFAULTS = {
     gilded = {},         -- [the same keys] = when it turned gold
     met = {},            -- [questID] = true: learned quests this character has met
     turned = {},         -- [questID] = when it was turned in (since Lorebound was installed)
+    tracked = {},        -- [questID] = { q = quest, n = giver, m = map, x, y, ids = { creature IDs } } (Track.lua)
 }
 
 -- Fills in what saved variables lack, and puts back a default where a saved value is of the wrong kind (a
@@ -685,9 +695,12 @@ SlashCmdList.LOREBOUND = function(text)
     text = strtrim(text or "")
     if text == "export" then
         ns.Export.Open()
+    elseif text == "untrack" then
+        ns.Track.Clear()
+        ns.Say("nothing is tracked now.")
     elseif text == "reset" then
         ns.Journal:ResetWindow()
-        ns.Say("the journal is back to its first size, in the middle of the screen.")
+        ns.Say("the journal is back to its first size, in the middle of the screen (the toast and arrow back too).")
     elseif text ~= "" then
         ns.Journal:Open(text) -- a zone's name, or the start of one
     else

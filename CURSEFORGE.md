@@ -25,6 +25,10 @@ Breadcrumbs you skipped past, pairs where you could only do one, chains you join
 
 Open a quest for its objective, its text from when you last read it, and who gives it. One click shows the quest giver on a map of the zone and puts a map pin link in chat.
 
+## Track a quest
+
+Track a quest from its page and Lorebound shows the way to its giver until you pick the quest up. Each tracked quest gets a raid marker of its own, shown on the minimap and the world map and on the giver once you're near, plus an arrow to follow. Each can be turned off in the settings.
+
 ## Rings, badges and toasts
 
 - Each quest you hand in shows a toast with the zone's ring ticking up.
@@ -54,3 +58,4 @@ Each update's notes are on the Files tab (click a version). In game, the first l
 - `/lb <zone>`: open a zone (the start of its name is enough)
 - `/lb export`: your progress code for the website
 - `/lb reset`: the window back to its first size and place
+- `/lb untrack`: stop tracking every quest

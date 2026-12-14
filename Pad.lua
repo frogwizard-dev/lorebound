@@ -18,7 +18,7 @@ local _, ns = ...
 --                     page (Quest.lua takes the keys while that's up), or folds or unfolds a heading
 --   D-pad left / B    back; B closes a badge, the giver map or the settings, then the journal
 --   X                 show the quest giver (on a zone or a badge: pin or unpin it)
---   Y                 locked-out quests on/off (on the overview: the settings)
+--   Y                 locked-out quests on/off (on the overview: the settings; on a quest's page: track it)
 --   LB / RB           To do, Done, All (a zone's quests)
 --   LT / RT           a page up or down
 

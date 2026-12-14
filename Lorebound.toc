@@ -2,7 +2,7 @@
 ## Title: Lorebound
 ## Category: Frog Wizard
 ## Notes: Every zone's quests as rings to close, and a badge for each. What you've done, what's left (quests you skipped past count as done), and the quests you're locked out of for good, left out of the count. /lb
-## Version: 0.3.17
+## Version: 0.3.18
 ## SavedVariables: LoreboundDB
 ## SavedVariablesPerCharacter: LoreboundCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
@@ -12,6 +12,9 @@
 Libs\FrogLib\FrogLib.lua
 Libs\FrogLib\Util.lua
 Libs\FrogLib\News.lua
+Libs\FrogLib\MinimapView.lua
+Libs\FrogLib\MapPins.lua
+Libs\FrogLib\Arrow.lua
 News.lua
 Core.lua
 Lore.lua
@@ -22,4 +25,5 @@ Share.lua
 Export.lua
 Journal.lua
 Quest.lua
+Track.lua
 Pad.lua

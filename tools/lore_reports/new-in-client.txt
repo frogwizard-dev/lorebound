@@ -45,3 +45,83 @@
 98749	(not on Wowhead yet)
 99470	(not on Wowhead yet)
 97267	Unsullied Owl Statuette
+94859	Saturated Power
+94862	Whispers of Power
+94874	Communing with Dreamers
+94903	(not on Wowhead yet)
+94915	Undying Leaves
+94916	Sharing Knowledge
+94917	(not on Wowhead yet)
+94918	(not on Wowhead yet)
+94919	(not on Wowhead yet)
+94921	(not on Wowhead yet)
+94922	The Bookworm
+94949	(not on Wowhead yet)
+94985	(not on Wowhead yet)
+94986	(not on Wowhead yet)
+94987	(not on Wowhead yet)
+94988	(not on Wowhead yet)
+94989	(not on Wowhead yet)
+95013	The Book Thief
+95014	(not on Wowhead yet)
+95015	(not on Wowhead yet)
+95016	(not on Wowhead yet)
+95017	(not on Wowhead yet)
+95018	(not on Wowhead yet)
+95019	(not on Wowhead yet)
+95020	(not on Wowhead yet)
+95035	Where the Water Runs Green
+95055	(not on Wowhead yet)
+95057	(not on Wowhead yet)
+95058	(not on Wowhead yet)
+95060	(not on Wowhead yet)
+95073	The Cloud of Darkness
+95087	(not on Wowhead yet)
+95109	(not on Wowhead yet)
+95112	(not on Wowhead yet)
+95115	(not on Wowhead yet)
+95116	(not on Wowhead yet)
+95117	(not on Wowhead yet)
+95142	(not on Wowhead yet)
+95145	(not on Wowhead yet)
+95153	(not on Wowhead yet)
+95157	(not on Wowhead yet)
+95159	(not on Wowhead yet)
+95160	(not on Wowhead yet)
+95179	(not on Wowhead yet)
+95185	(not on Wowhead yet)
+95186	(not on Wowhead yet)
+95188	(not on Wowhead yet)
+95202	(not on Wowhead yet)
+95246	(not on Wowhead yet)
+95249	Make a Deal
+95256	Prove Your Work: Alchemy
+95257	Prove Your Work: Blacksmithing
+95258	Prove Your Work: Enchanting
+95310	Prove Your Work: Engineering
+95311	Prove Your Work: Leatherworking
+95323	Prove Your Work: Tailoring
+95332	(not on Wowhead yet)
+95333	(not on Wowhead yet)
+95337	(not on Wowhead yet)
+95338	(not on Wowhead yet)
+95340	(not on Wowhead yet)
+95354	(not on Wowhead yet)
+95356	Letter of Recommendation: Alchemy
+95357	(not on Wowhead yet)
+95358	(not on Wowhead yet)
+95359	(not on Wowhead yet)
+95360	(not on Wowhead yet)
+95361	Letter of Recommendation: Tailoring
+95366	(not on Wowhead yet)
+95367	(not on Wowhead yet)
+95368	(not on Wowhead yet)
+95369	(not on Wowhead yet)
+95370	(not on Wowhead yet)
+95371	(not on Wowhead yet)
+95374	(not on Wowhead yet)
+95376	(not on Wowhead yet)
+95386	(not on Wowhead yet)
+95390	(not on Wowhead yet)
+95430	(not on Wowhead yet)
+100246	(not on Wowhead yet)

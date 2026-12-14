@@ -50,10 +50,13 @@ jobs:
             https://raw.githubusercontent.com/cmangos/classic-db/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz
       - name: Questie's quest blacklist, fresh from its repository
         run: curl -sfL -o sources/Questie/QuestieQuestBlacklist.lua https://raw.githubusercontent.com/Questie/Questie/master/Database/Corrections/QuestieQuestBlacklist.lua
-      - name: QuestieDB's Forever quest fixes and the names they use, fresh from its repository
+      - name: QuestieDB's Forever quest corrections and the names they use, fresh from its repository
         run: |
           base=https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections
-          curl -sfL -o sources/QuestieDB/foreverQuestFixes.lua $base/Forever/foreverQuestFixes.lua
+          for file in foreverQuestFixes.lua legacy/classicQuestFixes.lua generated/foreverBaseQuest.lua \
+              traces/foreverQuestTraces.lua traces/foreverQuestRelationTraces.lua traces/foreverQuestDynamicTraces.lua; do
+            curl -sfL --create-dirs -o sources/QuestieDB/$file $base/Forever/$file
+          done
           for name in quests zones factions professions icons; do
             curl -sfL -o sources/QuestieDB/enum/$name.lua $base/enum/$name.lua
           done

@@ -78,6 +78,7 @@ function ForeverQuestFixes:Load()
             [questKeys.nextQuestInChain] = 0,
         },
         [273] = { -- Resupplying the Excavation
+            [questKeys.triggerEnd] = {},
             [questKeys.objectives] = {nil,nil,nil,nil,{{{1379,2057},15885,nil,Questie.ICON_TYPE_EVENT}}},
         },
         [275] = { -- Blisters on The Land
@@ -125,11 +126,14 @@ function ForeverQuestFixes:Load()
         [356] = { -- Rear Guard Patrol
             [questKeys.nextQuestInChain] = 99156,
         },
+        [364] = { -- The Mindless Ones
+            [questKeys.nextQuestInChain] = 3901,
+        },
         [376] = { -- The Damned
             [questKeys.nextQuestInChain] = 0,
         },
         [379] = { -- Slake That Thirst
-            [questKeys.nextQuestInChain] = 0,
+            [questKeys.nextQuestInChain] = 654,
         },
         [398] = { -- WANTED: Maggot Eye
             [questKeys.name] = "WANTED: Maggot Eye",
@@ -213,6 +217,7 @@ function ForeverQuestFixes:Load()
             [questKeys.nextQuestInChain] = 0,
         },
         [590] = { -- A Rogue's Deal
+            [questKeys.triggerEnd] = {},
             [questKeys.objectives] = {{{6784}}},
         },
         [611] = { -- The Curse of the Tides
@@ -229,6 +234,9 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {615,8553},
             [questKeys.exclusiveTo] = {8554},
         },
+        [629] = { -- The Vile Reef
+            [questKeys.nextQuestInChain] = 95748,
+        },
         [656] = { -- Summoning the Princess
             [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_OBJECT, l10n("Summon Myzrael"), 0, {{"object", 138492}}}},
         },
@@ -237,6 +245,9 @@ function ForeverQuestFixes:Load()
         },
         [685] = { -- WANTED: Otto and Falconcrest
             [questKeys.name] = "WANTED: Otto and Falconcrest",
+        },
+        [747] = { -- The Hunt Begins
+            [questKeys.nextQuestInChain] = 750,
         },
         [760] = { -- Wildmane Cleansing
             [questKeys.nextQuestInChain] = 98435,
@@ -249,6 +260,10 @@ function ForeverQuestFixes:Load()
         },
         [826] = { -- Zalazane
             [questKeys.disabledByQuest] = 805,
+        },
+        [841] = { -- Another Power Source?
+            [questKeys.exclusiveTo] = {},
+            [questKeys.availableUntilCompleted] = 654,
         },
         [932] = { -- Twisted Hatred
             [questKeys.nextQuestInChain] = 98403,
@@ -298,7 +313,11 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {},
         },
         [1086] = { -- The Flying Machine Airport
+            [questKeys.triggerEnd] = {},
             [questKeys.objectives] = {nil,{{19594}}},
+        },
+        [1119] = { -- Zanzil's Mixture and a Fool's Stout
+            [questKeys.childQuests] = {},
         },
         [1122] = { -- Report Back to Fizzlebub
             [questKeys.nextQuestInChain] = 0,
@@ -317,6 +336,10 @@ function ForeverQuestFixes:Load()
         [1171] = { -- The Brood of Onyxia
             [questKeys.exclusiveTo] = {}, -- most likely a blizzard spaghetti
         },
+        [1173] = { -- Challenge Overlord Mok'Morokk
+            [questKeys.objectives] = {{{4500}}},
+            [questKeys.triggerEnd] = {},
+        },
         [1203] = { -- Jarl Needs a Blade
             [questKeys.exclusiveTo] = {81570},
         },
@@ -324,6 +347,7 @@ function ForeverQuestFixes:Load()
             [questKeys.nextQuestInChain] = 97378,
         },
         [1273] = { -- Questioning Reethe
+            [questKeys.triggerEnd] = {},
             [questKeys.objectives] = {{{4980,nil,Questie.ICON_TYPE_EVENT}}},
         },
         [1276] = { -- The Black Shield
@@ -348,8 +372,43 @@ function ForeverQuestFixes:Load()
         [1462] = { -- Earth Sapta
             [questKeys.preQuestSingle] = {1517,1520},
         },
+        [1472] = { -- Devourer of Souls
+            [questKeys.questLevel] = 20,
+        },
+        [1474] = { -- The Binding
+            [questKeys.exclusiveTo] = {},
+        },
+        [1476] = { -- Hearts of the Pure
+            [questKeys.exclusiveTo] = {},
+            [questKeys.questLevel] = 20,
+        },
         [1486] = { -- Deviate Hides
             [questKeys.startedBy_remove] = {nil,{659159}},
+        },
+        [1507] = { -- Devourer of Souls
+            [questKeys.questLevel] = 20,
+        },
+        [1508] = { -- Blind Cazul
+            [questKeys.exclusiveTo] = {},
+            [questKeys.questLevel] = 20,
+        },
+        [1509] = { -- News of Dogran
+            [questKeys.exclusiveTo] = {},
+        },
+        [1510] = { -- News of Dogran
+            [questKeys.exclusiveTo] = {},
+        },
+        [1511] = { -- Ken'zigla's Draught
+            [questKeys.exclusiveTo] = {},
+        },
+        [1512] = { -- Love's Gift
+            [questKeys.exclusiveTo] = {},
+        },
+        [1513] = { -- The Binding
+            [questKeys.exclusiveTo] = {},
+        },
+        [1515] = { -- Dogran's Captivity
+            [questKeys.exclusiveTo] = {},
         },
         [1516] = { -- Call of Earth
             [questKeys.exclusiveTo] = {1519,92466,94373},
@@ -372,6 +431,7 @@ function ForeverQuestFixes:Load()
         [1521] = { -- Call of Earth
             [questKeys.preQuestSingle] = {1517,1520,92467,94374},
             [questKeys.exclusiveTo] = {1518,92468,94375},
+            [questKeys.childQuests] = {},
         },
         [1524] = { -- Call of Fire
             [questKeys.exclusiveTo] = {97243},
@@ -407,6 +467,9 @@ function ForeverQuestFixes:Load()
         [1712] = { -- Cyclonian
             [questKeys.breadcrumbs] = {1791},
         },
+        [1716] = { -- Devourer of Souls
+            [questKeys.questLevel] = 20,
+        },
         [1791] = { -- The Windwatcher
             [questKeys.breadcrumbForQuestId] = 1712,
         },
@@ -429,6 +492,9 @@ function ForeverQuestFixes:Load()
         [2519] = { -- The Temple of the Moon
             [questKeys.breadcrumbs] = {98391},
         },
+        [2750] = { -- A Bad Egg
+            [questKeys.questLevel] = 60,
+        },
         [2758] = { -- The Origins of Smithing
             [questKeys.exclusiveTo] = {80241},
         },
@@ -437,6 +503,9 @@ function ForeverQuestFixes:Load()
         },
         [2856] = { -- Wild Leather Vest
             [questKeys.exclusiveTo] = {82656},
+        },
+        [2932] = { -- Grim Message
+            [questKeys.requiredSourceItems] = {9319,9320},
         },
         [2933] = { -- Venom Bottles
             [questKeys.startedBy] = {nil,{142702,142703,142704,142705,142706,142707,142708,142709,142710,142711,142712,142713,142714}},
@@ -459,10 +528,15 @@ function ForeverQuestFixes:Load()
         [3631] = { -- Summon Felsteed
             [questKeys.breadcrumbForQuestId] = 4490,
         },
+        [3639] = { -- Show Your Work
+            [questKeys.reputationReward] = {},
+        },
         [3641] = { -- Show Your Work
+            [questKeys.reputationReward] = {},
             [questKeys.exclusiveTo] = {3638,3639,3643},
         },
         [3643] = { -- Show Your Work
+            [questKeys.reputationReward] = {},
             [questKeys.exclusiveTo] = {3638,3639,3641},
         },
         [3842] = { -- A Short Incubation
@@ -473,6 +547,9 @@ function ForeverQuestFixes:Load()
         },
         [4001] = { -- What Is Going On?
             [questKeys.preQuestSingle] = {3982},
+        },
+        [4182] = { -- Dragonkin Menace
+            [questKeys.objectives] = {{{7047},{7040},{7041},{7044}}},
         },
         [4485] = { -- The Tome of Nobility
             [questKeys.nextQuestInChain] = 1661,
@@ -508,8 +585,30 @@ function ForeverQuestFixes:Load()
         [4921] = { -- Lost in Battle
             [questKeys.nextQuestInChain] = 95774,
         },
+        [4941] = { -- Eitrigg's Wisdom
+            [questKeys.triggerEnd] = {},
+            [questKeys.objectives] = {{{3144,nil,Questie.ICON_TYPE_TALK}}},
+        },
+        [5141] = { -- Dragonscale Leatherworking
+            [questKeys.reputationReward] = {},
+        },
+        [5143] = { -- Tribal Leatherworking
+            [questKeys.reputationReward] = {},
+        },
+        [5144] = { -- Elemental Leatherworking
+            [questKeys.reputationReward] = {},
+        },
+        [5145] = { -- Dragonscale Leatherworking
+            [questKeys.reputationReward] = {},
+        },
+        [5146] = { -- Elemental Leatherworking
+            [questKeys.reputationReward] = {},
+        },
         [5147] = { -- WANTED: Arnak Grimtotem
             [questKeys.name] = "WANTED: Arnak Grimtotem",
+        },
+        [5148] = { -- Tribal Leatherworking
+            [questKeys.reputationReward] = {},
         },
         [5244] = { -- The Ruins of Kel'Theril
             [questKeys.preQuestGroup] = {},
@@ -572,11 +671,20 @@ function ForeverQuestFixes:Load()
         [5640] = { -- Desperate Prayer
             [questKeys.requiredRaces] = raceIDs.DWARF,
         },
+        [5641] = { -- Chastise
+            [questKeys.name] = "Chastise",
+        },
         [5644] = { -- Dark Sacrifice
             [questKeys.name] = "Dark Sacrifice",
         },
+        [5645] = { -- Chastise
+            [questKeys.name] = "Chastise",
+        },
         [5646] = { -- Dark Sacrifice
             [questKeys.name] = "Dark Sacrifice",
+        },
+        [5647] = { -- Chastise
+            [questKeys.name] = "Chastise",
         },
         [5679] = { -- Dark Sacrifice
             [questKeys.name] = "Dark Sacrifice",
@@ -587,17 +695,26 @@ function ForeverQuestFixes:Load()
         [5725] = { -- The Power to Destroy...
             [questKeys.startedBy_remove] = {nil,{658924}},
         },
+        [6022] = { -- To Kill With Purpose
+            [questKeys.disabledByQuest] = 5961,
+        },
         [6031] = { -- Runecloth
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD_AZSHARA,
         },
         [6032] = { -- Sacred Cloth
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD_AZSHARA,
         },
+        [6042] = { -- Un-Life's Little Annoyances
+            [questKeys.disabledByQuest] = 5961,
+        },
         [6063] = { -- Taming the Beast
             [questKeys.exclusiveTo] = {94013},
         },
         [6126] = { -- Lessons Anew
             [questKeys.startedBy_add] = {{262560}},
+        },
+        [6133] = { -- The Ranger Lord's Behest
+            [questKeys.disabledByQuest] = 5961,
         },
         [6403] = { -- The Great Masquerade
             [questKeys.exclusiveTo] = {99435},
@@ -614,6 +731,14 @@ function ForeverQuestFixes:Load()
         },
         [6621] = { -- King of the Foulweald
             [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_SLAY, l10n("Kill Chief Murgut"), 0, {{"monster", 12918}}}},
+        },
+        [6622] = { -- Triage
+            [questKeys.triggerEnd] = {},
+            [questKeys.objectives] = {nil,nil,nil,nil,{{{12923,12924,12925},12923,nil,Questie.ICON_TYPE_INTERACT}}},
+        },
+        [6624] = { -- Triage
+            [questKeys.triggerEnd] = {},
+            [questKeys.objectives] = {nil,nil,nil,nil,{{{12936,12937,12938},12936,nil,Questie.ICON_TYPE_INTERACT}}},
         },
         [6627] = { -- Test of Lore
             [questKeys.triggerEnd] = {},
@@ -671,6 +796,18 @@ function ForeverQuestFixes:Load()
         [7383] = { -- Crown of the Earth
             [questKeys.exclusiveTo] = {934},
         },
+        [7483] = { -- Libram of Rapidity
+            [questKeys.requiredLevel] = 54,
+            [questKeys.reputationReward] = {{factionIDs.SHEN_DRALAR,200}},
+        },
+        [7484] = { -- Libram of Focus
+            [questKeys.requiredLevel] = 54,
+            [questKeys.reputationReward] = {{factionIDs.SHEN_DRALAR,200}},
+        },
+        [7485] = { -- Libram of Protection
+            [questKeys.requiredLevel] = 54,
+            [questKeys.reputationReward] = {{factionIDs.SHEN_DRALAR,200}},
+        },
         [7581] = { -- The Prison's Bindings
             [questKeys.nextQuestInChain] = 0,
         },
@@ -715,6 +852,9 @@ function ForeverQuestFixes:Load()
         [7670] = { -- Lord Grayson Shadowbreaker
             [questKeys.exclusiveTo] = {7638,97174},
         },
+        [7741] = { -- Praise from the Emerald Circle <NYI> <TXT>
+            [questKeys.requiredRaces] = raceIDs.NONE, -- Remove once blacklisting was moved
+        },
         [7790] = { -- River Ends
             [questKeys.name] = "River Ends",
             [questKeys.requiredRaces] = raceIDs.NONE,
@@ -722,6 +862,12 @@ function ForeverQuestFixes:Load()
         },
         [7840] = { -- Lard Lost His Lunch
             [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_OBJECT, l10n("Open the basket"), 0, {{"object", 179910},}}},
+        },
+        [7905] = { -- The Darkmoon Faire
+            [questKeys.requiredRaces] = raceIDs.NONE,
+        },
+        [7926] = { -- The Darkmoon Faire
+            [questKeys.requiredRaces] = raceIDs.NONE,
         },
         [8105] = { -- The Battle for Arathi Basin!
             [questKeys.exclusiveTo] = {8120,8166,8167,8168,8169,8170,8171},
@@ -738,6 +884,7 @@ function ForeverQuestFixes:Load()
         [8152] = { -- Rapid Escape
             [questKeys.name] = "Rapid Escape",
             [questKeys.requiredLevel] = 53,
+            [questKeys.questLevel] = 57,
             [questKeys.preQuestSingle] = {7790},
             [questKeys.nextQuestInChain] = 97986,
             [questKeys.requiredRaces] = raceIDs.NONE,
@@ -764,6 +911,9 @@ function ForeverQuestFixes:Load()
         [8171] = { -- The Battle for Arathi Basin!
             [questKeys.exclusiveTo] = {8105,8120,8166,8167,8168,8169,8170},
         },
+        [8181] = { -- Confront Yeh'kinya
+            [questKeys.zoneOrSort] = 19,
+        },
         [8234] = { -- Sealed Azure Bag
             [questKeys.preQuestSingle] = {},
         },
@@ -771,8 +921,8 @@ function ForeverQuestFixes:Load()
             [questKeys.zoneOrSort] = zoneIDs.ALTERAC_MOUNTAINS,
         },
         [8254] = { -- Cenarion Aid
-            [questKeys.breadcrumbForQuestId] = 8254,
-            [questKeys.nextQuestInChain] = 8254,
+            [questKeys.breadcrumbForQuestId] = 8255,
+            [questKeys.nextQuestInChain] = 8255,
         },
         [8255] = { -- Of Coursers We Know
             [questKeys.preQuestSingle] = {},
@@ -1037,6 +1187,21 @@ function ForeverQuestFixes:Load()
             [questKeys.exclusiveTo] = {60860},
             [questKeys.zoneOrSort] = sortKeys.SPECIAL,
         },
+        [65593] = { -- Hearts of the Lovers
+            [questKeys.exclusiveTo] = {},
+        },
+        [65597] = { -- The Binding
+            [questKeys.exclusiveTo] = {},
+        },
+        [65601] = { -- Love Hurts
+            [questKeys.exclusiveTo] = {},
+        },
+        [65604] = { -- The Binding
+            [questKeys.exclusiveTo] = {},
+        },
+        [65610] = { -- Wish You Were Here
+            [questKeys.exclusiveTo] = {},
+        },
         [76156] = { -- Stalk With The Earthmother
             [questKeys.requiredRaces] = raceIDs.TAUREN,
             [questKeys.nextQuestInChain] = 76160,
@@ -1157,6 +1322,7 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredLevel] = 1,
             [questKeys.questLevel] = 20,
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.objectivesText] = {"You will need to hand in 10 books to complete this quest, however you can hand 1 in at any time."},
         },
         [78261] = { -- The Horn of Xelthos
             [questKeys.requiredLevel] = 1,
@@ -1194,6 +1360,8 @@ function ForeverQuestFixes:Load()
         [78830] = { -- Terror of the Desert Skies
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.preQuestSingle] = {78823},
+            [questKeys.requiredSourceItems] = {211273},
+            [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_OBJECT, l10n("Place the Trapped Critter"), 0, {{"object", 413699}}}},
         },
         [79007] = { -- ... and that note you found
             [questKeys.startedBy] = {nil,{415106}},
@@ -1336,6 +1504,8 @@ function ForeverQuestFixes:Load()
         [79536] = { -- Greater Friend of the Library
             [questKeys.startedBy] = {{211022,211033}},
             [questKeys.preQuestSingle] = {78150},
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.objectivesText] = {"You will need to hand in 20 books to complete this quest, however you can hand 1 in at any time."},
         },
         [79624] = { -- Anyone Can Cook
             [questKeys.nextQuestInChain] = 79677,
@@ -1483,6 +1653,7 @@ function ForeverQuestFixes:Load()
         },
         [81917] = { -- Chains That Bind
             [questKeys.preQuestSingle] = {81900},
+            [questKeys.nextQuestInChain] = 81919,
         },
         [81919] = { -- Brought to Heel
             [questKeys.preQuestSingle] = {81917},
@@ -1551,6 +1722,9 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.objectives] = {nil,nil,{{220353}}},
         },
+        [82062] = { -- Ever After
+            [questKeys.startedBy] = {{222530}},
+        },
         [82135] = { -- The Price of Hope
             [questKeys.preQuestSingle] = {81885},
         },
@@ -1565,6 +1739,10 @@ function ForeverQuestFixes:Load()
         },
         [82657] = { -- Wild Leather Vest
             [questKeys.exclusiveTo] = {2849},
+        },
+        [83934] = { -- Show Me the Money!
+            [questKeys.objectives] = {nil,nil,{{226404}}},
+            [questKeys.zoneOrSort] = 35, -- Booty Bay
         },
         [84135] = { -- Beach Bot
             [questKeys.requiredRaces] = raceIDs.NONE,
@@ -2518,6 +2696,12 @@ function ForeverQuestFixes:Load()
         [84332] = { -- A Thane's Gratitude
             [questKeys.requiredRaces] = raceIDs.NONE,
         },
+        [84394] = { -- Greater Friend of the Library
+            [questKeys.startedBy] = {{5497,7825}},
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.objectivesText] = {"You will need to hand in 35 books to complete this quest, however you can hand 1 in at any time."},
+            [questKeys.preQuestSingle] = {82208},
+        },
         [84395] = { -- Undead Potatoes
             [questKeys.name] = "Undead Potatoes",
             [questKeys.startedBy] = {{5497,7825},{463213}},
@@ -2747,6 +2931,9 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredClasses] = classIDs.MAGE,
             [questKeys.zoneOrSort] = sortKeys.MAGE,
         },
+        [90813] = { -- Pay Dirt!
+            [questKeys.startedBy] = {nil,nil,{243203}},
+        },
         [90854] = { -- Leather for Inclement Weather
             [questKeys.preQuestSingle] = {92449,95026},
             [questKeys.requiredSkill] = {profKeys.LEATHERWORKING, 225},
@@ -2804,6 +2991,9 @@ function ForeverQuestFixes:Load()
         },
         [91569] = { -- Blue Gold
             [questKeys.nextQuestInChain] = 91685,
+        },
+        [91607] = { -- Pay Dirt!
+            [questKeys.startedBy] = {nil,nil,{246888}},
         },
         [91608] = { -- Gettin' Buzzed
             [questKeys.preQuestSingle] = {89001,91488},
@@ -3074,10 +3264,13 @@ function ForeverQuestFixes:Load()
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD,
         },
         [92067] = { -- Feeding Time!
+            [questKeys.startedBy] = {{249717}},
+            [questKeys.finishedBy] = {{249717}},
             [questKeys.requiredLevel] = 45,
             [questKeys.questLevel] = 55,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD,
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
         },
         [92069] = { -- Claws That Rend, Tusks that Gore
             [questKeys.requiredLevel] = 45,
@@ -3216,9 +3409,11 @@ function ForeverQuestFixes:Load()
         [92462] = { -- Infestation Investigation
             [questKeys.preQuestSingle] = {92460},
             [questKeys.nextQuestInChain] = 92463,
+            [questKeys.requiredLevel] = 1,
         },
         [92463] = { -- The Cirrusfly Queen
             [questKeys.preQuestSingle] = {92462},
+            -- [questKeys.requiredLevel] = 1, -- this should also be level 1
         },
         [92464] = { -- Elemental Unrest
             [questKeys.availableUntilCompleted] = 92465,
@@ -3463,6 +3658,7 @@ function ForeverQuestFixes:Load()
         [92745] = { -- The State of the Mines
             [questKeys.preQuestGroup] = {92742,92744},
             [questKeys.nextQuestInChain] = 92747,
+            [questKeys.objectives] = {{{1236},{1426}}},
         },
         [92747] = { -- Moonbrook Espionage
             [questKeys.preQuestSingle] = {92745},
@@ -3577,6 +3773,7 @@ function ForeverQuestFixes:Load()
         [92859] = { -- Shroud of the Winter Wilds
             [questKeys.requiredLevel] = 55,
             [questKeys.zoneOrSort] = zoneIDs.WINTERSPRING,
+            [questKeys.nextQuestInChain] = 98462,
         },
         [92860] = { -- In Service of Zephras
             [questKeys.preQuestSingle] = {92840},
@@ -3593,6 +3790,7 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {92847},
             [questKeys.nextQuestInChain] = 92894,
             [questKeys.requiredMinRep] = {factionIDs.MAGRAM_CLAN_CENTAUR, 3000},
+            [questKeys.extraObjectives] = {{{[zoneIDs.DESOLACE]={{68.47,84.71}}},Questie.ICON_TYPE_INTERACT,l10n("Use the Rudimentary Necromancy Staff"), 0}},
         },
         [92880] = { -- Return to Valanaar
             [questKeys.preQuestGroup] = {92642,92645},
@@ -3777,7 +3975,7 @@ function ForeverQuestFixes:Load()
         [93196] = { -- Khan Jehn
             [questKeys.preQuestSingle] = {93188},
             [questKeys.requiredMinRep] = {factionIDs.MAGRAM_CLAN_CENTAUR, 3000},
-            [questKeys.objectives] = {{{254357,nil,Questie.ICON_TYPE_INTERACT}}},
+            [questKeys.objectives] = {{{254357,nil,Questie.ICON_TYPE_INTERACT}},nil,nil,{93,9000}},
         },
         [93197] = { -- Mending Communications
             [questKeys.requiredLevel] = 56,
@@ -3860,6 +4058,7 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {93394},
             [questKeys.nextQuestInChain] = 93546,
             [questKeys.requiredSourceItems] = {258734},
+            [questKeys.extraObjectives] = {{{[zoneIDs.SHEN_DRALAS]={{41.4,78.62}}},Questie.ICON_TYPE_EVENT,l10n("With the Unfinished Master Sword in your inventory, jump down"), 0}},
         },
         [93459] = { -- More Al'Aketh Ears
             [questKeys.preQuestSingle] = {93165},
@@ -4092,10 +4291,17 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {92833},
         },
         [93862] = { -- Crate Return
-            --[questKeys.zoneOrSort] = zoneIDs.FELWOOD, -- TODO
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredLevel] = 1,
+            [questKeys.startedBy] = {{256386,256390}},
+            [questKeys.finishedBy] = {{256386,256390}},
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
         },
         [93925] = { -- Beads for Brerufa
             [questKeys.requiredLevel] = 54,
+            [questKeys.questLevel] = 57,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.preQuestSingle] = {93952},
             [questKeys.zoneOrSort] = zoneIDs.FELWOOD,
@@ -4146,9 +4352,9 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredRaces] = raceIDs.SKYBORNE_ALLIANCE + raceIDs.SKYBORNE_HORDE,
         },
         [94004] = { -- Craftsman's Writ: Elixir of Ogre's Strength
+            [questKeys.startedBy] = {nil,nil,{264011}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94006] = { -- The Great Ursera Spirit
             [questKeys.requiredClasses] = classIDs.DRUID,
@@ -4173,750 +4379,750 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredRaces] = raceIDs.SKYBORNE_ALLIANCE + raceIDs.SKYBORNE_HORDE,
         },
         [94212] = { -- Craftsman's Writ: Elixir of Wisdom
+            [questKeys.startedBy] = {nil,nil,{264012}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94213] = { -- Craftsman's Writ: Lesser Mana Potion
+            [questKeys.startedBy] = {nil,nil,{264013}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94214] = { -- Craftsman's Writ: Shadow Protection Potion
+            [questKeys.startedBy] = {nil,nil,{264014}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94215] = { -- Craftsman's Writ: Free Action Potion
+            [questKeys.startedBy] = {nil,nil,{264015}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94216] = { -- Craftsman's Writ: Elixir of Lesser Agility
+            [questKeys.startedBy] = {nil,nil,{264016}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94217] = { -- Craftsman's Writ: Lesser Troll's Blood Elixir
+            [questKeys.startedBy] = {nil,nil,{264017}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94218] = { -- Craftsman's Writ: Elixir of Defense
+            [questKeys.startedBy] = {nil,nil,{264018}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94219] = { -- Craftsman's Writ: Draught of Water Breathing
+            [questKeys.startedBy] = {nil,nil,{264019}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94220] = { -- Craftsman's Writ: Pearl-Handled Dagger
+            [questKeys.startedBy] = {nil,nil,{264020}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94221] = { -- Craftsman's Writ: Golden Rod
+            [questKeys.startedBy] = {nil,nil,{264021}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94222] = { -- Craftsman's Writ: Iridescent Hammer
+            [questKeys.startedBy] = {nil,nil,{264022}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94223] = { -- Craftsman's Writ: Silver Skeleton Key
+            [questKeys.startedBy] = {nil,nil,{264023}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94224] = { -- Craftsman's Writ: Heavy Bronze Mace
+            [questKeys.startedBy] = {nil,nil,{264024}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94225] = { -- Craftsman's Writ: Rough Bronze Leggings
+            [questKeys.startedBy] = {nil,nil,{264025}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94226] = { -- Craftsman's Writ: Green Iron Gauntlets
+            [questKeys.startedBy] = {nil,nil,{264026}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94227] = { -- Craftsman's Writ: Big Bronze Knife
+            [questKeys.startedBy] = {nil,nil,{264027}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94228] = { -- Craftsman's Writ: Green Iron Boots
+            [questKeys.startedBy] = {nil,nil,{264028}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94229] = { -- Craftsman's Writ: Ornate Spyglass
+            [questKeys.startedBy] = {nil,nil,{264029}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94230] = { -- Craftsman's Writ: Explosive Sheep
+            [questKeys.startedBy] = {nil,nil,{264030}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94231] = { -- Craftsman's Writ: Moonsight Rifle
+            [questKeys.startedBy] = {nil,nil,{264031}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94232] = { -- Craftsman's Writ: Minor Recombobulator
+            [questKeys.startedBy] = {nil,nil,{264032}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94233] = { -- Craftsman's Writ: Practice Lock
+            [questKeys.startedBy] = {nil,nil,{264033}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94234] = { -- Craftsman's Writ: Shadow Goggles
+            [questKeys.startedBy] = {nil,nil,{264034}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94235] = { -- Craftsman's Writ: Gnomish Universal Remote
+            [questKeys.startedBy] = {nil,nil,{264035}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94236] = { -- Craftsman's Writ: Big Bronze Bomb
+            [questKeys.startedBy] = {nil,nil,{264036}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94237] = { -- Craftsman's Writ: Crafted Solid Shot
+            [questKeys.startedBy] = {nil,nil,{264037}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94238] = { -- Craftsman's Writ: Heavy Leather Ball
+            [questKeys.startedBy] = {nil,nil,{264038}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94239] = { -- Craftsman's Writ: Fine Leather Pants
+            [questKeys.startedBy] = {nil,nil,{264039}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94240] = { -- Craftsman's Writ: Herbalist's Gloves
+            [questKeys.startedBy] = {nil,nil,{264040}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94241] = { -- Craftsman's Writ: Dark Leather Tunic
+            [questKeys.startedBy] = {nil,nil,{264041}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94242] = { -- Craftsman's Writ: Pilferer's Gloves
+            [questKeys.startedBy] = {nil,nil,{264042}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94243] = { -- Craftsman's Writ: Heavy Quiver
+            [questKeys.startedBy] = {nil,nil,{264043}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94244] = { -- Craftsman's Writ: Dark Leather Shoulders
+            [questKeys.startedBy] = {nil,nil,{264044}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94245] = { -- Craftsman's Writ: Barbaric Gloves
+            [questKeys.startedBy] = {nil,nil,{264045}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94246] = { -- Craftsman's Writ: Red Whelp Gloves
+            [questKeys.startedBy] = {nil,nil,{264046}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94247] = { -- Craftsman's Writ: Lesser Wizard's Robe
+            [questKeys.startedBy] = {nil,nil,{264047}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94248] = { -- Craftsman's Writ: Blue Overalls
+            [questKeys.startedBy] = {nil,nil,{264048}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94249] = { -- Craftsman's Writ: Azure Silk Hood
+            [questKeys.startedBy] = {nil,nil,{264049}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94250] = { -- Craftsman's Writ: Small Silk Pack
+            [questKeys.startedBy] = {nil,nil,{264050}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94251] = { -- Craftsman's Writ: Phoenix Pants
+            [questKeys.startedBy] = {nil,nil,{264051}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94252] = { -- Craftsman's Writ: Red Woolen Boots
+            [questKeys.startedBy] = {nil,nil,{264052}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94253] = { -- Craftsman's Writ: Colorful Kilt
+            [questKeys.startedBy] = {nil,nil,{264053}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94254] = { -- Craftsman's Writ: Greater Adept's Robe
+            [questKeys.startedBy] = {nil,nil,{264054}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94255] = { -- Craftsman's Writ: Spider Silk Slippers
+            [questKeys.startedBy] = {nil,nil,{264055}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 10,
         },
         [94256] = { -- Craftsman's Writ: Frost Protection Potion
+            [questKeys.startedBy] = {nil,nil,{264056}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94257] = { -- Craftsman's Writ: Lesser Invisibility Potion
+            [questKeys.startedBy] = {nil,nil,{264057}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94258] = { -- Craftsman's Writ: Lesser Stoneshield Potion
+            [questKeys.startedBy] = {nil,nil,{264058}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94259] = { -- Craftsman's Writ: Nature Protection Potion
+            [questKeys.startedBy] = {nil,nil,{264059}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94260] = { -- Craftsman's Writ: Catseye Draught
+            [questKeys.startedBy] = {nil,nil,{264060}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94261] = { -- Craftsman's Writ: Great Rage Potion
+            [questKeys.startedBy] = {nil,nil,{264061}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94262] = { -- Craftsman's Writ: Mana Potion
+            [questKeys.startedBy] = {nil,nil,{264062}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94263] = { -- Craftsman's Writ: Fire Protection Potion
+            [questKeys.startedBy] = {nil,nil,{264063}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94264] = { -- Craftsman's Writ: Shadow Oil
+            [questKeys.startedBy] = {nil,nil,{264064}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94265] = { -- Craftsman's Writ: Goblin Rocket Fuel
+            [questKeys.startedBy] = {nil,nil,{264065}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94266] = { -- Craftsman's Writ: Elixir of Agility
+            [questKeys.startedBy] = {nil,nil,{264066}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94267] = { -- Craftsman's Writ: Wildvine Potion
+            [questKeys.startedBy] = {nil,nil,{264067}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94268] = { -- Craftsman's Writ: Steel Plate Helm
+            [questKeys.startedBy] = {nil,nil,{264068}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94269] = { -- Craftsman's Writ: Inlaid Mithril Cylinder
+            [questKeys.startedBy] = {nil,nil,{264069}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94270] = { -- Craftsman's Writ: Steel Weapon Chain
+            [questKeys.startedBy] = {nil,nil,{264070}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94271] = { -- Craftsman's Writ: Ornate Mithril Shoulders
+            [questKeys.startedBy] = {nil,nil,{264071}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94272] = { -- Craftsman's Writ: Blue Glittering Axe
+            [questKeys.startedBy] = {nil,nil,{264072}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94273] = { -- Craftsman's Writ: Moonsteel Broadsword
+            [questKeys.startedBy] = {nil,nil,{264073}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94274] = { -- Craftsman's Writ: Golden Scale Coif
+            [questKeys.startedBy] = {nil,nil,{264074}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94275] = { -- Craftsman's Writ: Solid Sharpening Stone
+            [questKeys.startedBy] = {nil,nil,{264075}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94276] = { -- Craftsman's Writ: Wicked Mithril Blade
+            [questKeys.startedBy] = {nil,nil,{264076}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94277] = { -- Craftsman's Writ: Truesilver Rod
+            [questKeys.startedBy] = {nil,nil,{264077}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94278] = { -- Craftsman's Writ: Golden Scale Gauntlets
+            [questKeys.startedBy] = {nil,nil,{264078}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94279] = { -- Craftsman's Writ: Heavy Mithril Axe
+            [questKeys.startedBy] = {nil,nil,{264079}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94280] = { -- Craftsman's Writ: Mechanical Dragonling
+            [questKeys.startedBy] = {nil,nil,{264080}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94281] = { -- Craftsman's Writ: Advanced Target Dummy
+            [questKeys.startedBy] = {nil,nil,{264081}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94282] = { -- Craftsman's Writ: Craftsman's Monocle
+            [questKeys.startedBy] = {nil,nil,{264082}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94283] = { -- Craftsman's Writ: Goblin Land Mine
+            [questKeys.startedBy] = {nil,nil,{264083}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94284] = { -- Craftsman's Writ: Catseye Ultra Goggles
+            [questKeys.startedBy] = {nil,nil,{264084}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94285] = { -- Craftsman's Writ: Unstable Trigger
+            [questKeys.startedBy] = {nil,nil,{264085}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94286] = { -- Craftsman's Writ: Flash Bomb
+            [questKeys.startedBy] = {nil,nil,{264086}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94287] = { -- Craftsman's Writ: Fire Goggles
+            [questKeys.startedBy] = {nil,nil,{264087}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94288] = { -- Craftsman's Writ: Mithril Frag Bomb
+            [questKeys.startedBy] = {nil,nil,{264088}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94289] = { -- Craftsman's Writ: Gyromatic Micro-Adjuster
+            [questKeys.startedBy] = {nil,nil,{264089}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94290] = { -- Craftsman's Writ: Mechanical Repair Kit
+            [questKeys.startedBy] = {nil,nil,{264090}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94291] = { -- Craftsman's Writ: Dark Iron Bomb
+            [questKeys.startedBy] = {nil,nil,{264091}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94292] = { -- Craftsman's Writ: Comfortable Leather Hat
+            [questKeys.startedBy] = {nil,nil,{264092}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94293] = { -- Craftsman's Writ: Guardian Cloak
+            [questKeys.startedBy] = {nil,nil,{264093}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94294] = { -- Craftsman's Writ: Dusky Bracers
+            [questKeys.startedBy] = {nil,nil,{264094}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94295] = { -- Craftsman's Writ: Wild Leather Helmet
+            [questKeys.startedBy] = {nil,nil,{264095}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94296] = { -- Craftsman's Writ: Wild Leather Shoulders
+            [questKeys.startedBy] = {nil,nil,{264096}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94297] = { -- Craftsman's Writ: Quickdraw Quiver
+            [questKeys.startedBy] = {nil,nil,{264097}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94298] = { -- Craftsman's Writ: Swift Boots
+            [questKeys.startedBy] = {nil,nil,{264098}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94299] = { -- Craftsman's Writ: Nightscape Shoulders
+            [questKeys.startedBy] = {nil,nil,{264099}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94300] = { -- Craftsman's Writ: Big Voodoo Mask
+            [questKeys.startedBy] = {nil,nil,{264100}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94301] = { -- Craftsman's Writ: Big Voodoo Robe
+            [questKeys.startedBy] = {nil,nil,{264101}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94302] = { -- Craftsman's Writ: Turtle Scale Breastplate
+            [questKeys.startedBy] = {nil,nil,{264102}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94303] = { -- Craftsman's Writ: Thick Leather Ammo Pouch
+            [questKeys.startedBy] = {nil,nil,{264103}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94304] = { -- Craftsman's Writ: Mageweave Bag
+            [questKeys.startedBy] = {nil,nil,{264104}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94305] = { -- Craftsman's Writ: Shadoweave Gloves
+            [questKeys.startedBy] = {nil,nil,{264105}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94306] = { -- Craftsman's Writ: Crimson Silk Robe
+            [questKeys.startedBy] = {nil,nil,{264106}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94307] = { -- Craftsman's Writ: Shadoweave Robe
+            [questKeys.startedBy] = {nil,nil,{264107}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94308] = { -- Craftsman's Writ: Enchanted Mageweave Pouch
+            [questKeys.startedBy] = {nil,nil,{264108}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94309] = { -- Craftsman's Writ: Star Belt
+            [questKeys.startedBy] = {nil,nil,{264109}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94310] = { -- Craftsman's Writ: Black Mageweave Vest
+            [questKeys.startedBy] = {nil,nil,{264110}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94311] = { -- Craftsman's Writ: Red Mageweave Pants
+            [questKeys.startedBy] = {nil,nil,{264111}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94312] = { -- Craftsman's Writ: Orange Martial Shirt
+            [questKeys.startedBy] = {nil,nil,{264112}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94313] = { -- Craftsman's Writ: White Bandit Mask
+            [questKeys.startedBy] = {nil,nil,{264113}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94314] = { -- Craftsman's Writ: Cindercloth Robe
+            [questKeys.startedBy] = {nil,nil,{264114}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94315] = { -- Craftsman's Writ: Earthen Silk Belt
+            [questKeys.startedBy] = {nil,nil,{264115}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 20,
         },
         [94316] = { -- Craftsman's Writ: Potion of Demonslaying
+            [questKeys.startedBy] = {nil,nil,{264116}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94317] = { -- Craftsman's Writ: Dreamless Sleep Potion
+            [questKeys.startedBy] = {nil,nil,{264117}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94318] = { -- Craftsman's Writ: Greater Fire Protection Potion
+            [questKeys.startedBy] = {nil,nil,{264118}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94319] = { -- Craftsman's Writ: Draught of Detect Demon
+            [questKeys.startedBy] = {nil,nil,{264119}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94320] = { -- Craftsman's Writ: Gift of Arthas
+            [questKeys.startedBy] = {nil,nil,{264120}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94321] = { -- Craftsman's Writ: Flask of Chromatic Resistance
+            [questKeys.startedBy] = {nil,nil,{264121}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94322] = { -- Craftsman's Writ: Limited Invulnerability Potion
+            [questKeys.startedBy] = {nil,nil,{264122}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94323] = { -- Craftsman's Writ: Major Rejuvenation Potion
+            [questKeys.startedBy] = {nil,nil,{264123}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94324] = { -- Craftsman's Writ: Distilled Firewater
+            [questKeys.startedBy] = {nil,nil,{264124}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94325] = { -- Craftsman's Writ: Radiant Circlet
+            [questKeys.startedBy] = {nil,nil,{264125}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94326] = { -- Craftsman's Writ: Radiant Belt
+            [questKeys.startedBy] = {nil,nil,{264126}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94327] = { -- Craftsman's Writ: Orcish War Leggings
+            [questKeys.startedBy] = {nil,nil,{264127}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94328] = { -- Craftsman's Writ: Mithril Spurs
+            [questKeys.startedBy] = {nil,nil,{264128}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94329] = { -- Craftsman's Writ: Imperial Plate Chest
+            [questKeys.startedBy] = {nil,nil,{264129}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94330] = { -- Craftsman's Writ: Darkrune Gauntlets
+            [questKeys.startedBy] = {nil,nil,{264130}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94331] = { -- Craftsman's Writ: Huge Thorium Battleaxe
+            [questKeys.startedBy] = {nil,nil,{264131}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94332] = { -- Craftsman's Writ: Arcanite Skeleton Key
+            [questKeys.startedBy] = {nil,nil,{264132}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94333] = { -- Craftsman's Writ: Ebon Shiv
+            [questKeys.startedBy] = {nil,nil,{264133}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94334] = { -- Craftsman's Writ: Masterwork Target Dummy
+            [questKeys.startedBy] = {nil,nil,{264134}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94335] = { -- Craftsman's Writ: Green Lens
+            [questKeys.startedBy] = {nil,nil,{264135}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94336] = { -- Craftsman's Writ: Lifelike Mechanical Toad
+            [questKeys.startedBy] = {nil,nil,{264136}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94337] = { -- Craftsman's Writ: Gnomish Alarm-O-Bot
+            [questKeys.startedBy] = {nil,nil,{264137}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94338] = { -- Craftsman's Writ: Goblin Jumper Cables XL
+            [questKeys.startedBy] = {nil,nil,{264138}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94339] = { -- Craftsman's Writ: Field Repair Bot 74A
+            [questKeys.startedBy] = {nil,nil,{264139}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
             [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.requiredLevel] = 35,
         },
         [94340] = { -- Craftsman's Writ: Truesilver Transformer
+            [questKeys.startedBy] = {nil,nil,{264140}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94341] = { -- Craftsman's Writ: Sniper Scope
+            [questKeys.startedBy] = {nil,nil,{264141}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94342] = { -- Craftsman's Writ: Tranquil Mechanical Yeti
+            [questKeys.startedBy] = {nil,nil,{264142}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
-        [94343] = { -- Craftsman's Writ: Gordok Ogre Suit
+        [94343] = { -- Craftsman's Writ: Wicked Leather Pants
+            [questKeys.startedBy] = {nil,nil,{264143}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
-        [94344] = { -- Craftsman's Writ: Wicked Leather Pants
+        [94344] = { -- Craftsman's Writ: Gordok Ogre Suit
+            [questKeys.startedBy] = {nil,nil,{264144}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94345] = { -- Craftsman's Writ: Volcanic Breastplate
+            [questKeys.startedBy] = {nil,nil,{264145}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94346] = { -- Craftsman's Writ: Runic Leather Headband
+            [questKeys.startedBy] = {nil,nil,{264146}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94347] = { -- Craftsman's Writ: Wicked Leather Bracers
+            [questKeys.startedBy] = {nil,nil,{264147}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94348] = { -- Craftsman's Writ: Chimeric Vest
+            [questKeys.startedBy] = {nil,nil,{264148}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94349] = { -- Craftsman's Writ: Heavy Scorpid Helm
+            [questKeys.startedBy] = {nil,nil,{264149}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94350] = { -- Craftsman's Writ: Runic Leather Bracers
+            [questKeys.startedBy] = {nil,nil,{264150}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94351] = { -- Craftsman's Writ: Frostsaber Boots
+            [questKeys.startedBy] = {nil,nil,{264151}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94352] = { -- Craftsman's Writ: Wizardweave Turban
+            [questKeys.startedBy] = {nil,nil,{264152}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94353] = { -- Craftsman's Writ: Runecloth Bag
+            [questKeys.startedBy] = {nil,nil,{264153}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94354] = { -- Craftsman's Writ: Runecloth Boots
+            [questKeys.startedBy] = {nil,nil,{264154}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94355] = { -- Craftsman's Writ: Tuxedo Jacket
+            [questKeys.startedBy] = {nil,nil,{264155}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94356] = { -- Craftsman's Writ: Felcloth Boots
+            [questKeys.startedBy] = {nil,nil,{264156}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94357] = { -- Craftsman's Writ: Cenarion Herb Bag
+            [questKeys.startedBy] = {nil,nil,{264157}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94358] = { -- Craftsman's Writ: Shadoweave Mask
+            [questKeys.startedBy] = {nil,nil,{264158}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94359] = { -- Craftsman's Writ: Ghostweave Vest
+            [questKeys.startedBy] = {nil,nil,{264159}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94360] = { -- Craftsman's Writ: Soul Pouch
+            [questKeys.startedBy] = {nil,nil,{264160}},
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.specialFlags] = specialFlags.REPEATABLE,
-            [questKeys.questFlags] = questFlags.DAILY,
+            [questKeys.requiredLevel] = 35,
         },
         [94369] = { -- The Fate of Zephras
             [questKeys.preQuestSingle] = {93835},
@@ -4936,6 +5142,34 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {1517,1520,92467,94374},
             [questKeys.startedBy_add] = {{257446}},
             [questKeys.exclusiveTo] = {1518,1521,92468},
+        },
+        [94400] = { -- Silithid Intrusion
+            [questKeys.name] = "Silithid Intrusion",
+            [questKeys.startedBy] = {{11701}},
+            [questKeys.finishedBy] = {{11701}},
+            [questKeys.requiredLevel] = 58,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.ALL_HORDE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.objectivesText] = {"Mor'vek wants you to slay 5 Gorishi Wasps and 5 Gorishi Tunnelers."},
+            [questKeys.objectives] = {{{6551},{6555}}},
+            [questKeys.zoneOrSort] = zoneIDs.UN_GORO_CRATER,
+            [questKeys.reputationReward] = {{factionIDs.RAVASAUR_TRAINERS, 50}},
+            [questKeys.requiredMinRep] = {factionIDs.RAVASAUR_TRAINERS, 1500},
+        },
+        [94401] = { -- Stomping Giants
+            [questKeys.name] = "Stomping Giants",
+            [questKeys.startedBy] = {{11701}},
+            [questKeys.finishedBy] = {{11701}},
+            [questKeys.requiredLevel] = 58,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.ALL_HORDE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.objectivesText] = {"Mor'vek wants you to kill 8 Stegodons in Terror Run."},
+            [questKeys.objectives] = {nil,nil,nil,nil,{{{6501,6502,6503,6504,261955},6501}}},
+            [questKeys.zoneOrSort] = zoneIDs.UN_GORO_CRATER,
+            [questKeys.reputationReward] = {{factionIDs.RAVASAUR_TRAINERS, 50}},
+            [questKeys.requiredMinRep] = {factionIDs.RAVASAUR_TRAINERS, 9000},
         },
         [94411] = { -- Meddlesome Mages
             [questKeys.preQuestSingle] = {92595},
@@ -5200,27 +5434,34 @@ function ForeverQuestFixes:Load()
         },
         [94773] = { -- Divine Grace
             [questKeys.exclusiveTo] = {94774,94775,94776,94777,94778,94779},
+            [questKeys.requiredRaces] = raceIDs.HUMAN,
         },
         [94774] = { -- Divine Grace
             [questKeys.exclusiveTo] = {94773,94775,94776,94777,94778,94779},
+            [questKeys.requiredRaces] = raceIDs.HUMAN,
         },
         [94775] = { -- Divine Grace
             [questKeys.exclusiveTo] = {94773,94774,94776,94777,94778,94779},
+            [questKeys.requiredRaces] = raceIDs.HUMAN,
         },
         [94776] = { -- Divine Grace
             [questKeys.exclusiveTo] = {94773,94774,94775,94777,94778,94779},
+            [questKeys.requiredRaces] = raceIDs.HUMAN,
         },
         [94777] = { -- Divine Grace
             [questKeys.exclusiveTo] = {94773,94774,94775,94776,94778,94779},
+            [questKeys.requiredRaces] = raceIDs.HUMAN,
         },
         [94778] = { -- Divine Grace
             [questKeys.startedBy] = {{11406}},
             [questKeys.finishedBy] = {{376}},
             [questKeys.exclusiveTo] = {94773,94774,94775,94776,94777,94779},
+            [questKeys.requiredRaces] = raceIDs.HUMAN,
         },
         [94779] = { -- Divine Grace
             -- [questKeys.startedBy] = {{11406}}, -- TODO who the F starts this
             [questKeys.exclusiveTo] = {94773,94774,94775,94776,94777,94778},
+            [questKeys.requiredRaces] = raceIDs.HUMAN,
         },
         [94782] = { -- The Western Post
             [questKeys.preQuestSingle] = {95316},
@@ -5238,39 +5479,51 @@ function ForeverQuestFixes:Load()
         },
         [94817] = { -- Confounding Flash
             [questKeys.exclusiveTo] = {94821,94822,94823,94824,94825,94826},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94818] = { -- Contingency Plan
             [questKeys.exclusiveTo] = {94819,94820},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94819] = { -- Contingency Plan
             [questKeys.exclusiveTo] = {94818,94820},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94820] = { -- Contingency Plan
             [questKeys.exclusiveTo] = {94818,94819},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94821] = { -- Confounding Flash
             [questKeys.exclusiveTo] = {94817,94822,94823,94824,94825,94826},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94822] = { -- Confounding Flash
             [questKeys.exclusiveTo] = {94817,94821,94823,94824,94825,94826},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94823] = { -- Confounding Flash
             [questKeys.exclusiveTo] = {94817,94821,94822,94824,94825,94826},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94824] = { -- Confounding Flash
             [questKeys.exclusiveTo] = {94817,94821,94822,94823,94825,94826},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94825] = { -- Confounding Flash
             -- [questKeys.startedBy] = {{11406}}, -- TODO who the F starts this
             -- [questKeys.finishedBy] = {{11406}}, -- TODO who the F ends this
             [questKeys.exclusiveTo] = {94817,94821,94822,94823,94824,94826},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94826] = { -- Confounding Flash
             -- [questKeys.startedBy] = {{11406}}, -- TODO who the F starts this
             -- [questKeys.finishedBy] = {{11406}}, -- TODO who the F ends this
             [questKeys.exclusiveTo] = {94817,94821,94822,94823,94824,94825},
+            [questKeys.requiredRaces] = raceIDs.GNOME,
         },
         [94829] = { -- What We Lost
+            [questKeys.objectives] = {nil,{{621813}}},
+            [questKeys.requiredSourceItems] = {266148},
             [questKeys.nextQuestInChain] = 94858,
         },
         [94832] = { -- Belle's Ring
@@ -5284,6 +5537,7 @@ function ForeverQuestFixes:Load()
             [questKeys.nextQuestInChain] = 94843,
         },
         [94843] = { -- From Seed to Sprout
+            [questKeys.objectives] = {nil,{{621767}}},
             [questKeys.preQuestSingle] = {94842},
         },
         [94857] = { -- If a Tree Falls, and No One Hears...
@@ -5293,6 +5547,7 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {94829},
         },
         [94861] = { -- Helping Hands
+            [questKeys.objectives] = {{{258935,nil,Questie.ICON_TYPE_EVENT}}},
             [questKeys.preQuestSingle] = {94857},
         },
         [94863] = { -- Taming the Beast
@@ -5337,6 +5592,7 @@ function ForeverQuestFixes:Load()
         },
         [94888] = { -- No Soldier Left Behind
             [questKeys.preQuestSingle] = {94886},
+            [questKeys.requiredSourceItems] = {265821},
         },
         [94889] = { -- Carving a Path
             [questKeys.preQuestSingle] = {94886},
@@ -5376,6 +5632,7 @@ function ForeverQuestFixes:Load()
         },
         [94927] = { -- Dunston Checks Out
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
+            [questKeys.triggerEnd] = {"Pedestal examined",{[zoneIDs.RIVERGLADES]={{66.96,29.74}}}},
             [questKeys.preQuestSingle] = {96126},
         },
         [94928] = { -- A Few Furs for Friz
@@ -5487,6 +5744,7 @@ function ForeverQuestFixes:Load()
             [questKeys.zoneOrSort] = zoneIDs.KROLDOK_STRONGHOLD,
         },
         [94992] = { -- Rescue Roundup
+            [questKeys.triggerEnd] = {"Escort the lost horse to Wheeler's Grange", {[zoneIDs.RIVERGLADES] = {{55.08,72.95}}}},
             [questKeys.preQuestSingle] = {94618},
         },
         [94997] = { -- Lingering Essence
@@ -5641,9 +5899,11 @@ function ForeverQuestFixes:Load()
         },
         [95213] = { -- Stolen Blasting Powder
             [questKeys.nextQuestInChain] = 95214,
+            [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
         },
         [95214] = { -- Stolen Blasting Powder
             [questKeys.preQuestSingle] = {95213},
+            [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
         },
         [95216] = { -- The New Plague
             [questKeys.requiredLevel] = 15,
@@ -5951,11 +6211,16 @@ function ForeverQuestFixes:Load()
             [questKeys.nextQuestInChain] = 95615,
         },
         [95615] = { -- In Memoriam
+            [questKeys.objectives] = {nil,{{642517}}},
             [questKeys.preQuestSingle] = {95613},
         },
         [95621] = { -- Trouble in the Valley
             [questKeys.preQuestSingle] = {95495},
             [questKeys.nextQuestInChain] = 95508,
+        },
+        [95642] = { -- Abominable Magics
+            [questKeys.objectives] = {nil,nil,nil,nil,{{{261711,262006,262169},261711,nil,Questie.ICON_TYPE_INTERACT}}},
+            [questKeys.extraObjectives] = {{nil,Questie.ICON_TYPE_SLAY,l10n("Kill Twilight's Hammer cultists"),0,{{"monster",261711},{"monster",262169}}}},
         },
         [95646] = { -- Horrors in the Highland
             [questKeys.preQuestSingle] = {275},
@@ -6190,6 +6455,9 @@ function ForeverQuestFixes:Load()
         [95928] = { -- Crystalline Elements
             [questKeys.zoneOrSort] = zoneIDs.THE_SHAPERS_TERRACE,
         },
+        [95935] = { -- Hail the Dragonslayer
+            [questKeys.startedBy] = {nil,nil,{271612}},
+        },
         [95936] = { -- Hail the Dragonslayer
             [questKeys.startedBy] = {nil,nil,{271613}},
         },
@@ -6387,6 +6655,16 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {96063},
             [questKeys.objectives] = {{{263369}}},
         },
+        [96075] = { -- In Demand - Blackrock Legal Records
+            [questKeys.exclusiveTo] = {96076,96088},
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.questFlags] = questFlags.WEEKLY,
+        },
+        [96076] = { -- In Demand - Ancient Elven Curiosities
+            [questKeys.exclusiveTo] = {96075,96088},
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.questFlags] = questFlags.WEEKLY,
+        },
         [96077] = { -- Belle's Ring
             [questKeys.preQuestSingle] = {94832},
         },
@@ -6410,6 +6688,7 @@ function ForeverQuestFixes:Load()
             [questKeys.nextQuestInChain] = 96085,
         },
         [96085] = { -- Upstream Contamination
+            [questKeys.objectives] = {{{263615}}},
             [questKeys.preQuestSingle] = {96084},
         },
         [96088] = { -- In Demand - Titan Relics
@@ -6417,6 +6696,9 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredLevel] = 60,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.STRANGLETHORN_VALE,
+            [questKeys.exclusiveTo] = {96075,96076},
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.questFlags] = questFlags.WEEKLY,
         },
         [96101] = { -- The Great Outdoors
             [questKeys.breadcrumbs] = {96638},
@@ -6521,6 +6803,7 @@ function ForeverQuestFixes:Load()
         [96246] = { -- Blackmaw Pouches
             [questKeys.preQuestSingle] = {97327},
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD,
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
         },
         [96255] = { -- Amalgamated Marrow
             [questKeys.preQuestSingle] = {96435},
@@ -6692,6 +6975,7 @@ function ForeverQuestFixes:Load()
         [96602] = { -- More Unstable Magic
             [questKeys.preQuestSingle] = {96603},
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.requiredMaxRep] = {factionIDs.KIRIN_TOR_FOREVER, 9000},
         },
         [96603] = { -- Unstable Magic
             [questKeys.nextQuestInChain] = 96602,
@@ -6941,14 +7225,17 @@ function ForeverQuestFixes:Load()
         [96912] = { -- Field of Honor: Week 1
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.GADGETZAN,
+            [questKeys.nextQuestInChain] = 96913,
         },
         [96913] = { -- Field of Honor: Week 2
             [questKeys.requiredLevel] = 60,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.WARSONG_GULCH,
+            [questKeys.nextQuestInChain] = 96914,
         },
         [96914] = { -- Field of Honor: Week 3
             [questKeys.zoneOrSort] = zoneIDs.WARSONG_GULCH,
+            [questKeys.nextQuestInChain] = 96915,
         },
         [96915] = { -- Field of Honor: Week 4
             [questKeys.name] = "Field of Honor: Week 4",
@@ -6959,6 +7246,22 @@ function ForeverQuestFixes:Load()
             [questKeys.finishedBy] = {{267525}},
             [questKeys.objectivesText] = {"Complete 3 Arathi Basin battles."},
             [questKeys.zoneOrSort] = zoneIDs.ARATHI_BASIN,
+            [questKeys.nextQuestInChain] = 96916,
+        },
+        [96916] = { -- Field of Honor: Week 5
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.zoneOrSort] = zoneIDs.ARATHI_BASIN,
+            [questKeys.preQuestSingle] = {96915},
+            [questKeys.nextQuestInChain] = 96917,
+        },
+        [96917] = { -- Field of Honor: Week 6
+            [questKeys.name] = "Field of Honor: Week 6",
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredClasses] = raceIDs.NONE,
+            [questKeys.zoneOrSort] = zoneIDs.DARKSPEAR_ISLANDS,
+            [questKeys.preQuestSingle] = {96916},
         },
         [96930] = { -- The Capricious Corvid
             [questKeys.requiredLevel] = 54,
@@ -7356,6 +7659,7 @@ function ForeverQuestFixes:Load()
         },
         [97327] = { -- Blackmaw Pouches
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD,
+            [questKeys.nextQuestInChain] = 96246,
         },
         [97329] = { -- Where's the Key?
             [questKeys.nextQuestInChain] = 97331,
@@ -7509,6 +7813,9 @@ function ForeverQuestFixes:Load()
         },
         [97539] = { -- Silky Sutures
             [questKeys.nextQuestInChain] = 92519, -- TODO probably also needs First Aid
+        },
+        [97540] = { -- Oasis
+            [questKeys.availableStartingWith] = 1560,
         },
         [97583] = { -- WRIGGLE.
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
@@ -8220,6 +8527,7 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredLevel] = 22,
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
             [questKeys.nextQuestInChain] = 98209,
+            [questKeys.zoneOrSort] = zoneIDs.WETLANDS,
         },
         [98209] = { -- Bloom of the Heavens
             [questKeys.preQuestSingle] = {98208},
@@ -8240,13 +8548,19 @@ function ForeverQuestFixes:Load()
         [98240] = { -- Crimson Crate Delivery
             [questKeys.preQuestSingle] = {98072},
             [questKeys.nextQuestInChain] = 98245,
+            [questKeys.breadcrumbForQuestId] = 98245,
+        },
+        [98245] = { -- Razormaw Needling
+            [questKeys.breadcrumbs] = {98240},
         },
         [98247] = { -- Shipping Label
             [questKeys.exclusiveTo] = {98248},
+            [questKeys.nextQuestInChain] = 100360,
         },
         [98248] = { -- Shipping Label
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
             [questKeys.exclusiveTo] = {98247},
+            [questKeys.nextQuestInChain] = 100361,
         },
         [98251] = { -- Never Coming Back
             [questKeys.nextQuestInChain] = 98252,
@@ -8475,10 +8789,12 @@ function ForeverQuestFixes:Load()
         [98462] = { -- Shroud of the Winter Wilds
             [questKeys.name] = "Shroud of the Winter Wilds",
             [questKeys.preQuestSingle] = {92859},
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
         },
         [98476] = { -- More Unstable Magic
             [questKeys.preQuestSingle] = {98477},
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.requiredMaxRep] = {factionIDs.EARTHEN_RING_FOREVER, 9000},
         },
         [98477] = { -- Unstable Magic
             [questKeys.nextQuestInChain] = 98476,
@@ -8515,10 +8831,15 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {364},
         },
         [98685] = { -- Libram of Binding
+            [questKeys.startedBy] = {{14368}},
+            [questKeys.finishedBy] = {{14368}},
             [questKeys.requiredLevel] = 54,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.DIRE_MAUL,
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.preQuestSingle] = {7481,7482},
+            [questKeys.reputationReward] = {{factionIDs.SHEN_DRALAR,200}},
         },
         [98731] = { -- Blessings of the Great Cat Spirit
             [questKeys.preQuestSingle] = {98396},
@@ -8927,19 +9248,53 @@ function ForeverQuestFixes:Load()
             [questKeys.exclusiveTo] = {98913,98914}, -- mirroring the behavior for the other Care Package quests
             [questKeys.requiredMinRep] = {factionIDs.THERAMORE_EXPEDITIONARY_FORCE, 3000}, -- big assumption here. update when confirmed/disproved
         },
+        [98916] = { -- Take Full Control
+            [questKeys.name] = "Take Full Control",
+            [questKeys.startedBy] = {{275276}},
+            [questKeys.finishedBy] = {{275276}},
+            [questKeys.requiredLevel] = 50,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.ALL_HORDE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.objectivesText] = {"Win in Darkspear Islands while holding all four bases at the same time, then return to Nizook Boof at The Merchant Coast."},
+            [questKeys.objectives] = {{{275188}}},
+            [questKeys.zoneOrSort] = zoneIDs.DARKSPEAR_ISLANDS,
+            [questKeys.requiredMinRep] = {factionIDs.DARKSPEAR_RAIDERS, 42000}, -- big assumption here. update when confirmed/disproved
+            [questKeys.reputationReward] = {{factionIDs.DARKSPEAR_RAIDERS, 200}},
+        },
+        [98917] = { -- Darkspear Island Domination
+            [questKeys.name] = "Darkspear Island Domination",
+            [questKeys.startedBy] = {{275273}},
+            [questKeys.finishedBy] = {{275273}},
+            [questKeys.requiredLevel] = 50,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.objectivesText] = {"Win in Darkspear Islands while holding all four bases at the same time, then return to Brelinda McFarry at Northwatch Hold."},
+            [questKeys.objectives] = {{{275188}}},
+            [questKeys.zoneOrSort] = zoneIDs.DARKSPEAR_ISLANDS,
+            [questKeys.requiredMinRep] = {factionIDs.THERAMORE_EXPEDITIONARY_FORCE, 42000}, -- big assumption here. update when confirmed/disproved
+            [questKeys.reputationReward] = {{factionIDs.THERAMORE_EXPEDITIONARY_FORCE, 200}},
+        },
         [98918] = { -- Conquering the Isles
-            [questKeys.name] = "Conquering the Isles",
+            [questKeys.startedBy] = {{275273}},
+            [questKeys.finishedBy] = {{275273}},
             [questKeys.requiredLevel] = 50,
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
             [questKeys.requiredClasses] = classIDs.NONE,
-            [questKeys.objectivesText] = {"Win in Darkspear Islands while holding at least three bases at the same time, then return to Brelinda McFarry at Northwatch Hold."},
             [questKeys.zoneOrSort] = zoneIDs.DARKSPEAR_ISLANDS,
+            [questKeys.requiredMinRep] = {factionIDs.THERAMORE_EXPEDITIONARY_FORCE, 3000}, -- big assumption here. update when confirmed/disproved
+            [questKeys.reputationReward] = {{factionIDs.THERAMORE_EXPEDITIONARY_FORCE, 200}},
         },
         [98919] = { -- Conquering the Island
+            [questKeys.startedBy] = {{275276}},
+            [questKeys.finishedBy] = {{275276}},
             [questKeys.requiredLevel] = 50,
             [questKeys.requiredRaces] = raceIDs.ALL_HORDE,
             [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.DARKSPEAR_ISLANDS,
+            [questKeys.requiredMinRep] = {factionIDs.DARKSPEAR_RAIDERS, 3000}, -- big assumption here. update when confirmed/disproved
+            [questKeys.reputationReward] = {{factionIDs.DARKSPEAR_RAIDERS, 200}},
         },
         [99046] = { -- The Lost Runner
             [questKeys.breadcrumbForQuestId] = 99047,
@@ -9297,6 +9652,8 @@ function ForeverQuestFixes:Load()
             [questKeys.zoneOrSort] = zoneIDs.ELWYNN_FOREST,
         },
         [99367] = { -- An Epic Ride
+            [questKeys.startedBy] = {{2357}},
+            [questKeys.finishedBy] = {{2357}},
             [questKeys.requiredLevel] = 60,
             [questKeys.requiredRaces] = raceIDs.HUMAN,
             [questKeys.requiredClasses] = classIDs.NONE,
@@ -9329,6 +9686,64 @@ function ForeverQuestFixes:Load()
         [100282] = { -- Again Into the Great Ossuary
             [questKeys.requiredLevel] = 60,
             [questKeys.zoneOrSort] = sortKeys.PALADIN,
+        },
+        [100360] = { -- You're Hired!
+            [questKeys.name] = "You're Hired!",
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
+            [questKeys.requiredLevel] = 1,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.objectivesText] = {"Complete 3 shipments by delivering stocked crates to Marcy Baker at Three Corners in Redridge Mountains."},
+            [questKeys.objectives] = {{{256390,nil,Questie.ICON_TYPE_TALK}}},
+            [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY, 3000}},
+            [questKeys.preQuestSingle] = {98247},
+            [questKeys.nextQuestInChain] = 100362,
+        },
+        [100361] = { -- You're Hired!
+            [questKeys.name] = "You're Hired!",
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
+            [questKeys.requiredLevel] = 1,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.ALL_HORDE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.objectivesText] = {"Complete 3 shipments by delivering stocked crates to Dokimi at the Durotar Supply and Logistics trade hub near the Crossroads in the Barrens."},
+            [questKeys.objectives] = {{{256386,nil,Questie.ICON_TYPE_TALK}}},
+            [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS, 3000}},
+            [questKeys.preQuestSingle] = {98248},
+            [questKeys.nextQuestInChain] = 100363,
+        },
+        [100362] = { -- Special Deliveries
+            [questKeys.name] = "Special Deliveries",
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
+            [questKeys.requiredLevel] = 1,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.objectivesText] = {"Fulfill 3 Craftsman's Writs for customers across the world, then return to Marcy Baker at Three Corners in Redridge Mountains."},
+            [questKeys.objectives] = {{{256390,nil,Questie.ICON_TYPE_TALK}}}, -- not placing 150 NPCs here.
+            [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY, 4000}},
+            [questKeys.preQuestSingle] = {100360},
+        },
+        [100363] = { -- Special Deliveries
+            [questKeys.name] = "Special Deliveries",
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
+            [questKeys.requiredLevel] = 1,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.ALL_HORDE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.objectivesText] = {"Fulfill 3 Craftsman's Writs for customers across the world, then return to Dokimi at the Durotar Supply and Logistics trade hub near the Crossroads in the Barrens."},
+            [questKeys.objectives] = {{{256386,nil,Questie.ICON_TYPE_TALK}}}, -- not placing 150 NPCs here.
+            [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS, -- blizzard most likely forgot to place this one in The Barrens
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS, 4000}},
+            [questKeys.preQuestSingle] = {100361},
         },
     }
 end
@@ -9457,7 +9872,6 @@ function ForeverQuestFixes:LoadDynamic()
         [78150] = { -- Friend of the Library
             [questKeys.startedBy] = {{211022}},
             [questKeys.finishedBy] = {{211022}},
-            [questKeys.objectivesText] = {"You will need to hand in 10 books to complete this quest, however you can hand 1 in at any time."},
             [questKeys.zoneOrSort] = zoneIDs.UNDERCITY,
         },
         [79091] = { -- Archmage Antonidas: The Unabridged Autobiography
@@ -9511,7 +9925,6 @@ function ForeverQuestFixes:LoadDynamic()
         [79536] = { -- Greater Friend of the Library
             [questKeys.startedBy] = {{211022}},
             [questKeys.finishedBy] = {{211022}},
-            [questKeys.objectivesText] = {"You will need to hand in 20 books to complete this quest, however you can hand 1 in at any time."},
             [questKeys.zoneOrSort] = zoneIDs.UNDERCITY,
         },
         [79947] = { -- Geomancy: The Stone-Cold Truth
@@ -9609,6 +10022,11 @@ function ForeverQuestFixes:LoadDynamic()
             [questKeys.finishedBy] = {{211022}},
             [questKeys.zoneOrSort] = zoneIDs.UNDERCITY,
         },
+        [84394] = { -- Greater Friend of the Library
+            [questKeys.startedBy] = {{7825}},
+            [questKeys.finishedBy] = {{7825}},
+            [questKeys.zoneOrSort] = zoneIDs.UNDERCITY,
+        },
         [84395] = { -- Undead Potatoes
             [questKeys.startedBy] = {{7825},{463213}},
             [questKeys.finishedBy] = {{7825}},
@@ -9691,6 +10109,460 @@ function ForeverQuestFixes:LoadDynamic()
         },
         [93862] = { -- Crate Return
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,50}},
+        },
+        [94004] = { -- Craftsman's Writ: Elixir of Ogre's Strength
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94212] = { -- Craftsman's Writ: Elixir of Wisdom
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94213] = { -- Craftsman's Writ: Lesser Mana Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94214] = { -- Craftsman's Writ: Shadow Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94215] = { -- Craftsman's Writ: Free Action Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94216] = { -- Craftsman's Writ: Elixir of Lesser Agility
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94217] = { -- Craftsman's Writ: Lesser Troll's Blood Elixir
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94218] = { -- Craftsman's Writ: Elixir of Defense
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94219] = { -- Craftsman's Writ: Draught of Water Breathing
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94220] = { -- Craftsman's Writ: Pearl-Handled Dagger
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94221] = { -- Craftsman's Writ: Golden Rod
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94222] = { -- Craftsman's Writ: Iridescent Hammer
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94223] = { -- Craftsman's Writ: Silver Skeleton Key
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94224] = { -- Craftsman's Writ: Heavy Bronze Mace
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94225] = { -- Craftsman's Writ: Rough Bronze Leggings
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94226] = { -- Craftsman's Writ: Green Iron Gauntlets
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94227] = { -- Craftsman's Writ: Big Bronze Knife
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94228] = { -- Craftsman's Writ: Green Iron Boots
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94229] = { -- Craftsman's Writ: Ornate Spyglass
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94230] = { -- Craftsman's Writ: Explosive Sheep
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94231] = { -- Craftsman's Writ: Moonsight Rifle
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94232] = { -- Craftsman's Writ: Minor Recombobulator
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94233] = { -- Craftsman's Writ: Practice Lock
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94234] = { -- Craftsman's Writ: Shadow Goggles
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94235] = { -- Craftsman's Writ: Gnomish Universal Remote
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94236] = { -- Craftsman's Writ: Big Bronze Bomb
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94237] = { -- Craftsman's Writ: Crafted Solid Shot
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94238] = { -- Craftsman's Writ: Heavy Leather Ball
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94239] = { -- Craftsman's Writ: Fine Leather Pants
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94240] = { -- Craftsman's Writ: Herbalist's Gloves
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94241] = { -- Craftsman's Writ: Dark Leather Tunic
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94242] = { -- Craftsman's Writ: Pilferer's Gloves
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94243] = { -- Craftsman's Writ: Heavy Quiver
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94244] = { -- Craftsman's Writ: Dark Leather Shoulders
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94245] = { -- Craftsman's Writ: Barbaric Gloves
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94246] = { -- Craftsman's Writ: Red Whelp Gloves
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94247] = { -- Craftsman's Writ: Lesser Wizard's Robe
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94248] = { -- Craftsman's Writ: Blue Overalls
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94249] = { -- Craftsman's Writ: Azure Silk Hood
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94250] = { -- Craftsman's Writ: Small Silk Pack
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94251] = { -- Craftsman's Writ: Phoenix Pants
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94252] = { -- Craftsman's Writ: Red Woolen Boots
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94253] = { -- Craftsman's Writ: Colorful Kilt
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94254] = { -- Craftsman's Writ: Greater Adept's Robe
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94255] = { -- Craftsman's Writ: Spider Silk Slippers
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,175}},
+        },
+        [94256] = { -- Craftsman's Writ: Frost Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94257] = { -- Craftsman's Writ: Lesser Invisibility Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94258] = { -- Craftsman's Writ: Lesser Stoneshield Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94259] = { -- Craftsman's Writ: Nature Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94260] = { -- Craftsman's Writ: Catseye Draught
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94261] = { -- Craftsman's Writ: Great Rage Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94262] = { -- Craftsman's Writ: Mana Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94263] = { -- Craftsman's Writ: Fire Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94264] = { -- Craftsman's Writ: Shadow Oil
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94265] = { -- Craftsman's Writ: Goblin Rocket Fuel
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94266] = { -- Craftsman's Writ: Elixir of Agility
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94267] = { -- Craftsman's Writ: Wildvine Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94268] = { -- Craftsman's Writ: Steel Plate Helm
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94269] = { -- Craftsman's Writ: Inlaid Mithril Cylinder
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94270] = { -- Craftsman's Writ: Steel Weapon Chain
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94271] = { -- Craftsman's Writ: Ornate Mithril Shoulders
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94272] = { -- Craftsman's Writ: Blue Glittering Axe
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94273] = { -- Craftsman's Writ: Moonsteel Broadsword
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94274] = { -- Craftsman's Writ: Golden Scale Coif
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94275] = { -- Craftsman's Writ: Solid Sharpening Stone
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94276] = { -- Craftsman's Writ: Wicked Mithril Blade
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94277] = { -- Craftsman's Writ: Truesilver Rod
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94278] = { -- Craftsman's Writ: Golden Scale Gauntlets
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94279] = { -- Craftsman's Writ: Heavy Mithril Axe
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94280] = { -- Craftsman's Writ: Mechanical Dragonling
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94281] = { -- Craftsman's Writ: Advanced Target Dummy
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94282] = { -- Craftsman's Writ: Craftsman's Monocle
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94283] = { -- Craftsman's Writ: Goblin Land Mine
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94284] = { -- Craftsman's Writ: Catseye Ultra Goggles
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94285] = { -- Craftsman's Writ: Unstable Trigger
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94286] = { -- Craftsman's Writ: Flash Bomb
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94287] = { -- Craftsman's Writ: Fire Goggles
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94288] = { -- Craftsman's Writ: Mithril Frag Bomb
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94289] = { -- Craftsman's Writ: Gyromatic Micro-Adjuster
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94290] = { -- Craftsman's Writ: Mechanical Repair Kit
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94291] = { -- Craftsman's Writ: Dark Iron Bomb
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94292] = { -- Craftsman's Writ: Comfortable Leather Hat
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94293] = { -- Craftsman's Writ: Guardian Cloak
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94294] = { -- Craftsman's Writ: Dusky Bracers
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94295] = { -- Craftsman's Writ: Wild Leather Helmet
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94296] = { -- Craftsman's Writ: Wild Leather Shoulders
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94297] = { -- Craftsman's Writ: Quickdraw Quiver
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94298] = { -- Craftsman's Writ: Swift Boots
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94299] = { -- Craftsman's Writ: Nightscape Shoulders
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94300] = { -- Craftsman's Writ: Big Voodoo Mask
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94301] = { -- Craftsman's Writ: Big Voodoo Robe
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94302] = { -- Craftsman's Writ: Turtle Scale Breastplate
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94303] = { -- Craftsman's Writ: Thick Leather Ammo Pouch
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94304] = { -- Craftsman's Writ: Mageweave Bag
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94305] = { -- Craftsman's Writ: Shadoweave Gloves
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94306] = { -- Craftsman's Writ: Crimson Silk Robe
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94307] = { -- Craftsman's Writ: Shadoweave Robe
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94308] = { -- Craftsman's Writ: Enchanted Mageweave Pouch
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94309] = { -- Craftsman's Writ: Star Belt
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94310] = { -- Craftsman's Writ: Black Mageweave Vest
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94311] = { -- Craftsman's Writ: Red Mageweave Pants
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94312] = { -- Craftsman's Writ: Orange Martial Shirt
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94313] = { -- Craftsman's Writ: White Bandit Mask
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94314] = { -- Craftsman's Writ: Cindercloth Robe
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94315] = { -- Craftsman's Writ: Earthen Silk Belt
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,225}},
+        },
+        [94316] = { -- Craftsman's Writ: Potion of Demonslaying
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94317] = { -- Craftsman's Writ: Dreamless Sleep Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94318] = { -- Craftsman's Writ: Greater Fire Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94319] = { -- Craftsman's Writ: Draught of Detect Demon
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94320] = { -- Craftsman's Writ: Gift of Arthas
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94321] = { -- Craftsman's Writ: Flask of Chromatic Resistance
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94322] = { -- Craftsman's Writ: Limited Invulnerability Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94323] = { -- Craftsman's Writ: Major Rejuvenation Potion
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94324] = { -- Craftsman's Writ: Distilled Firewater
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94325] = { -- Craftsman's Writ: Radiant Circlet
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94326] = { -- Craftsman's Writ: Radiant Belt
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94327] = { -- Craftsman's Writ: Orcish War Leggings
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94328] = { -- Craftsman's Writ: Mithril Spurs
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94329] = { -- Craftsman's Writ: Imperial Plate Chest
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94330] = { -- Craftsman's Writ: Darkrune Gauntlets
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94331] = { -- Craftsman's Writ: Huge Thorium Battleaxe
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94332] = { -- Craftsman's Writ: Arcanite Skeleton Key
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94333] = { -- Craftsman's Writ: Ebon Shiv
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94334] = { -- Craftsman's Writ: Masterwork Target Dummy
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94335] = { -- Craftsman's Writ: Green Lens
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94336] = { -- Craftsman's Writ: Lifelike Mechanical Toad
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94337] = { -- Craftsman's Writ: Gnomish Alarm-O-Bot
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94338] = { -- Craftsman's Writ: Goblin Jumper Cables XL
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94339] = { -- Craftsman's Writ: Field Repair Bot 74A
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94340] = { -- Craftsman's Writ: Truesilver Transformer
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94341] = { -- Craftsman's Writ: Sniper Scope
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94342] = { -- Craftsman's Writ: Tranquil Mechanical Yeti
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94343] = { -- Craftsman's Writ: Wicked Leather Pants
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94344] = { -- Craftsman's Writ: Gordok Ogre Suit
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94345] = { -- Craftsman's Writ: Volcanic Breastplate
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94346] = { -- Craftsman's Writ: Runic Leather Headband
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94347] = { -- Craftsman's Writ: Wicked Leather Bracers
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94348] = { -- Craftsman's Writ: Chimeric Vest
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94349] = { -- Craftsman's Writ: Heavy Scorpid Helm
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94350] = { -- Craftsman's Writ: Runic Leather Bracers
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94351] = { -- Craftsman's Writ: Frostsaber Boots
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94352] = { -- Craftsman's Writ: Wizardweave Turban
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94353] = { -- Craftsman's Writ: Runecloth Bag
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94354] = { -- Craftsman's Writ: Runecloth Boots
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94355] = { -- Craftsman's Writ: Tuxedo Jacket
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94356] = { -- Craftsman's Writ: Felcloth Boots
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94357] = { -- Craftsman's Writ: Cenarion Herb Bag
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94358] = { -- Craftsman's Writ: Shadoweave Mask
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94359] = { -- Craftsman's Writ: Ghostweave Vest
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [94360] = { -- Craftsman's Writ: Soul Pouch
+            [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,300}},
+        },
+        [95144] = { -- Overseas Delivery
+            [questKeys.reputationReward] = {},
         },
         [96786] = { -- The Syndicate Sting
             [questKeys.childQuests] = {92867},
@@ -9701,6 +10573,9 @@ function ForeverQuestFixes:LoadDynamic()
         },
         [97287] = { -- Shrewd Negotiations
             [questKeys.finishedBy] = {{269127}},
+        },
+        [97490] = { -- Halt the Hail
+            [questKeys.reputationReward] = {},
         },
     }
 
@@ -9813,7 +10688,6 @@ function ForeverQuestFixes:LoadDynamic()
         [78150] = { -- Friend of the Library
             [questKeys.startedBy] = {{211033}},
             [questKeys.finishedBy] = {{211033}},
-            [questKeys.objectivesText] = {"You will need to hand in 10 books to complete this quest, however you can hand 1 in at any time."},
             [questKeys.zoneOrSort] = zoneIDs.STORMWIND_CITY,
         },
         [79091] = { -- Archmage Antonidas: The Unabridged Autobiography
@@ -9867,7 +10741,6 @@ function ForeverQuestFixes:LoadDynamic()
         [79536] = { -- Greater Friend of the Library
             [questKeys.startedBy] = {{211033}},
             [questKeys.finishedBy] = {{211033}},
-            [questKeys.objectivesText] = {"You will need to hand in 20 books to complete this quest, however you can hand 1 in at any time."},
             [questKeys.zoneOrSort] = zoneIDs.STORMWIND_CITY,
         },
         [79947] = { -- Geomancy: The Stone-Cold Truth
@@ -9965,6 +10838,11 @@ function ForeverQuestFixes:LoadDynamic()
             [questKeys.finishedBy] = {{211033}},
             [questKeys.zoneOrSort] = zoneIDs.STORMWIND_CITY,
         },
+        [84394] = { -- Greater Friend of the Library
+            [questKeys.startedBy] = {{5497}},
+            [questKeys.finishedBy] = {{5497}},
+            [questKeys.zoneOrSort] = zoneIDs.STORMWIND_CITY,
+        },
         [84395] = { -- Undead Potatoes
             [questKeys.startedBy] = {{5497},{463213}},
             [questKeys.finishedBy] = {{5497}},
@@ -10042,6 +10920,457 @@ function ForeverQuestFixes:LoadDynamic()
         },
         [93862] = { -- Crate Return
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,50}},
+        },
+        [94004] = { -- Craftsman's Writ: Elixir of Ogre's Strength
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94212] = { -- Craftsman's Writ: Elixir of Wisdom
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94213] = { -- Craftsman's Writ: Lesser Mana Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94214] = { -- Craftsman's Writ: Shadow Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94215] = { -- Craftsman's Writ: Free Action Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94216] = { -- Craftsman's Writ: Elixir of Lesser Agility
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94217] = { -- Craftsman's Writ: Lesser Troll's Blood Elixir
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94218] = { -- Craftsman's Writ: Elixir of Defense
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94219] = { -- Craftsman's Writ: Draught of Water Breathing
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94220] = { -- Craftsman's Writ: Pearl-Handled Dagger
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94221] = { -- Craftsman's Writ: Golden Rod
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94222] = { -- Craftsman's Writ: Iridescent Hammer
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94223] = { -- Craftsman's Writ: Silver Skeleton Key
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94224] = { -- Craftsman's Writ: Heavy Bronze Mace
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94225] = { -- Craftsman's Writ: Rough Bronze Leggings
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94226] = { -- Craftsman's Writ: Green Iron Gauntlets
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94227] = { -- Craftsman's Writ: Big Bronze Knife
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94228] = { -- Craftsman's Writ: Green Iron Boots
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94229] = { -- Craftsman's Writ: Ornate Spyglass
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94230] = { -- Craftsman's Writ: Explosive Sheep
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94231] = { -- Craftsman's Writ: Moonsight Rifle
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94232] = { -- Craftsman's Writ: Minor Recombobulator
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94233] = { -- Craftsman's Writ: Practice Lock
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94234] = { -- Craftsman's Writ: Shadow Goggles
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94235] = { -- Craftsman's Writ: Gnomish Universal Remote
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94236] = { -- Craftsman's Writ: Big Bronze Bomb
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94237] = { -- Craftsman's Writ: Crafted Solid Shot
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94238] = { -- Craftsman's Writ: Heavy Leather Ball
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94239] = { -- Craftsman's Writ: Fine Leather Pants
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94240] = { -- Craftsman's Writ: Herbalist's Gloves
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94241] = { -- Craftsman's Writ: Dark Leather Tunic
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94242] = { -- Craftsman's Writ: Pilferer's Gloves
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94243] = { -- Craftsman's Writ: Heavy Quiver
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94244] = { -- Craftsman's Writ: Dark Leather Shoulders
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94245] = { -- Craftsman's Writ: Barbaric Gloves
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94246] = { -- Craftsman's Writ: Red Whelp Gloves
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94247] = { -- Craftsman's Writ: Lesser Wizard's Robe
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94248] = { -- Craftsman's Writ: Blue Overalls
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94249] = { -- Craftsman's Writ: Azure Silk Hood
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94250] = { -- Craftsman's Writ: Small Silk Pack
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94251] = { -- Craftsman's Writ: Phoenix Pants
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94252] = { -- Craftsman's Writ: Red Woolen Boots
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94253] = { -- Craftsman's Writ: Colorful Kilt
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94254] = { -- Craftsman's Writ: Greater Adept's Robe
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94255] = { -- Craftsman's Writ: Spider Silk Slippers
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,175}},
+        },
+        [94256] = { -- Craftsman's Writ: Frost Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94257] = { -- Craftsman's Writ: Lesser Invisibility Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94258] = { -- Craftsman's Writ: Lesser Stoneshield Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94259] = { -- Craftsman's Writ: Nature Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94260] = { -- Craftsman's Writ: Catseye Draught
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94261] = { -- Craftsman's Writ: Great Rage Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94262] = { -- Craftsman's Writ: Mana Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94263] = { -- Craftsman's Writ: Fire Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94264] = { -- Craftsman's Writ: Shadow Oil
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94265] = { -- Craftsman's Writ: Goblin Rocket Fuel
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94266] = { -- Craftsman's Writ: Elixir of Agility
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94267] = { -- Craftsman's Writ: Wildvine Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94268] = { -- Craftsman's Writ: Steel Plate Helm
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94269] = { -- Craftsman's Writ: Inlaid Mithril Cylinder
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94270] = { -- Craftsman's Writ: Steel Weapon Chain
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94271] = { -- Craftsman's Writ: Ornate Mithril Shoulders
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94272] = { -- Craftsman's Writ: Blue Glittering Axe
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94273] = { -- Craftsman's Writ: Moonsteel Broadsword
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94274] = { -- Craftsman's Writ: Golden Scale Coif
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94275] = { -- Craftsman's Writ: Solid Sharpening Stone
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94276] = { -- Craftsman's Writ: Wicked Mithril Blade
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94277] = { -- Craftsman's Writ: Truesilver Rod
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94278] = { -- Craftsman's Writ: Golden Scale Gauntlets
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94279] = { -- Craftsman's Writ: Heavy Mithril Axe
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94280] = { -- Craftsman's Writ: Mechanical Dragonling
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94281] = { -- Craftsman's Writ: Advanced Target Dummy
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94282] = { -- Craftsman's Writ: Craftsman's Monocle
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94283] = { -- Craftsman's Writ: Goblin Land Mine
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94284] = { -- Craftsman's Writ: Catseye Ultra Goggles
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94285] = { -- Craftsman's Writ: Unstable Trigger
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94286] = { -- Craftsman's Writ: Flash Bomb
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94287] = { -- Craftsman's Writ: Fire Goggles
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94288] = { -- Craftsman's Writ: Mithril Frag Bomb
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94289] = { -- Craftsman's Writ: Gyromatic Micro-Adjuster
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94290] = { -- Craftsman's Writ: Mechanical Repair Kit
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94291] = { -- Craftsman's Writ: Dark Iron Bomb
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94292] = { -- Craftsman's Writ: Comfortable Leather Hat
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94293] = { -- Craftsman's Writ: Guardian Cloak
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94294] = { -- Craftsman's Writ: Dusky Bracers
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94295] = { -- Craftsman's Writ: Wild Leather Helmet
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94296] = { -- Craftsman's Writ: Wild Leather Shoulders
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94297] = { -- Craftsman's Writ: Quickdraw Quiver
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94298] = { -- Craftsman's Writ: Swift Boots
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94299] = { -- Craftsman's Writ: Nightscape Shoulders
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94300] = { -- Craftsman's Writ: Big Voodoo Mask
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94301] = { -- Craftsman's Writ: Big Voodoo Robe
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94302] = { -- Craftsman's Writ: Turtle Scale Breastplate
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94303] = { -- Craftsman's Writ: Thick Leather Ammo Pouch
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94304] = { -- Craftsman's Writ: Mageweave Bag
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94305] = { -- Craftsman's Writ: Shadoweave Gloves
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94306] = { -- Craftsman's Writ: Crimson Silk Robe
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94307] = { -- Craftsman's Writ: Shadoweave Robe
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94308] = { -- Craftsman's Writ: Enchanted Mageweave Pouch
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94309] = { -- Craftsman's Writ: Star Belt
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94310] = { -- Craftsman's Writ: Black Mageweave Vest
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94311] = { -- Craftsman's Writ: Red Mageweave Pants
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94312] = { -- Craftsman's Writ: Orange Martial Shirt
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94313] = { -- Craftsman's Writ: White Bandit Mask
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94314] = { -- Craftsman's Writ: Cindercloth Robe
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94315] = { -- Craftsman's Writ: Earthen Silk Belt
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,225}},
+        },
+        [94316] = { -- Craftsman's Writ: Potion of Demonslaying
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94317] = { -- Craftsman's Writ: Dreamless Sleep Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94318] = { -- Craftsman's Writ: Greater Fire Protection Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94319] = { -- Craftsman's Writ: Draught of Detect Demon
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94320] = { -- Craftsman's Writ: Gift of Arthas
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94321] = { -- Craftsman's Writ: Flask of Chromatic Resistance
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94322] = { -- Craftsman's Writ: Limited Invulnerability Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94323] = { -- Craftsman's Writ: Major Rejuvenation Potion
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94324] = { -- Craftsman's Writ: Distilled Firewater
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94325] = { -- Craftsman's Writ: Radiant Circlet
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94326] = { -- Craftsman's Writ: Radiant Belt
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94327] = { -- Craftsman's Writ: Orcish War Leggings
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94328] = { -- Craftsman's Writ: Mithril Spurs
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94329] = { -- Craftsman's Writ: Imperial Plate Chest
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94330] = { -- Craftsman's Writ: Darkrune Gauntlets
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94331] = { -- Craftsman's Writ: Huge Thorium Battleaxe
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94332] = { -- Craftsman's Writ: Arcanite Skeleton Key
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94333] = { -- Craftsman's Writ: Ebon Shiv
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94334] = { -- Craftsman's Writ: Masterwork Target Dummy
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94335] = { -- Craftsman's Writ: Green Lens
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94336] = { -- Craftsman's Writ: Lifelike Mechanical Toad
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94337] = { -- Craftsman's Writ: Gnomish Alarm-O-Bot
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94338] = { -- Craftsman's Writ: Goblin Jumper Cables XL
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94339] = { -- Craftsman's Writ: Field Repair Bot 74A
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94340] = { -- Craftsman's Writ: Truesilver Transformer
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94341] = { -- Craftsman's Writ: Sniper Scope
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94342] = { -- Craftsman's Writ: Tranquil Mechanical Yeti
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94343] = { -- Craftsman's Writ: Wicked Leather Pants
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94344] = { -- Craftsman's Writ: Gordok Ogre Suit
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94345] = { -- Craftsman's Writ: Volcanic Breastplate
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94346] = { -- Craftsman's Writ: Runic Leather Headband
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94347] = { -- Craftsman's Writ: Wicked Leather Bracers
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94348] = { -- Craftsman's Writ: Chimeric Vest
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94349] = { -- Craftsman's Writ: Heavy Scorpid Helm
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94350] = { -- Craftsman's Writ: Runic Leather Bracers
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94351] = { -- Craftsman's Writ: Frostsaber Boots
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94352] = { -- Craftsman's Writ: Wizardweave Turban
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94353] = { -- Craftsman's Writ: Runecloth Bag
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94354] = { -- Craftsman's Writ: Runecloth Boots
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94355] = { -- Craftsman's Writ: Tuxedo Jacket
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94356] = { -- Craftsman's Writ: Felcloth Boots
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94357] = { -- Craftsman's Writ: Cenarion Herb Bag
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94358] = { -- Craftsman's Writ: Shadoweave Mask
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94359] = { -- Craftsman's Writ: Ghostweave Vest
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
+        },
+        [94360] = { -- Craftsman's Writ: Soul Pouch
+            [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,300}},
         },
         [97286] = { -- Research Access
             [questKeys.startedBy] = {{211033}},

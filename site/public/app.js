@@ -19,7 +19,7 @@ const MARKS = { done: '✓', skip: '✓', active: '?', available: '!', later: '!
 const SECTIONS = [['active', 'In your quest log'], ['available', 'Available now'], ['later', 'Coming up'],
   ['held', 'At a higher level'], ['done', 'Done'], ['skip', 'Done by moving past it'], ['locked', 'Locked out']]
 const FILTERS = { todo: ['active', 'available', 'later', 'held'], done: ['done', 'skip'], all: ['active', 'available', 'later', 'held', 'done', 'skip'] }
-const LEVEL = 12, AFTER = 10, WHILE = 11 // Lore.lua's Why codes for coming up
+const LEVEL = 12, AFTER = 10, WHILE = 11, STARTED = 21 // Lore.lua's Why codes for coming up
 const VERSION = /^[0-9a-f]{10}$/
 
 const page = document.getElementById('page')
@@ -154,7 +154,7 @@ function isHeld(id, view = shown, known = new Map()) {
   let result = false
   const why = statusOf(id, view) === 'later' && view.progress.why.get(id)
   if (why) {
-    result = why.reason === LEVEL || ((why.reason === AFTER || why.reason === WHILE) && why.a != null && isHeld(why.a, view, known))
+    result = why.reason === LEVEL || ((why.reason === AFTER || why.reason === STARTED || why.reason === WHILE) && why.a != null && isHeld(why.a, view, known))
     const any = (view.quests[id] || [])[view.list.field.needsAny] || []
     if (result && why.reason === AFTER && any.some((need) => Math.abs(need) === why.a)) {
       result = any.every((need) => {
@@ -470,6 +470,15 @@ const faction = (id) => FACTIONS[id] || 'a faction'
 const PROFESSIONS = { 164: 'Blacksmithing', 165: 'Leatherworking', 171: 'Alchemy', 182: 'Herbalism', 186: 'Mining',
   197: 'Tailoring', 202: 'Engineering', 333: 'Enchanting', 393: 'Skinning', 129: 'First Aid', 185: 'Cooking', 356: 'Fishing' }
 
+// The spells quests ask for (Lore.lua's spell field; the journal names any): riding to learn first, and the camp
+// item each Camping 101 quest teaches, whose quest counts as done once you know it.
+const SPELLS = {
+  33388: 'Apprentice Riding', 33391: 'Journeyman Riding', 1229432: 'Camp Tent', 1229504: 'Faction Banner',
+  1229517: 'Camp Chair', 1229705: 'Incense Candle', 1229745: 'Fish Bowl', 1230117: 'First Aid Kit',
+  1230161: 'Lodestone', 1230171: 'Sharpening Wheel', 1230564: 'Mana Well', 1230643: 'Enchanted Lute',
+  1230656: 'Reagent Bot', 1263425: 'Faction Banner',
+}
+
 // Why a quest is locked out, skipped or coming up: the journal's own reason (Lore.lua's Why codes), else
 // worked out from the list (a code from before the addon sent reasons for quests coming up).
 function reasonOf(id, status) {
@@ -494,6 +503,10 @@ function reasonOf(id, status) {
       case 15: return `Skipped: you went straight to ${other}. Counted as done.`
       case 16: return `Skipped: you've done ${other}, which comes after it. Counted as done.`
       case 17: return `No longer needed: ${other} is done. Counted as done.`
+      case 18: return `Once ${other} is out of your quest log.`
+      case 19: return `Once you know ${SPELLS[why.a] || 'the spell it needs'}.`
+      case 20: return `You know ${SPELLS[why.a] || 'what it teaches'} already. Counted as done.`
+      case 21: return `Once you've picked up ${other}.`
     }
   }
   if (status !== 'later') return null

@@ -1,5 +1,29 @@
 # Lorebound
 
+## 0.3.18
+
+- **Track a quest**: a Track button on a quest's page (and on its giver's map; Y with a controller) shows the way to
+  its giver until you pick the quest up. Each tracked quest gets a raid marker of its own (star, circle, diamond...),
+  and shows it in four places:
+  - an arrow to follow, which you can drag anywhere (Shift-right-click it to stop tracking);
+  - the minimap, at the edge while the giver is out of range;
+  - the world map, where clicking the marker opens the quest's page;
+  - the giver itself once it's near: your target, under the mouse, or its nameplate. A marker already on something
+    else in view (a mob your group marked) is left alone.
+
+  Each can be turned off in the settings. Tracked quests show their marker in the quest list, and /lb untrack stops
+  them all.
+- **Which quests lock each other out, and which come first, as Questie knows them now**: Lorebound's quest links came
+  from a copy of QuestieDB's Forever data from November. They now follow QuestieDB's current Forever corrections,
+  checked every week: which quests shut each other out, which come first, chains, breadcrumbs, races, classes and
+  levels, on hundreds of quests.
+- **New reasons a quest waits**: "Once you've picked up..." (a quest you only need in your log, not done), "Once ...
+  is out of your log" (a quest that's off while another is in your log), and the riding quests wait until you know
+  riding. A Camping 101 quest counts as done once you know what it teaches. The quest page lists these links too.
+- **27 quests added**: An Epic Ride for Humans and Trolls, Field of Honor weeks 3, 5 and 6, Conquering the Isles,
+  Brawl at the Maul, You're Hired! and Special Deliveries, three rogue quests from level 45 and more. In Demand -
+  Ancient Elven Curiosities is left out now that it's repeatable.
+
 ## 0.3.17
 
 - **What's new box**: the first login after an update shows what changed since the version you last played, in a

@@ -9,6 +9,7 @@ local _, ns = ...
 -- - breadcrumbFor: the quest it points to is done (or a quest that needs it is).
 -- - nextInChain: the quest after it is done.
 -- - untilDone: it was only there until a quest you've now done.
+-- - spell below 0: it's only offered while you don't know that spell (what it teaches), and you know it.
 -- - exclusiveTo: you did the other quest of the pair (only one of them can ever be done), so both count.
 --   Except another race's version of a class quest (OtherRacesVersion), or another home's copy of a quest given in
 --   every starting area or capital (OtherHomesCopy): not for you, unless you took it.
@@ -17,9 +18,14 @@ local _, ns = ...
 -- Locked out, from the list's links (QuestieDB's rules): cut off from later stages for good.
 -- - maxLevel, maxRep: only up to a level, below a reputation.
 -- - parent: only while the parent quest is in your log, and the parent's done.
+-- - startingWith: a quest you must have picked up first, and it's locked out (or skipped) without your taking it.
 -- - A quest that needs a locked-out (or skipped) quest first is locked out too: the game never marks a
 --   skipped quest done. A needsAll entry also counts as met when one of its own exclusiveTo quests is
 --   done (a negative entry means exactly that quest).
+--
+-- Coming up (not yet), besides a level, reputation or skill: a quest to do first (needsAll, needsAny) or to have
+-- picked up (startingWith: in your log is enough), a quest in your log that shuts it off until it's gone
+-- (disabledBy), a spell you must know first (spell above 0: riding, for the quests that give you a mount).
 
 local F = ns.F
 local Lore = {}
@@ -65,8 +71,8 @@ local STANDINGS = { { 42000, "Exalted" }, { 21000, "Revered" }, { 9000, "Honored
 -- Why a quest is locked out or not yet: a code and up to two arguments, made into text only for the
 -- rows on screen.
 local NEEDS_GONE, TOOK, HOLDING, LEADS, PAST, UNUSED, MAX_LEVEL, MAX_REP, ONLY_WHILE,
-    AFTER, WHILE, LEVEL, REP, SKILL, SKIP_LEADS, SKIP_PAST, SKIP_UNTIL =
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+    AFTER, WHILE, LEVEL, REP, SKILL, SKIP_LEADS, SKIP_PAST, SKIP_UNTIL, NOT_WHILE, SPELL, SKIP_SPELL, STARTED =
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
 
 local quests, zones, groups
 local skip = {}         -- [questID] = true: left out of the list on purpose, never learned
@@ -363,6 +369,21 @@ local function IsDone(id)
     return done
 end
 
+-- Riding's ranks above each one the list asks for: knowing a higher one is knowing enough, in case learning it
+-- takes the lower one out of the spellbook (Journeyman, Expert, Artisan).
+local HIGHER_RANKS = { [33388] = { 33391, 34090, 34091 }, [33391] = { 34090, 34091 } }
+
+-- A spell this character knows, as Questie tests a quest's required spell (FrogLib's test: Forever has no
+-- IsPlayerSpell, only C_SpellBook).
+local function SpellKnown(spellID)
+    local Knows = FrogLib.Util.Knows
+    if Knows(spellID) then return true end
+    for _, higher in ipairs(HIGHER_RANKS[spellID] or EMPTY) do
+        if Knows(higher) then return true end
+    end
+    return false
+end
+
 local function ReadLog()
     wipe(active)
     local entries = C_QuestLog.GetNumQuestLogEntries() or 0
@@ -582,6 +603,9 @@ local function Work(id, row)
         short = rank < (skill[2] or 0)
     end
     if OtherRacesVersion(id, row) or OtherHomesCopy(id, row) then return HIDDEN end
+    -- Only offered while you don't know what it teaches, and you do: settled, whatever else it needs or you hold.
+    local spell = row[F.spell]
+    if spell and spell < 0 and SpellKnown(-spell) then return DONE, SKIP_SPELL, -spell end
 
     -- Prerequisites that rule it out, and the first one still to do.
     local waitFor
@@ -613,6 +637,14 @@ local function Work(id, row)
             end
             waitFor = waitFor or open
         end
+    end
+    local starting = row[F.startingWith]
+    local pickUp -- picked up first: in your log is enough
+    if starting and not IsDone(starting) and not active[starting] then
+        local state = Settled(starting)
+        if state == HIDDEN then return HIDDEN end
+        if state == LOCKED then return LOCKED, NEEDS_GONE, starting end
+        pickUp = starting
     end
 
     -- Shut off by what you've done (or hold).
@@ -660,9 +692,13 @@ local function Work(id, row)
 
     -- Not yet.
     if waitFor then return LATER, AFTER, waitFor end
+    if pickUp then return LATER, STARTED, pickUp end
     if parent and not active[parent] then return LATER, WHILE, parent end
     local minLevel = row[F.minLevel]
     if minLevel and me.level < minLevel then return LATER, LEVEL, minLevel end
+    local disabledBy = row[F.disabledBy]
+    if disabledBy and active[disabledBy] then return LATER, NOT_WHILE, disabledBy end
+    if spell and spell > 0 and not SpellKnown(spell) then return LATER, SPELL, spell end
     local minRep = row[F.minRep]
     if minRep then
         local standing = Standing(minRep[1])
@@ -706,7 +742,7 @@ local function Held(id)
     local result = false
     if Status(id) == LATER then
         local code, wait = whyCode[id], whyA[id]
-        result = code == LEVEL or ((code == AFTER or code == WHILE) and Held(wait))
+        result = code == LEVEL or ((code == AFTER or code == STARTED or code == WHILE) and Held(wait))
         local any = quests[id][F.needsAny]
         if result and code == AFTER and Lists(any, wait) then
             -- One of several quests will do: held only if every one still to be had is.
@@ -742,6 +778,10 @@ local WHY = {
     [SKIP_LEADS] = "Skipped: you went straight to %s. Counted as done.",
     [SKIP_PAST] = "Skipped: you've done %s, which comes after it. Counted as done.",
     [SKIP_UNTIL] = "No longer needed: %s is done. Counted as done.",
+    [SKIP_SPELL] = "You know %s already. Counted as done.",
+    [NOT_WHILE] = "Once %s is out of your log",
+    [STARTED] = "Once you've picked up %s",
+    [SPELL] = "Once you know %s",
     [MAX_LEVEL] = "Only up to level %d.",
     [LEVEL] = "Level %d",
     [MAX_REP] = "Only below %s with %s.",
@@ -749,9 +789,16 @@ local WHY = {
     [SKILL] = "%s %d",
 }
 
+local function SpellName(spellID)
+    local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
+    if not name and GetSpellInfo then name = GetSpellInfo(spellID) end
+    return name or ("spell " .. spellID)
+end
+
 local function Why(code, a, b)
     local words = WHY[code]
     if not words then return nil end
+    if code == SPELL or code == SKIP_SPELL then return words:format(SpellName(a)) end
     if code == MAX_LEVEL or code == LEVEL then return words:format(a) end
     if code == MAX_REP or code == REP then return words:format(StandingName(b), FactionName(a)) end
     if code == SKILL then return words:format(PROFESSIONS[a] or "Skill", b or 0) end

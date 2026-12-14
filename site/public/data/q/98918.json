@@ -1,1 +1,1 @@
-{"objective":["Win in Darkspear Islands while holding at least three bases at the same time, then return to Brelinda McFarry at Northwatch Hold."],"needs":[],"same":null,"start":[null,null,null,null],"end":[null,null,null,null],"chain":[],"spots":{}}
+{"objective":["Win in Darkspear Islands while holding at least three bases at the same time, then return to Brelinda McFarry at Northwatch Hold."],"needs":[],"same":null,"start":["Brelinda McFarry",1413,63.4,58.8],"end":["Brelinda McFarry",1413,63.4,58.8],"chain":[],"spots":{}}

@@ -678,7 +678,8 @@ local function InitQuestRow(row, data)
     local level = quest[F.level]
     row.level:SetText(level and level > 0 and ("[%d]"):format(level) or "")
     local part = data.step and (data.of and ("Part %d of %d"):format(data.step, data.of) or ("Part %d"):format(data.step))
-    row.name:SetText((part and ("|cff9a9a9a%s|r  "):format(part) or "") .. (quest[F.name] or ("Quest " .. id)))
+    row.name:SetText((part and ("|cff9a9a9a%s|r  "):format(part) or "")
+        .. ns.Track.Starred(id, quest[F.name] or ("Quest " .. id)))
     row.name:SetTextColor(QuestColor(id, state))
     if data.showZone then
         row.where:SetText((Lore.Zone(quest[F.zone])))
@@ -1431,6 +1432,15 @@ local function DrawSpots(map, at, drawnW, drawnH, offsetX, offsetY)
     for i = shown + 1, #map.spots do map.spots[i]:Hide() end
 end
 
+-- The giver map's Track button as things are now (tracked, or still to pick up).
+function Journal:MapTrackButton()
+    local map = frame and frame.map
+    if not (map and map.id and map:IsShown()) then return end
+    local tracked = ns.Track.IsTracked(map.id)
+    map.track:SetText(tracked and "Stop tracking" or "Track")
+    map.track:SetShown(tracked or ns.Track.CanTrack(map.id))
+end
+
 function Journal:ShowMap(id)
     local row = Lore.Row(id)
     if not row then return end
@@ -1443,6 +1453,7 @@ function Journal:ShowMap(id)
     local map = frame.map
     map.id = id
     map:Show()
+    Journal:MapTrackButton()
     local width, height = map.art:GetWidth(), map.art:GetHeight()
     if not width or width <= 0 then width, height = map:GetWidth() - 20, map:GetHeight() - 66 end
     local drawnW, drawnH, offsetX, offsetY = DrawArt(map.art, uiMap, width, height, false)
@@ -1526,14 +1537,16 @@ function Journal.MovesWindow(region)
     region:SetScript("OnDragStop", StopMoving)
 end
 
--- Size, scale and place back to how they started, and the toast back in its place.
+-- Size, scale and place back to how they started, and the toast and the arrow back in their places.
 function Journal:ResetWindow()
     ns.db.point = { unpack(ns.defaults.point) }
     ns.db.size = { unpack(ns.defaults.size) }
     ns.db.scale = ns.defaults.scale
     ns.db.toastPoint = nil
+    ns.db.arrowPoint = nil
     self:Place()
     ns.Toast.Place()
+    ns.Track.PlaceArrow()
 end
 
 -- The largest scale the window fits the screen at, and the largest size at its scale.
@@ -1665,7 +1678,7 @@ end
 
 local function BuildSettings()
     local panel = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    panel:SetSize(270, 176)
+    panel:SetSize(270, 300)
     panel:SetPoint("TOPRIGHT", frame.header, "TOPRIGHT", -8, -36)
     panel:SetFrameLevel(frame.header:GetFrameLevel() + 20)
     panel:SetBackdrop({
@@ -1682,11 +1695,27 @@ local function BuildSettings()
     local sound = Checkbox(panel, "A fanfare when a ring closes",
         function() return ns.db.sound end, function(on) ns.db.sound = on end)
     sound:SetPoint("TOPLEFT", toasts, "BOTTOMLEFT", 0, -2)
+    -- What a tracked quest shows (Track on its page).
+    local tracking = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    tracking:SetPoint("TOPLEFT", sound, "BOTTOMLEFT", 4, -8)
+    tracking:SetText("A tracked quest's giver")
+    local above, boxes = tracking, {}
+    for _, choice in ipairs({ { "trackArrow", "An arrow to follow" }, { "trackMinimap", "Its marker on the minimap" },
+        { "trackMap", "Its marker on the world map" }, { "trackMarker", "Its marker on the giver when near" } }) do
+        local key = choice[1]
+        local box = Checkbox(panel, choice[2], function() return ns.db[key] end, function(on)
+            ns.db[key] = on
+            ns.Track.Settings()
+        end)
+        box:SetPoint("TOPLEFT", above, "BOTTOMLEFT", above == tracking and -4 or 0, above == tracking and -2 or 2)
+        above = box
+        boxes[#boxes + 1] = box
+    end
     -- Pretend turn-ins, to see and hear them.
     local testToast = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     testToast:SetSize(98, 22)
     testToast:SetText("Test toast")
-    testToast:SetPoint("TOPLEFT", sound, "BOTTOMLEFT", 4, -8)
+    testToast:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 4, -8)
     testToast:SetScript("OnClick", function() ns.Toast.Test(false) end)
     testToast:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -1716,7 +1745,8 @@ local function BuildSettings()
     reset:SetText("Windows back to normal")
     reset:SetPoint("TOPLEFT", smaller, "BOTTOMLEFT", 0, -6)
     reset:SetScript("OnClick", function() Journal:ResetWindow() end)
-    panel.items = { toasts, sound, testToast, testFanfare, smaller, bigger, reset } -- in order, for the controller (Pad.lua)
+    -- In order, for the controller (Pad.lua).
+    panel.items = { toasts, sound, boxes[1], boxes[2], boxes[3], boxes[4], testToast, testFanfare, smaller, bigger, reset }
     return panel
 end
 
@@ -1865,6 +1895,18 @@ local function BuildMap(content)
     back:SetColorTexture(0.02, 0.02, 0.03, 0.97)
     map.title = map:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     map.title:SetPoint("TOPLEFT", 14, -12)
+    -- Tracked: the way to this giver shown until you pick the quest up (Track.lua).
+    map.track = CreateFrame("Button", nil, map, "UIPanelButtonTemplate")
+    map.track:SetSize(130, 22)
+    map.track:SetPoint("TOPRIGHT", -12, -8)
+    map.track:SetScript("OnClick", function()
+        if not map.id then return end
+        ns.Track.Toggle(map.id)
+        Journal:MapTrackButton()
+    end)
+    map.title:SetPoint("RIGHT", map.track, "LEFT", -8, 0)
+    map.title:SetJustifyH("LEFT")
+    map.title:SetWordWrap(false)
     local hint = map:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("BOTTOM", 0, 10)
     map.hint = hint
@@ -2051,6 +2093,10 @@ local function Build()
         for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "PLAYER_LEVEL_UP" }) do
             events:RegisterEvent(event)
         end
+        -- A spell learned (riding, a camp item): Forever's event, or the older clients' (whichever is known).
+        for _, event in ipairs({ "LEARNED_SPELL_IN_SKILL_LINE", "LEARNED_SPELL_IN_TAB" }) do
+            pcall(events.RegisterEvent, events, event)
+        end
         PlaySound(SOUNDKIT.IG_SPELLBOOK_OPEN or 829)
     end)
     frame:SetScript("OnHide", function()
@@ -2094,10 +2140,12 @@ function Journal:Refresh()
     if not Lore.fresh then
         Lore.Refresh()
         ns.Badge.Record()
+        ns.Track.Prune()
     end
     self:FillNav()
     self:Draw(true)
     ns.QuestPage.Refresh()
+    self:MapTrackButton()
 end
 
 -- target: a zone index, a zone's name (or its start), or nil for where you are (else the overview).
@@ -2107,6 +2155,7 @@ function Journal:Open(target)
     ns.ReadQuestLog()
     Lore.Refresh()
     ns.Badge.Record()
+    ns.Track.Prune()
     if type(target) == "string" then
         local zone = Lore.FindZone(target)
         if not zone then
