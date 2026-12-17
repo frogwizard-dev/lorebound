@@ -2,6 +2,11 @@
 -- the What's new box and page. Don't edit this: edit CHANGELOG.md.
 local _, ns = ...
 ns.news = {
+    { "0.3.19", [=[
+- **Trek to Ashenvale** no longer shows as available once you've done Raene's Cleansing. It only sends you to
+  Raene, so Sentinel Selarin stops offering it after that. It now counts as done, and as locked out while Raene's
+  Cleansing is in your log. Thanks to the player who reported it.
+]=] },
     { "0.3.18", [=[
 - **Track a quest**: a Track button on a quest's page (and on its giver's map; Y with a controller) shows the way to
   its giver until you pick the quest up. Each tracked quest gets a raid marker of its own (star, circle, diamond...),
@@ -30,17 +35,5 @@ ns.news = {
   box you close with Escape (with the gamepad interface on, one line in chat instead). Nothing on a new install,
   and in a fight it waits until it's over. The weekly quest list updates stay quiet: their notes join the next
   update that has its own.
-]=] },
-    { "0.3.16", [=[
-- **Forever's Dungeon Set quests**: Just Compensation, Anthion's Parting Words and Saving the Best for Last, one
-  for each class on each side, are in the list again (45 quests). 0.3.14 took out the old Classic versions that
-  Forever replaced, but the new ones weren't in Lorebound's sources until now: they come from QuestieDB, Questie's
-  quest database. Also new: Karolek and A Quick Craft in Orgrimmar, Field of Honor: Week 4 and Darkspear's
-  Advanced Care Package.
-- **Givers, objectives and places for 12 quests** the list only knew by name: An Earnest Proposition and the
-  Dungeon Set quests it already had. They now show only to their own class, where every class saw them before.
-- **Dungeon Set chains start where everyone starts**: "In Search of Anthion" opens its chain (part 1 of 8), and
-  each class's own version of Just Compensation stands on its own before it, rather than one class's version
-  heading or ending the chain for everyone.
 ]=] },
 }

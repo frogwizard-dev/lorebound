@@ -20,7 +20,9 @@ Sources (the addons' files are copied into sources/ by refresh_sources.py; the w
   ones over each side's view, so the list follows QuestieDB as it is now and not as it was at Zquest's
   export (Zquest isn't updated any more). Quests the corrections make whole (a name and a level; Forever's
   own Dungeon Set quests among them) join the list too. Read as data: the Lua is parsed, never run. A
-  build that would drop quests the list has, with no reason, stops before writing anything.
+  build that would drop quests the list has, with no reason, stops before writing anything. Lorebound's
+  own corrections (OWN_FIXES: what the game does that no source has, such as an unmarked breadcrumb) go
+  on last.
 - Quest Completist's Forever data: quests the first hasn't got (name, level, zone, faction, classes,
   one prerequisite, minimum level). Its holiday and profession quests are left out.
 - Questie's quest blacklist: quests it hides on Forever ("Welcome!" in each starting zone, duplicates,
@@ -110,6 +112,16 @@ REPEATABLE = 1  # specialFlags bit 2 is exploration or a scripted objective, not
 NPC_NAME, NPC_SPAWNS, NPC_ZONE, NPC_FRIENDLY = 1, 7, 9, 13
 ITEM_NPC_DROPS, ITEM_OBJECT_DROPS, ITEM_ITEM_DROPS, ITEM_VENDORS = 2, 3, 4, 14
 OBJECT_NAME, OBJECT_SPAWNS, OBJECT_ZONE = 1, 4, 5
+
+# Lorebound's own corrections, in QuestieDB's shape ({ quest: { field: value } }), laid over both views after all of
+# QuestieDB's: each one is something the game does that no source has, with the evidence for it. The build says so
+# once the sources agree, and the entry can go.
+OWN_FIXES = {
+    # Trek to Ashenvale: a breadcrumb for Raene's Cleansing. Sentinel Selarin stops offering it once that's done (a
+    # player's report, 2026-12-17; Wowhead's Classic Era comments say the same). QuestieDB, the classic server
+    # database, AzerothCore and Wowhead's pages all leave it out.
+    990: {BREADCRUMB_FOR: 991},
+}
 
 # QuestSort IDs (stored negated), named by Forever's own QuestSort table.
 SEASONAL = {22, 364, 365, 366, 368, 369}  # Seasonal, Darkmoon Faire, AQ war, Lunar Festival, Invasion, Midsummer
@@ -428,6 +440,13 @@ def questiedb_overlay(lua, zquest, zquest_horde, completist_quests):
         apply_fixes(horde, fixes)
     for fixes in dynamic["Alliance"]:
         apply_fixes(rows, fixes)
+    for qid, fix in OWN_FIXES.items():
+        if qid not in rows:
+            print("own fix for quest %d: not on the list any more" % qid)
+        elif all(rows[qid].get(key % ADD) == value for key, value in fix.items()):
+            print("own fix for quest %d: the sources have it now, so OWN_FIXES needn't" % qid)
+    apply_fixes(rows, OWN_FIXES)
+    apply_fixes(horde, OWN_FIXES)
     horde_fix = {}
     for qid, view in horde.items():
         base = rows[qid]

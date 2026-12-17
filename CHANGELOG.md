@@ -1,5 +1,11 @@
 # Lorebound
 
+## 0.3.19
+
+- **Trek to Ashenvale** no longer shows as available once you've done Raene's Cleansing. It only sends you to
+  Raene, so Sentinel Selarin stops offering it after that. It now counts as done, and as locked out while Raene's
+  Cleansing is in your log. Thanks to the player who reported it.
+
 ## 0.3.18
 
 - **Track a quest**: a Track button on a quest's page (and on its giver's map; Y with a controller) shows the way to
