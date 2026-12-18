@@ -38,7 +38,11 @@ Track a quest from its page and Lorebound shows the way to its giver until you p
 
 ## Learns as you play
 
-When you meet a quest that isn't in its list, Lorebound adds it as you go. Many quests changed in Forever, and Lorebound keeps their text as you read it too. Share both from the journal at lb.frogwizard.net/report and they join the list for everyone (your character's name is left out of the text).
+When you meet a quest that isn't in its list, Lorebound adds it as you go. Many quests changed in Forever, and Lorebound keeps their text as you read it too.
+
+Quest givers keep the list honest. When you talk to one, Lorebound checks what it offers you against its list, and your journal corrects itself to match: a quest it offers shows as available, and one it leaves out moves to Out of reach for now, saying why (such as a quest you've done that comes after it), where it counts toward a zone's silver badge but not its gold. A line in chat tells you when that happens.
+
+Share what Lorebound learned from the journal (Share quests on its overview) at lb.frogwizard.net/report, and it fixes the list for everyone. Nothing is sent by itself: you copy the code, you can read every line of it, and you paste it on the site. A quest giver's line holds the quest, the giver, your level, race, class and faction, and the linked quests you've done or have in your log. Your character's name is never in it.
 
 ## On your phone
 

@@ -3,7 +3,7 @@ local _, ns = ...
 -- The journal (/lb): zones down the left, each with its own small ring, and on the right the page you
 -- pick. A zone's page has three nested rings over the zone's own map art (the zone, its continent or
 -- group, the whole Lorebound count) and its quests below: in your log, available now, coming up (and
--- what for), at a higher level, done, and the ones you're locked out of with the reason (hidden until
+-- what for), out of reach for now, done, and the ones you're locked out of with the reason (hidden until
 -- asked for). A chain that starts in another zone shows as a stub: its heading says where it starts,
 -- and only its steps here show until it's opened. Opening
 -- a quest shows its objective, the story text from when you last read it, and who gives it, with a
@@ -42,14 +42,14 @@ local searchTimer       -- the search waits for a pause in typing
 local events = CreateFrame("Frame")
 local refreshTimer           -- a coalesced refresh
 
--- The quest list's sections: Lore's statuses, with coming up split in two. HELD is what waits only on your
--- level (Lore.IsHeld): the rings' faint arc, and what stands between a silver badge and gold.
+-- The quest list's sections: Lore's statuses, with coming up split in two. HELD is what's out of reach for
+-- now (Lore.IsHeld): the rings' faint arc, and what stands between a silver badge and gold.
 local HELD = 7
 local SECTIONS = {
     { Lore.ACTIVE, "In your quest log" },
     { Lore.AVAILABLE, "Available now" },
     { Lore.LATER, "Coming up" },
-    { HELD, "At a higher level" },
+    { HELD, "Out of reach for now" },
     { Lore.DONE, "Done" },
     { Lore.LOCKED, "Locked out" },
 }
@@ -87,16 +87,16 @@ local function Section(id)
     return state
 end
 
--- What's left: "N to go", and how many of the rest wait on your level.
+-- What's left: "N to go", and how many of the rest are out of reach for now.
 local function ToGo(done, total, held)
     local left = math.max(0, total - done - held)
-    if left == 0 and held > 0 then return ("Nothing to do for now  ·  %d at a higher level"):format(held) end
+    if left == 0 and held > 0 then return ("Nothing to do for now  ·  %d out of reach"):format(held) end
     local text = ("%d to go"):format(left)
-    if held > 0 then text = text .. ("  ·  %d at a higher level"):format(held) end
+    if held > 0 then text = text .. ("  ·  %d out of reach for now"):format(held) end
     return text
 end
 
--- A ring showing counts: the faint arc of what waits on your level (Badge.LaterShare), then the share done.
+-- A ring showing counts: the faint arc of what's out of reach for now (Badge.LaterShare), then the share done.
 local function ShowCounts(ring, done, total, held, animate)
     ring:SetLater(ns.Badge.LaterShare(total, held or 0))
     ring:SetProgress(Fraction(done, total), animate)
@@ -114,7 +114,7 @@ local function BadgeStatus(kind, value)
     if new > 0 then
         more = ("%d new quest%s open to you since it was earned"):format(new, new == 1 and "" or "s")
     elseif step == 1 then
-        more = ("Gold once the %d at a higher level %s done"):format(held, held == 1 and "is" or "are")
+        more = ("Gold once the %d out of reach %s done"):format(held, held == 1 and "is" or "are")
     end
     return text, step == 2 and GOLD_TEXT or SILVER_TEXT, more
 end
@@ -259,7 +259,7 @@ local function ZoneTooltip(owner, zone)
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
     GameTooltip:SetText((Lore.Zone(zone)))
     GameTooltip:AddLine(("%d / %d quests  ·  %s"):format(done, total, Percent(done, total)), 1, 1, 1)
-    if held > 0 then GameTooltip:AddLine(("%d at a higher level"):format(held), 0.75, 0.8, 0.9) end
+    if held > 0 then GameTooltip:AddLine(("%d out of reach for now"):format(held), 0.75, 0.8, 0.9) end
     if locked > 0 then GameTooltip:AddLine(("%d locked out"):format(locked), 0.85, 0.45, 0.45) end
     local levels = Levels(zone)
     if levels ~= "" then GameTooltip:AddLine(levels, 0.7, 0.7, 0.7) end
@@ -957,7 +957,7 @@ local function MedalEnter(medal)
     GameTooltip:SetText(name:sub(1, 1):upper() .. name:sub(2))
     local done, total, held = ns.Badge.Counts(kind, value)
     GameTooltip:AddLine(("%d / %d quests in this %s"):format(done, total, kind == "group" and "continent" or "journal"), 1, 1, 1)
-    if held > 0 then GameTooltip:AddLine(("%d at a higher level"):format(held), 0.75, 0.8, 0.9) end
+    if held > 0 then GameTooltip:AddLine(("%d out of reach for now"):format(held), 0.75, 0.8, 0.9) end
     local text, color, more = BadgeStatus(kind, value)
     if text then
         GameTooltip:AddLine(text, unpack(color))
@@ -1127,7 +1127,7 @@ function Journal:Draw(keepScroll)
         if step == 2 then
             summary = "|cffffd040Complete!|r"
         elseif step == 1 then
-            summary = ("|cffc8d4f0Done for now|r  ·  %d at a higher level"):format(held)
+            summary = ("|cffc8d4f0Done for now|r  ·  %d out of reach"):format(held)
         else
             summary = ToGo(done, total, held)
         end
@@ -1353,8 +1353,8 @@ function Journal:Inspect(entry, quiet)
         view.badge.shine:Show()
     else
         view.badge.shine:Hide()
-        if done >= total - held and held > 0 then -- all open done, but most of it waits on your level
-            view.when:SetText("Not earned yet: silver once no more than half wait on your level")
+        if done >= total - held and held > 0 then -- all open done, but most of it is out of reach for now
+            view.when:SetText("Not earned yet: silver once no more than half are out of reach for now")
         else
             view.when:SetText("Not earned yet: " .. ToGo(done, total, held))
         end
@@ -1374,7 +1374,7 @@ function Journal:Inspect(entry, quiet)
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = ("|cffffd100Quests|r  %d / %d  (%s)"):format(done, total, Percent(done, total))
-    if held > 0 then lines[#lines + 1] = ("|cffc8d4f0At a higher level|r  %d"):format(held) end
+    if held > 0 then lines[#lines + 1] = ("|cffc8d4f0Out of reach for now|r  %d"):format(held) end
     if locked > 0 then lines[#lines + 1] = ("|cffd97373Locked out|r  %d"):format(locked) end
     if first then lines[#lines + 1] = ("|cffffd100First quest here|r  %s"):format(DateText(first)) end
     if last and last ~= first then lines[#lines + 1] = ("|cffffd100Latest|r  %s"):format(DateText(last)) end

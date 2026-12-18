@@ -4,7 +4,7 @@ local _, ns = ...
 -- (a medal for a zone, a shield for a dungeon or battleground, a crest for a raid, a sigil for class and
 -- profession quests, which show their icon instead). Each continent closed earns its crest, and the lot
 -- the Lorebound Seal. Two steps, each kept once earned (LoreboundCharDB.badges and .gilded note the day):
--- silver when every quest open to you is done, the ones waiting only on your level aside (as long as
+-- silver when every quest open to you is done, the ones out of reach for now aside (as long as
 -- they're no more than half of it), and gold when every quest is. A quest opening later (a level up) doesn't
 -- take a badge back: the badge counts it as new. Not earned yet: greyed out. Also here: laying a zone's
 -- map art out in a frame (DrawArt), which the journal's header, its rows and the badges share.
@@ -201,7 +201,7 @@ local function KeyOf(kind, value)
     return "seal"
 end
 
--- Done, total and held (coming up only through your level) among the quests a badge covers.
+-- Done, total and held (out of reach for now) among the quests a badge covers.
 function Badge.Counts(kind, value)
     local done, total, held
     if kind == "zone" then
@@ -224,10 +224,10 @@ function Badge.StepOf(done, total, held)
 end
 
 -- The steps in words, wherever a badge not earned yet is explained.
-Badge.RULE = "Silver once every quest open to you is done, as long as no more than half wait on your level; "
+Badge.RULE = "Silver once every quest open to you is done, as long as no more than half are out of reach for now; "
     .. "gold once every one is."
 
--- A ring's faint arc (its share): the quests waiting on your level, drawn only while silver can be had
+-- A ring's faint arc (its share): the quests out of reach for now, drawn only while silver can be had
 -- without them (no more than half), so the fill meeting the arc always means silver.
 function Badge.LaterShare(total, held)
     if total <= 0 or held * 2 > total then return 0 end
@@ -292,7 +292,7 @@ function Badge.Name(kind, value)
 end
 
 -- For the inspector: done, total and locked out, the first and latest turn-ins (noted since Lorebound was
--- installed) and how many are held (coming up only through your level) among the quests the badge covers.
+-- installed) and how many are held (out of reach for now) among the quests the badge covers.
 function Badge.Stats(kind, value)
     local Lore, turned = ns.Lore, ns.charDB.turned
     local zones = {}

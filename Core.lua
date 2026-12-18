@@ -48,6 +48,9 @@ ns.defaults = {
     trackMinimap = true, --   stars on the minimap,
     trackMap = true,     --   stars on the world map,
     trackMarker = true,  --   and the star raid marker on the giver once it's near
+    checks = {},         -- [key] = { q = quest, l = line, s = what it says, v = the list's version, a = Lorebound's,
+                         -- t = when, c = related quests cut short, d = shared }: where a quest giver and the list
+                         -- disagreed (Check.lua, Share.lua)
     -- arrowPoint = { x, y }: the arrow's middle in UIParent pixels, once dragged
 }
 local CHAR_DEFAULTS = {
@@ -57,6 +60,9 @@ local CHAR_DEFAULTS = {
     met = {},            -- [questID] = true: learned quests this character has met
     turned = {},         -- [questID] = when it was turned in (since Lorebound was installed)
     tracked = {},        -- [questID] = { q = quest, n = giver, m = map, x, y, ids = { creature IDs } } (Track.lua)
+    seen = {},           -- [questID] = { o = offered, g = giver, n = giver's name, l = level, s = Lore.Signature,
+                         -- v = the list's version, a = Lorebound's, u = lapses at the next level }: what its giver
+                         -- said where the list differs (Check.lua)
 }
 
 -- Fills in what saved variables lack, and puts back a default where a saved value is of the wrong kind (a
@@ -221,6 +227,7 @@ local function Who()
     if kind == "GameObject" then return "o" .. id, NonEmpty(name) end
     return nil
 end
+ns.Who = Who
 
 -- Where you're standing: a map and x, y in percent (one decimal).
 local function Where()

@@ -26,6 +26,9 @@ local _, ns = ...
 -- Coming up (not yet), besides a level, reputation or skill: a quest to do first (needsAll, needsAny) or to have
 -- picked up (startingWith: in your log is enough), a quest in your log that shuts it off until it's gone
 -- (disabledBy), a spell you must know first (spell above 0: riding, for the quests that give you a mount).
+--
+-- Over all of that, what the quest givers said (Check.lua): a quest its giver offered you is available, one its giver
+-- left out is later, until a quest it hangs on (Lore.Related) is done or picked up, or the list changes.
 
 local F = ns.F
 local Lore = {}
@@ -71,8 +74,12 @@ local STANDINGS = { { 42000, "Exalted" }, { 21000, "Revered" }, { 9000, "Honored
 -- Why a quest is locked out or not yet: a code and up to two arguments, made into text only for the
 -- rows on screen.
 local NEEDS_GONE, TOOK, HOLDING, LEADS, PAST, UNUSED, MAX_LEVEL, MAX_REP, ONLY_WHILE,
-    AFTER, WHILE, LEVEL, REP, SKILL, SKIP_LEADS, SKIP_PAST, SKIP_UNTIL, NOT_WHILE, SPELL, SKIP_SPELL, STARTED =
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
+    AFTER, WHILE, LEVEL, REP, SKILL, SKIP_LEADS, SKIP_PAST, SKIP_UNTIL, NOT_WHILE, SPELL, SKIP_SPELL, STARTED,
+    OFFERED, NOT_OFFERED, OTHER_HOME, GIVER_PAST =
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+Lore.OTHER_HOME = OTHER_HOME -- hidden as another race's version or another home's copy (no words: never shown)
+Lore.MAX_LEVEL = MAX_LEVEL
+Lore.GIVER_PAST = GIVER_PAST
 
 local quests, zones, groups
 local skip = {}         -- [questID] = true: left out of the list on purpose, never learned
@@ -92,13 +99,14 @@ local me = {}           -- level, raceBit, home ({ [uiMap] = true }), faction (1
 local status = {}
 local passed = {}       -- [questID] = true: skipped, counted done, but the game never marked it (see above)
 local whyCode, whyA, whyB = {}, {}, {}
+local rawState, rawCode, rawA = {}, {}, {} -- the status and why from the list alone, before what the givers said
 local doneCache, reached, active = {}, {}, {}
 local justDone = {}     -- turned in this session: the completed flag can lag behind the event
 local undone            -- a quest counted as not done for one count (Lore.TurnedIn's count from before it)
 local counts = {}       -- [zone] = { total, done, locked, held }
 local groupCounts = {}  -- [group] = { total, done, held }
 local total = { 0, 0, 0 }
-local held = {}         -- [questID] = true or false: coming up only through your level (Lore.IsHeld)
+local held = {}         -- [questID] = true or false: out of reach for now (Lore.IsHeld)
 local levelRange = {}   -- [zone] = { low, high }, for the quests this character can have
 Lore.fresh = false
 
@@ -419,7 +427,7 @@ local function Reached(id, depth)
     return false
 end
 
-local Status
+local Status, Seen
 
 -- Another race's version of a class quest (MarkVersions): Call of Earth in Durotar, in Mulgore and on Zephras
 -- Isle, only one of which can be done. Left out, not counted done, when the version starts in another race's home
@@ -602,7 +610,7 @@ local function Work(id, row)
         if not rank then return HIDDEN end
         short = rank < (skill[2] or 0)
     end
-    if OtherRacesVersion(id, row) or OtherHomesCopy(id, row) then return HIDDEN end
+    if OtherRacesVersion(id, row) or OtherHomesCopy(id, row) then return HIDDEN, OTHER_HOME end
     -- Only offered while you don't know what it teaches, and you do: settled, whatever else it needs or you hold.
     local spell = row[F.spell]
     if spell and spell < 0 and SpellKnown(-spell) then return DONE, SKIP_SPELL, -spell end
@@ -708,6 +716,222 @@ local function Work(id, row)
     return AVAILABLE
 end
 
+------------------------------------------------------------------------------
+-- What the quest givers said (Check.lua keeps it in charDB.seen[quest] = { o = offered, g = the giver, n = its name,
+-- l = your level, s = Signature then, v = the list's version, a = Lorebound's, u = lapses at your next level, p = the
+-- quest done after it when it wasn't offered })
+------------------------------------------------------------------------------
+
+local RELATED_MOST = 20
+local fromGiver -- [creature ID] = { the quests it gives, by the list }
+local byStarter, byName, leadsTo -- [giver's name], [quest name], [questID] = { quests }: leadsTo, the ones whose
+local related = {}               -- breadcrumb or next step it is; related[questID] = Lore.Related's list
+
+local function Put(index, key, id)
+    if key == nil then return end
+    local list = index[key]
+    if not list then
+        list = {}
+        index[key] = list
+    end
+    list[#list + 1] = id
+end
+
+local function Linked()
+    if fromGiver then return end
+    fromGiver, byStarter, byName, leadsTo = {}, {}, {}, {}
+    for id, row in pairs(quests) do
+        local givers = row[F.starterIDs]
+        if type(givers) == "table" then
+            for _, giver in ipairs(givers) do Put(fromGiver, giver, id) end
+        else
+            Put(fromGiver, givers, id)
+        end
+        if not row[F.starterKind] then Put(byStarter, row[F.starter], id) end
+        Put(byName, row[F.name], id)
+        Put(leadsTo, row[F.breadcrumbFor], id)
+        Put(leadsTo, row[F.nextInChain], id)
+    end
+    -- in order, so a quest's related list (and its Signature) is the same every session
+    for _, index in ipairs({ fromGiver, byStarter, byName, leadsTo }) do
+        for _, list in pairs(index) do table.sort(list) end
+    end
+end
+
+-- The quests a creature gives, by the list.
+function Lore.QuestsFrom(creature)
+    if not quests then return EMPTY end
+    Linked()
+    return fromGiver[creature] or EMPTY
+end
+
+-- The quests whose being done or picked up may decide whether a giver offers this one (at most RELATED_MOST, the
+-- nearest links first): its own links, the quests that lead to it or need it, what its finisher gives (where an
+-- unmarked breadcrumb leads: Trek to Ashenvale's Raene Wolfrunner gives Raene's Cleansing), its namesakes (another
+-- home's copy) and its chain.
+function Lore.Related(id)
+    local known = related[id]
+    if known then return known end
+    Linked()
+    local row, list, seen = quests[id], {}, { [id] = true }
+    local function Add(other)
+        other = type(other) == "number" and math.abs(other)
+        if other and quests[other] and not seen[other] and #list < RELATED_MOST then
+            seen[other] = true
+            list[#list + 1] = other
+        end
+    end
+    local function AddAll(others)
+        for _, other in ipairs(others or EMPTY) do Add(other) end
+    end
+    local function AddSorted(others) -- a list made in no set order
+        local copy = {}
+        for i, other in ipairs(others or EMPTY) do copy[i] = math.abs(other) end
+        table.sort(copy)
+        AddAll(copy)
+    end
+    if row then
+        AddAll(row[F.needsAll])
+        AddAll(row[F.needsAny])
+        AddAll(row[F.exclusiveTo])
+        for _, field in ipairs({ F.breadcrumbFor, F.nextInChain, F.parent, F.startingWith, F.disabledBy, F.untilDone }) do
+            Add(row[field])
+        end
+        AddAll(leadsTo[id])
+        AddSorted(children[id])
+        AddSorted(Followers(id))
+        if row[F.finisher] then AddAll(byStarter[row[F.finisher]]) end
+        if row[F.name] then AddAll(byName[row[F.name]]) end
+        if row[F.chain] then AddAll(Lore.ChainSteps(row[F.chain][1])) end
+    end
+    related[id] = list
+    return list
+end
+
+-- The related quests' states, a letter each: done, in your log, neither. An observation holds while this does.
+local function Signature(id)
+    local letters = {}
+    for i, other in ipairs(Lore.Related(id)) do
+        letters[i] = IsDone(other) and "d" or active[other] and "a" or "-"
+    end
+    return table.concat(letters)
+end
+Lore.Signature = Signature
+
+-- The related quests done or in your log, for a report: "991d,1010a".
+function Lore.Context(id)
+    local parts = {}
+    for _, other in ipairs(Lore.Related(id)) do
+        if IsDone(other) then
+            parts[#parts + 1] = other .. "d"
+        elseif active[other] then
+            parts[#parts + 1] = other .. "a"
+        end
+    end
+    return table.concat(parts, ",")
+end
+
+local EARLIER_MOST = 200 -- quests walked back through when working out what comes before a quest
+
+-- The quests that come before one: what it needs, what leads to it and its chain's earlier steps, and theirs in turn.
+local function Earlier(id)
+    local found, queue, at = { [id] = true }, { id }, 1
+    while queue[at] and at <= EARLIER_MOST do
+        local current = queue[at]
+        local row = quests[current]
+        at = at + 1
+        local function Add(other)
+            other = type(other) == "number" and math.abs(other)
+            if other and quests[other] and not found[other] then
+                found[other] = true
+                queue[#queue + 1] = other
+            end
+        end
+        for _, field in ipairs({ F.needsAll, F.needsAny }) do
+            for _, need in ipairs(row[field] or EMPTY) do Add(need) end
+        end
+        for _, other in ipairs(leadsTo[current] or EMPTY) do Add(other) end
+        local chain = row[F.chain]
+        if chain then
+            for _, other in ipairs(Lore.ChainSteps(chain[1])) do
+                local step = quests[other][F.chain]
+                if step and step[2] < chain[2] then Add(other) end
+            end
+        end
+    end
+    return found
+end
+
+local GUESS_ABOVE = 5 -- a quest its finisher gives counts as coming after it up to this many levels above it
+
+-- For a quest its giver left out: a quest you've done that comes after it, so you went past it, or nil; and whether
+-- that's a guess. After it, by the list's links: its next step or a later one in its chain, the quest it's a
+-- breadcrumb for, or one that needs it. By a breadcrumb's shape (the guess), for a quest nothing needs: a quest its
+-- finisher gives, where the finisher isn't its own giver, that needs nothing, at its level or up to GUESS_ABOVE above,
+-- and isn't one that comes before it.
+local function DoneAfter(id)
+    local row = quests[id]
+    if not row then return nil end
+    Linked()
+    local earlier = Earlier(id)
+    local function Done(other)
+        other = type(other) == "number" and math.abs(other)
+        if other and quests[other] and not earlier[other] and IsDone(other) then return other end
+        return nil
+    end
+    local found = Done(row[F.nextInChain]) or Done(row[F.breadcrumbFor])
+    if found then return found, false end
+    local chain = row[F.chain]
+    if chain then
+        for _, other in ipairs(Lore.ChainSteps(chain[1])) do
+            local step = quests[other][F.chain]
+            if step and step[2] > chain[2] then
+                found = Done(other)
+                if found then return found, false end
+            end
+        end
+    end
+    local later = {}
+    for _, other in ipairs(Followers(id)) do later[#later + 1] = math.abs(other) end
+    table.sort(later)
+    for _, other in ipairs(later) do
+        found = Done(other)
+        if found then return found, false end
+    end
+    local finisher, level = row[F.finisher], row[F.level] or 0
+    if #later > 0 or not finisher or finisher == row[F.starter] then return nil end
+    local given = {}
+    for _, other in ipairs(byStarter[finisher] or EMPTY) do
+        local otherRow = quests[other]
+        local otherLevel = otherRow[F.level] or 0
+        if not otherRow[F.needsAll] and not otherRow[F.needsAny] and otherLevel >= level
+            and otherLevel <= level + GUESS_ABOVE then
+            given[#given + 1] = other
+        end
+    end
+    table.sort(given)
+    for _, other in ipairs(given) do
+        found = Done(other)
+        if found then return found, true end
+    end
+    return nil
+end
+Lore.DoneAfter = DoneAfter
+
+-- A giver's word, while it holds: the list is the same, and so are the related quests; where a level may be why
+-- (u: Check.lua's Keep), only until you're a level up; and a quest not offered, only until Lorebound updates (the
+-- update may have fixed the list). One that can't hold again (another list or Lorebound, a level gone by) is dropped.
+Seen = function(id)
+    local seen = ns.charDB.seen[id]
+    if type(seen) ~= "table" or seen.v ~= (ns.data and ns.data.version) or (seen.u and me.level > (seen.l or 0))
+        or (not seen.o and seen.a ~= ns.Check.VERSION) then
+        ns.charDB.seen[id] = nil
+        return nil
+    end
+    if seen.s ~= Signature(id) then return nil end
+    return seen
+end
+
 Status = function(id)
     local known = status[id]
     if known then
@@ -721,20 +945,37 @@ Status = function(id)
         -- the one you did: not yours either way.
         local other = (versionOf[id] and OtherRacesVersion(id, row)) or OtherHomesCopy(id, row)
         local state = other and HIDDEN or DONE
-        status[id] = state
+        status[id], rawState[id], rawCode[id] = state, state, other and OTHER_HOME or nil
         return state
     end
     status[id] = VISITING
     local state, code, a, b = Work(id, row)
+    rawState[id], rawCode[id], rawA[id] = state, code, a
+    local seen = ns.charDB.seen[id] and Seen(id)
+    if seen then
+        -- (never over done, which counts toward badges, nor another home's copy of what you have)
+        if seen.o and (state == LATER or state == LOCKED or (state == HIDDEN and code ~= OTHER_HOME)) then
+            state, code, a, b = AVAILABLE, OFFERED, id, nil
+        elseif not seen.o and state == AVAILABLE then
+            -- Left out once you'd done what comes after it (p, found when the giver spoke): you went past it. Out of
+            -- reach rather than done, as only the giver says so: nothing that needs it is locked out, and gold waits
+            -- for the list.
+            if seen.p and IsDone(seen.p) then
+                state, code, a, b = LATER, GIVER_PAST, seen.p, id
+            else
+                state, code, a, b = LATER, NOT_OFFERED, id, seen.l
+            end
+        end
+    end
     status[id] = state
     if state == DONE then passed[id] = true end
     if code then whyCode[id], whyA[id], whyB[id] = code, a, b end
     return state
 end
 
--- Coming up only through your level: it needs a higher level, or waits on a quest that does (a chain whose
--- next step does). The rest of what's coming up you can bring about now: a quest to do first, a reputation, a
--- skill. The badge's first step (Badge.lua) leaves these out.
+-- Out of reach for now: it needs a higher level, or waits on a quest that does (a chain whose next step does), or
+-- its giver won't give it (yet, or since you went past it). The rest of what's coming up you can bring about now: a
+-- quest to do first, a reputation, a skill. The badge's first step (Badge.lua) leaves these out.
 local function Held(id)
     local known = held[id]
     if known ~= nil then return known end
@@ -742,7 +983,7 @@ local function Held(id)
     local result = false
     if Status(id) == LATER then
         local code, wait = whyCode[id], whyA[id]
-        result = code == LEVEL or ((code == AFTER or code == STARTED or code == WHILE) and Held(wait))
+        result = code == LEVEL or code == NOT_OFFERED or code == GIVER_PAST or ((code == AFTER or code == STARTED or code == WHILE) and Held(wait))
         local any = quests[id][F.needsAny]
         if result and code == AFTER and Lists(any, wait) then
             -- One of several quests will do: held only if every one still to be had is.
@@ -787,6 +1028,9 @@ local WHY = {
     [MAX_REP] = "Only below %s with %s.",
     [REP] = "%s with %s",
     [SKILL] = "%s %d",
+    [OFFERED] = "Offered to you by %s.",
+    [NOT_OFFERED] = "Not offered by %s when you spoke to them at level %d.",
+    [GIVER_PAST] = "Not offered by %s once you'd done %s, so you've gone past it. Until Lorebound's list has this, it counts toward silver, not gold.",
 }
 
 local function SpellName(spellID)
@@ -802,6 +1046,14 @@ local function Why(code, a, b)
     if code == MAX_LEVEL or code == LEVEL then return words:format(a) end
     if code == MAX_REP or code == REP then return words:format(StandingName(b), FactionName(a)) end
     if code == SKILL then return words:format(PROFESSIONS[a] or "Skill", b or 0) end
+    if code == OFFERED or code == NOT_OFFERED then -- a: the quest itself, whose giver's word is kept (Check.lua)
+        local seen = ns.charDB.seen[a]
+        return words:format(seen and seen.n or "its quest giver", b or 0)
+    end
+    if code == GIVER_PAST then -- a: the quest done after it; b: the quest itself
+        local seen = ns.charDB.seen[b]
+        return words:format(seen and seen.n or "its quest giver", Name(a))
+    end
     return words:format(Name(a))
 end
 
@@ -816,6 +1068,9 @@ function Lore.Refresh()
     wipe(whyCode)
     wipe(whyA)
     wipe(whyB)
+    wipe(rawState)
+    wipe(rawCode)
+    wipe(rawA)
     wipe(doneCache)
     wipe(reached)
     wipe(levelRange)
@@ -914,7 +1169,7 @@ function Lore.TotalCount()
     return total[2], total[1], total[3]
 end
 
--- Whether a quest is coming up only through your level (Held).
+-- Whether a quest is out of reach for now (Held).
 function Lore.IsHeld(id)
     return quests ~= nil and Held(id)
 end
@@ -952,6 +1207,12 @@ end
 function Lore.Reason(id)
     Status(id)
     return whyCode[id], whyA[id], whyB[id]
+end
+
+-- The status and why from the list alone, before what the quest givers said (Check.lua compares the two).
+function Lore.RawStatus(id)
+    Status(id)
+    return rawState[id], rawCode[id], rawA[id]
 end
 
 -- Counted done without the game marking it: passed by on the way to a later quest.

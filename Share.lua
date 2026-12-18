@@ -9,6 +9,7 @@ local _, ns = ...
 --   LM1^id^name^zone^level^sides^giverID^giverName^mapID^x^y^enderID^enderName^before^classID
 --   LT1^id^field^text
 --   LR1^id^choose^receive^money        (choose and receive as item:count,item:count; money in copper)
+--   LC1^...                            (where a quest giver and the list disagree: Check.lua writes them)
 --
 -- sides: 1 Alliance, 2 Horde, 3 both have met it; giver/ender IDs are NPC (or object, as "o123") IDs;
 -- x, y in percent on mapID where the quest was offered; before: the quest last turned in at the same
@@ -78,13 +79,26 @@ local function Items(list)
     return table.concat(parts, ",")
 end
 
--- Quests with something to share (met in game, or their text), in ID order: worked out again only after a quest
--- window or a share (the journal asks on every draw).
+-- Quests with something to share (met in game, their text or rewards, or what their givers said), in ID order: worked
+-- out again only after a quest window, a giver's list or a share (the journal asks on every draw).
 local pending
+local checksOf -- [quest] = the keys of its givers' differences not shared yet (ns.db.checks), made with pending
 function Share.Pending()
     if pending and not ns.shareStale then return pending end
     ns.shareStale = false
     local seen, list = {}, {}
+    checksOf = {}
+    for key, entry in pairs(ns.db.checks) do
+        if ns.Check.Stale(entry) then
+            ns.db.checks[key] = nil -- from another Lorebound or list, which may have fixed it: seen again, it's kept again
+        elseif not entry.d then
+            local keys = checksOf[entry.q] or {}
+            keys[#keys + 1] = key
+            checksOf[entry.q] = keys
+            seen[entry.q] = true
+        end
+    end
+    for _, keys in pairs(checksOf) do table.sort(keys) end
     for id in pairs(ns.db.learned) do
         if NewQuest(id) then seen[id] = true end
     end
@@ -109,15 +123,19 @@ local function Leftover(held)
         if NewRewards(id) and not held.rewards[id] then return true end
         local fields = NewText(id)
         if fields and #fields > #(held.text[id] or "") then return true end
+        for _, key in ipairs(checksOf[id] or {}) do
+            if not held.checks[key] then return true end
+        end
     end
     return false
 end
 
--- The code, as long as fits one report, and what it holds ({ quests = { id }, text = { [id] = fields }, count =
--- quests with anything in it }) for marking as shared; what didn't fit waits for the next one.
+-- The code, as long as fits one report, and what it holds ({ quests = { id }, text = { [id] = fields }, rewards =
+-- { [id] = true }, checks = { [key] = line }, count = quests with anything in it }) for marking as shared; what didn't
+-- fit waits for the next one.
 function Share.Code()
     local function Plain(value) return (ns.Plain(value):sub(1, MAX_FIELD)) end
-    local lines, held, size = {}, { quests = {}, text = {}, rewards = {}, count = 0 }, 0
+    local lines, held, size = {}, { quests = {}, text = {}, rewards = {}, checks = {}, count = 0 }, 0
     local function Add(line)
         if size + #line + 1 > MAX_CODE or #lines >= MAX_LINES then return false end
         lines[#lines + 1] = line
@@ -149,6 +167,13 @@ function Share.Code()
             local found = ns.db.rewards[id]
             gave = Add(("LR1^%d^%s^%s^%d"):format(id, Items(found.ch), Items(found.it), math.max(0, math.floor(found.m or 0))))
             if gave then held.rewards[id] = true end
+        end
+        for _, key in ipairs(checksOf[id] or {}) do
+            local line = ns.db.checks[key].l
+            if Add(line) then
+                held.checks[key] = line
+                gave = true
+            end
         end
         if sent ~= "" or gave or #held.quests > before then held.count = held.count + 1 end
         if size >= MAX_CODE - 200 or #lines >= MAX_LINES then break end
@@ -290,6 +315,18 @@ function Share.Open()
     if rewards > 0 then
         parts[#parts + 1] = ("the rewards of %d quest%s it hasn't got them for"):format(rewards, rewards == 1 and "" or "s")
     end
+    local said, givers = {}, 0
+    for key in pairs(held.checks) do
+        local id = ns.db.checks[key].q
+        if not said[id] then
+            said[id] = true
+            givers = givers + 1
+        end
+    end
+    if givers > 0 then
+        parts[#parts + 1] = ("what quest givers offered you for %d quest%s where they differ from its list (with your level, race, class and faction, and the linked quests you've done or have in your log)")
+            :format(givers, givers == 1 and "" or "s")
+    end
     local more = Leftover(held) and " There's more after this: share again once it's marked." or ""
     Share.ShowCode({
         title = "Share quests",
@@ -300,6 +337,10 @@ function Share.Open()
             for _, id in ipairs(held.quests) do ns.db.shared[id] = true end -- what the code held, no more
             for id, fields in pairs(held.text) do ns.db.textShared[id] = (ns.db.textShared[id] or "") .. fields end
             for id in pairs(held.rewards) do ns.db.rewardsShared[id] = true end
+            for key, line in pairs(held.checks) do
+                local entry = ns.db.checks[key]
+                if entry and entry.l == line then entry.d = true end -- not one seen again since the code was made
+            end
             ns.shareStale = true
             ns.Journal:Refresh()
         end,

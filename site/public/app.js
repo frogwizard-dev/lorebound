@@ -17,9 +17,9 @@ const LETTERS = { a: 'hidden', b: 'done', c: 'active', d: 'available', e: 'later
 const MARKS = { done: '✓', skip: '✓', active: '?', available: '!', later: '!', locked: '✕' }
 // A zone's sections: the statuses, with coming up split in two (held: waiting only on the character's level).
 const SECTIONS = [['active', 'In your quest log'], ['available', 'Available now'], ['later', 'Coming up'],
-  ['held', 'At a higher level'], ['done', 'Done'], ['skip', 'Done by moving past it'], ['locked', 'Locked out']]
+  ['held', 'Out of reach for now'], ['done', 'Done'], ['skip', 'Done by moving past it'], ['locked', 'Locked out']]
 const FILTERS = { todo: ['active', 'available', 'later', 'held'], done: ['done', 'skip'], all: ['active', 'available', 'later', 'held', 'done', 'skip'] }
-const LEVEL = 12, AFTER = 10, WHILE = 11, STARTED = 21 // Lore.lua's Why codes for coming up
+const LEVEL = 12, AFTER = 10, WHILE = 11, STARTED = 21, NOT_OFFERED = 23, GIVER_PAST = 25 // Lore.lua's Why codes for coming up
 const VERSION = /^[0-9a-f]{10}$/
 
 const page = document.getElementById('page')
@@ -145,16 +145,17 @@ function visible(id, view = shown) {
   return quest === 'both sides' || quest === (side === 'alliance' ? 'the Alliance' : 'the Horde')
 }
 
-// Coming up only through the character's level (Lore.lua's Held): it needs a higher level, or waits on a quest
-// that does (one of several it could follow: held only if every one still open is). The journal sends the
-// reason for every quest coming up. known: answers so far, false while one is being worked out (a loop).
+// Out of reach for now (Lore.lua's Held): it needs a higher level, or waits on a quest that does (one of several it
+// could follow: held only if every one still open is), or its giver didn't offer it (yet, or since the character went
+// past it). The journal sends the reason for every quest coming up. known: answers so far, false while one is being
+// worked out (a loop).
 function isHeld(id, view = shown, known = new Map()) {
   if (known.has(id)) return known.get(id)
   known.set(id, false)
   let result = false
   const why = statusOf(id, view) === 'later' && view.progress.why.get(id)
   if (why) {
-    result = why.reason === LEVEL || ((why.reason === AFTER || why.reason === STARTED || why.reason === WHILE) && why.a != null && isHeld(why.a, view, known))
+    result = why.reason === LEVEL || why.reason === NOT_OFFERED || why.reason === GIVER_PAST || ((why.reason === AFTER || why.reason === STARTED || why.reason === WHILE) && why.a != null && isHeld(why.a, view, known))
     const any = (view.quests[id] || [])[view.list.field.needsAny] || []
     if (result && why.reason === AFTER && any.some((need) => Math.abs(need) === why.a)) {
       result = any.every((need) => {
@@ -205,7 +206,7 @@ function stepOf({ done, total, held }) {
   return 0
 }
 const RING_COLOR = ['zone', 'silver', 'gold']
-const RULE = 'Silver once every quest open to you is done, as long as no more than half wait on your level; gold once every one is.'
+const RULE = 'Silver once every quest open to you is done, as long as no more than half are out of reach for now; gold once every one is.'
 // A ring's faint arc (Badge.lua's LaterShare): the quests waiting on the level, drawn only while silver can be
 // had without them, so the fill meeting the arc always means silver.
 const laterShare = ({ total, held }) => (total > 0 && held * 2 <= total ? held / total : 0)
@@ -446,7 +447,7 @@ function medal(kind, value, href) {
   if (step) {
     const news = `${fresh} new quest${fresh === 1 ? '' : 's'} open to you since it was earned`
     title = step === 2 ? `Gold: ${fresh ? news : 'every quest done'}`
-      : `Silver: ${fresh ? news : `gold once the ${held} at a higher level ${held === 1 ? 'is' : 'are'} done`}`
+      : `Silver: ${fresh ? news : `gold once the ${held} out of reach ${held === 1 ? 'is' : 'are'} done`}`
   }
   title += '.'
   const label = `${badgeName(kind, value)}. ${title}`
@@ -507,6 +508,8 @@ function reasonOf(id, status) {
       case 19: return `Once you know ${SPELLS[why.a] || 'the spell it needs'}.`
       case 20: return `You know ${SPELLS[why.a] || 'what it teaches'} already. Counted as done.`
       case 21: return `Once you've picked up ${other}.`
+      case 23: return `Its quest giver didn't offer it when you spoke to them${Number.isFinite(why.b) ? ` at level ${why.b}` : ''}.`
+      case 25: return `Its quest giver didn't offer it once you'd done ${other}, so you've gone past it. Until Lorebound's list has this, it counts toward silver, not gold.`
     }
   }
   if (status !== 'later') return null
@@ -640,7 +643,7 @@ function drawZone(number) {
     ringList = [{ share: fraction(zoneCount.done, zoneCount.total), later: laterShare(zoneCount), color: RING_COLOR[stepOf(zoneCount)] },
       { share: fraction(groupCount.done, groupCount.total), later: laterShare(groupCount), color: 'group' },
       { share: fraction(counts.all.done, counts.all.total), later: laterShare(counts.all), color: 'total' }]
-    meta += `. ${zoneCount.done} of ${zoneCount.total} done${zoneCount.held ? `, ${zoneCount.held} at a higher level` : ''}${zoneCount.locked ? `, ${zoneCount.locked} locked out` : ''}.`
+    meta += `. ${zoneCount.done} of ${zoneCount.total} done${zoneCount.held ? `, ${zoneCount.held} out of reach for now` : ''}${zoneCount.locked ? `, ${zoneCount.locked} locked out` : ''}.`
   } else {
     meta += `. ${ids.length} quest${ids.length === 1 ? '' : 's'}${storylines < ids.length ? ` in ${storylines} storylines` : ''}${side === 'both' ? ', both sides' : ''}.`
   }

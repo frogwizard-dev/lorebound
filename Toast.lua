@@ -3,7 +3,7 @@ local _, ns = ...
 -- After each quest turned in: a toast near the top of the screen with the zone's ring ticking up. When a
 -- turn-in earns a badge step (Badge.lua) for the zone, its continent or the whole Lorebound count, a bigger
 -- banner instead: the ring sweeps round, a halo bursts, sparks fly out, a fanfare plays and the badge takes
--- the ring's place. Silver (all done but what waits on your level) sweeps up to the faint arc of those;
+-- the ring's place. Silver (all done but what's out of reach for now) sweeps up to the faint arc of those;
 -- gold (all done) sweeps shut. Both at once: one banner, gold. Our own frame on UIParent, built the first
 -- time it's needed; clicking it opens the journal on that zone, dragging it moves where toasts appear
 -- (ns.db.toastPoint).
@@ -468,9 +468,9 @@ end
 
 local function Capital(text) return text:sub(1, 1):upper() .. text:sub(2) end
 
--- What waits on your level, for a silver banner's last line.
+-- What's out of reach for now, for a silver banner's last line.
 local function GoldLine(held)
-    return ("|cffc8d4f0Gold once you've done the %d that wait%s on your level.|r"):format(held, held == 1 and "s" or "")
+    return ("|cffc8d4f0Gold once the %d out of reach %s done.|r"):format(held, held == 1 and "is" or "are")
 end
 
 -- info: Lore.TurnedIn's counts after the turn-in, or nil for a quest the list hasn't got. earned: the
@@ -528,7 +528,7 @@ function Toast.Show(info, earned)
     ring:SetGlow(false)
 
     local Badge = ns.Badge
-    -- step: the badge step the banner is for; held: the quests waiting on your level, the ring's faint arc.
+    -- step: the badge step the banner is for; held: the quests out of reach for now, the ring's faint arc.
     local done, outOf, held, color, sound, badge, step
     if allClosed then
         done, outOf, held, step, badge = info.allDone, info.allTotal, info.allHeld or 0, allStep, { "seal" }
@@ -579,7 +579,7 @@ function Toast.Show(info, earned)
         frame.title:SetText(zoneName)
         local left = outOf - done - held
         local toGo = left > 0 and ("  ·  %d to go"):format(left) or ""
-        local higher = held > 0 and ("  ·  %d at a higher level"):format(held) or ""
+        local higher = held > 0 and ("  ·  %d out of reach for now"):format(held) or ""
         Fit(frame.line1, { ("%d / %d quests%s%s"):format(done, outOf, toGo, higher),
             ("%d / %d%s%s"):format(done, outOf, toGo, higher), ("%d / %d quests%s"):format(done, outOf, toGo) })
         frame.line2:SetText(("|cffa870ff%s %d / %d|r"):format(groupName, info.groupDone, info.groupTotal))

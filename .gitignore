@@ -18,3 +18,5 @@ site/.wrangler/
 tools/harvest/LoreboundHarvest/Quests.lua
 # FrogLib: added by the packager (.pkgmeta externals), and locally by _tools/sync_froglib.py
 Libs/FrogLib/
+# Written by tools/check_reports.py for review (made again from lore_reports each time)
+tools/lore_reports/review/

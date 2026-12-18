@@ -1,5 +1,26 @@
 # Lorebound
 
+## 0.3.20
+
+- **Quest givers keep the list honest**: when you talk to a quest giver, Lorebound checks what it offers you against
+  its list, and your journal corrects itself on the spot. A quest it offers shows as available ("Offered to you by
+  ..."), even where the list said you were locked out. A quest only that giver gives, missing from what it offers,
+  moves to Out of reach for now ("Not offered by ... when you spoke to them", or "... once you'd done ..., so you've
+  gone past it" where you've done a quest that comes after it). Like the quests there that need a higher level, it
+  counts toward a zone's silver badge but not its gold. A line in chat tells you when your journal changes. Each
+  correction holds until a quest linked to it changes, and one for a quest a giver left out also ends when Lorebound
+  updates.
+- **Out of reach for now** is the new name for the journal's At a higher level, as it also holds quests a giver left
+  out. Rings, banners and the website say it too.
+- **Share what quest givers said**: where a giver and the list disagree, it joins Share quests on the journal's
+  overview, to paste at lb.frogwizard.net/report like the rest, so the list gets fixed for everyone. Nothing is sent
+  by itself. The line holds the quest, the giver, your level, race, class and faction, and the linked quests you've
+  done or have in your log, never your name.
+- **Assisting Arch Druid Runetotem** from Orgrimmar now works like its Thunder Bluff and Undercity copies. It shows
+  for orcs and trolls only, with its giver (Innkeeper Gryshka) on the map. It counts as done once you've done Un'Goro
+  Soil or another city's copy. Before, it had no giver, showed for every Horde race, and stayed available after
+  Un'Goro Soil.
+
 ## 0.3.19
 
 - **Trek to Ashenvale** no longer shows as available once you've done Raene's Cleansing. It only sends you to

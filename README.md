@@ -15,7 +15,9 @@ WoW Forever, with a site at [lb.frogwizard.net](https://lb.frogwizard.net) and o
   reports, and writes the site's data; `lore_wowhead.py` fetches Forever's objective text from Wowhead's tooltips;
   `lore_pages.py` makes the quest pages (CMaNGOS's classic-db text where Forever's objective matches Classic's);
   `make_lore_site_art.py` the site's art; `bump_version.py` the weekly version bump; `check_lore.py` proves a
-  change to Lore.lua changes no quest's status it shouldn't (against the committed one).
+  change to Lore.lua changes no quest's status it shouldn't (against the committed one); `check_reports.py`
+  lists where quest givers differed from the list in the reports pulled into `lore_reports` (their LC1 lines), with
+  suggested fixes to read, in `lore_reports/review/game-checks.txt` (not read by the build, not committed).
 - `sources/`: the quest addons' data the list starts from (Zquest's QuestieDB export, GPL-3.0; Quest Completist;
   Questie's blacklist; ForeverDungeonJournal's dungeon list; OneForAll's gear rewards, GPL-3.0). `tools/refresh_sources.py` copies newer versions in.
 - `site/`: lb.frogwizard.net, a Cloudflare Pages project (`site/README.md`).

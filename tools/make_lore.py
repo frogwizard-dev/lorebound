@@ -18,8 +18,9 @@ Sources (the addons' files are copied into sources/ by refresh_sources.py; the w
   over Zquest's rows in QuestieDB's own order (the Classic baseline, the generated Forever base, the play
   traces and the quest links found in them, then Questie's hand-written Forever fixes), and the side-only
   ones over each side's view, so the list follows QuestieDB as it is now and not as it was at Zquest's
-  export (Zquest isn't updated any more). Quests the corrections make whole (a name and a level; Forever's
-  own Dungeon Set quests among them) join the list too. Read as data: the Lua is parsed, never run. A
+  export (Zquest isn't updated any more). Quests Zquest hasn't got start from QuestieDB's raw Forever row
+  (data/Forever/foreverQuestDB.lua) where it has one, and join the list once the corrections make them whole
+  (a name and a level; Forever's own Dungeon Set quests among them). Read as data: the Lua is parsed, never run. A
   build that would drop quests the list has, with no reason, stops before writing anything. Lorebound's
   own corrections (OWN_FIXES: what the game does that no source has, such as an unmarked breadcrumb) go
   on last.
@@ -88,6 +89,10 @@ QUESTIEDB_STATIC = [("legacy/classicQuestFixes.lua", "Load"), ("generated/foreve
 QUESTIEDB_DYNAMIC = [("legacy/classicQuestFixes.lua", "LoadFactionFixes"),
                      ("traces/foreverQuestDynamicTraces.lua", "LoadDynamic"), ("foreverQuestFixes.lua", "LoadDynamic")]
 QUESTIEDB_AUTHORED = "foreverQuestFixes.lua"  # the hand-written fixes: their whole quests show the files kept shape
+# Its raw Forever quests (data/Forever/foreverQuestDB.lua, `[quest] = { ... },` a line each): what a quest Zquest hasn't
+# got starts from before the corrections go on, as in QuestieDB itself.
+QUESTIEDB_RAW = os.path.join(QUESTIEDB, "data", "foreverQuestDB.lua")
+QUESTIEDB_RAW_LEAST = 3000  # rows it must hold (4,244 on 2026-12-17): fewer means the file changed shape
 ADD, REMOVE = 1000, 2000  # a fix's field_add and field_remove keys, read as the field's number plus these
 JOURNAL = os.path.join(ADDON_SOURCES, "ForeverDungeonJournal", "Dungeons.lua")
 ONE_FOR_ALL = os.path.join(ADDON_SOURCES, "OneForAll", "QuestRewards.lua")  # GPL-3: gear rewards by quest
@@ -384,6 +389,25 @@ def apply_fixes(rows, fixes):
                 row[field] = fixed(field, row.get(field), how, value)
 
 
+def questiedb_raw(wanted):
+    """QuestieDB's raw Forever rows for the quests in wanted ({ quest: { field: value } }), read as data (each row is
+    parsed, never run). A row that isn't plain data is left out, and the quest starts empty as before."""
+    lines = re.findall(r"^\[(\d+)\] = (\{.*\}),$", open(QUESTIEDB_RAW, encoding="utf-8").read(), re.M)
+    if len(lines) < QUESTIEDB_RAW_LEAST:
+        sys.exit("QuestieDB's raw Forever quests hold %d rows, not the %d+ they had: the file changed shape, so"
+                 " questiedb_raw() needs a look" % (len(lines), QUESTIEDB_RAW_LEAST))
+    rows = {}
+    for qid, body in lines:
+        qid = int(qid)
+        if qid not in wanted:
+            continue
+        try:
+            rows[qid] = lua_data(lua_ast.parse("return " + body).body.body[0].values[0], {})
+        except (NotData, lua_ast.SyntaxException) as e:
+            print("QuestieDB's raw row for quest %d isn't plain data (%s): left out" % (qid, e))
+    return rows
+
+
 def from_lua(value):
     if lupa.lua_type(value) == "table":
         return {key: from_lua(inner) for key, inner in value.items()}
@@ -394,8 +418,9 @@ def questiedb_overlay(lua, zquest, zquest_horde, completist_quests):
     """Zquest's quests (the Alliance view) and its Horde view's differences, with QuestieDB's Forever corrections laid
     over them as QuestieDB lays them over its own raw data: each static table in order, over both views, then each
     side's own tables over that side's view (they outrank the rest). A field no correction touches keeps Zquest's
-    value. Quests Zquest hasn't got join from the corrections alone where the layers make them whole (a name and a
-    quest level) and every field of theirs could be read: Quest Completist's quests (completist_quests) among them
+    value. Quests Zquest hasn't got start from QuestieDB's raw Forever row (if it has one) and join where the layers
+    make them whole (a name and a quest level) and every field of theirs could be read: Quest Completist's quests
+    (completist_quests) among them
     would otherwise come with only Completist's few fields (one prerequisite, no givers). The build's own checks
     (on Forever, not repeatable, a zone) still decide whether a quest is listed. Returns lupa tables in Zquest's
     shapes ({ quest: row }, { quest: { field: Horde value or false } }) and how many quests joined each way."""
@@ -415,8 +440,10 @@ def questiedb_overlay(lua, zquest, zquest_horde, completist_quests):
     joining = set(completist_quests) - zquest_ids
     for _, fixes in static:
         joining |= set(fixes) - zquest_ids
+    raw = questiedb_raw(joining)
     for qid in joining:
-        rows[qid] = {}
+        rows[qid] = raw.get(qid, {})
+    print("QuestieDB raw Forever rows for %d of the %d quests Zquest hasn't got" % (len(raw), len(joining)))
     for path, fixes in static:
         apply_fixes(rows, fixes)
         apply_fixes(horde, fixes)
@@ -909,7 +936,8 @@ def pull_reports():
     os.makedirs(REPORTS, exist_ok=True)
     for issue in issues:
         # Split as the report page does (line feeds only): splitlines() would also break on U+2028 and the like.
-        lines = [line.rstrip("\r") for line in issue["body"].split("\n") if line.startswith(("LM1^", "LT1^", "LR1^"))]
+        lines = [line.rstrip("\r") for line in issue["body"].split("\n")
+                 if line.startswith(("LM1^", "LT1^", "LR1^", "LC1^"))]  # LC1: quest givers, for check_reports.py
         with open(os.path.join(REPORTS, "issue-%d.txt" % issue["number"]), "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
     print("pulled", len(issues), "approved report issues from", REPORT_REPO)
@@ -918,10 +946,15 @@ def pull_reports():
 
 def close_reports(numbers):
     for number in numbers:
-        subprocess.run(["gh", "issue", "close", str(number), "--repo", REPORT_REPO, "--comment",
-                        "Thank you. This report is in Lorebound's data now and ships with its next version (a quest"
-                        " that doesn't check out against the game's list and Wowhead waits for a look first)."],
-                       check=True)
+        path = os.path.join(REPORTS, "issue-%d.txt" % number)
+        lines = open(path, encoding="utf-8").read().split("\n") if os.path.exists(path) else []
+        if lines and all(line.startswith("LC1^") for line in lines if line.strip()):  # quest givers alone
+            comment = ("Thank you. What quest givers told you is saved with Lorebound's reports, and each difference"
+                       " is checked in game before the quest list changes.")
+        else:
+            comment = ("Thank you. This report is in Lorebound's data now and ships with its next version (a quest"
+                       " that doesn't check out against the game's list and Wowhead waits for a look first).")
+        subprocess.run(["gh", "issue", "close", str(number), "--repo", REPORT_REPO, "--comment", comment], check=True)
     print("closed", len(numbers), "report issues")
 
 
@@ -1567,6 +1600,7 @@ def build():
     reports = {}  # quest -> its first report's fields, with the sides of every report
     shared_text = {}  # quest -> { field: its Forever text as players read it }, the latest report's
     shared_rewards = {}  # quest -> { choose, items: [[item, count]], money } as the game showed them, the latest's
+    giver_lines = 0
     for name in sorted(os.listdir(REPORTS), key=report_order) if os.path.isdir(REPORTS) else []:
         if not name.endswith(".txt"):
             continue
@@ -1580,6 +1614,9 @@ def build():
                 if found:
                     shared_rewards[int(parts[1])] = found
                 continue
+            if parts[0] == "LC1":  # a quest giver that differed from the list: for you to judge (check_reports.py)
+                giver_lines += 1
+                continue
             if len(parts) < 15 or parts[0] != "LM1" or not QUEST_ID.fullmatch(parts[1]):
                 continue
             qid = int(parts[1])
@@ -1588,6 +1625,9 @@ def build():
                 reports[qid][0] |= sides
             else:
                 reports[qid] = [sides, parts]
+    if giver_lines:
+        print("%d quest giver line%s in lore_reports: python check_reports.py lists where they differ from the list"
+              % (giver_lines, "" if giver_lines == 1 else "s"))
     # Only quests that check out: the game has the ID, and Wowhead calls it by the reported name.
     fresh = [qid for qid, (_, parts) in reports.items() if qid not in rows and qid not in skip]
     names = {} if "--trust" in sys.argv else wowhead_names(sorted(fresh))
