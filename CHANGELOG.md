@@ -1,5 +1,13 @@
 # Lorebound
 
+## 0.3.21
+
+- **No more "Lorebound has been blocked" box when you reach a tracked quest's giver.** Lorebound put the quest's
+  raid marker on the giver once it was near, but Forever only lets Blizzard's own UI place raid markers, so the game
+  stopped it and showed that box. Lorebound now draws the marker itself, over the giver's nameplate, so it shows the
+  same but no real raid marker is placed. You only see it while the giver has a nameplate: turn on friendly NPC
+  nameplates in the game's Nameplates options if you don't see one. Thanks to the player who reported it.
+
 ## 0.3.20
 
 - **Quest givers keep the list honest**: when you talk to a quest giver, Lorebound checks what it offers you against

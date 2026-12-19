@@ -27,7 +27,7 @@ Open a quest for its objective, its text from when you last read it, and who giv
 
 ## Track a quest
 
-Track a quest from its page and Lorebound shows the way to its giver until you pick the quest up. Each tracked quest gets a raid marker of its own, shown on the minimap and the world map and on the giver once you're near, plus an arrow to follow. Each can be turned off in the settings.
+Track a quest from its page and Lorebound shows the way to its giver until you pick the quest up. Each tracked quest gets a raid marker of its own, shown on the minimap, the world map and over the giver's nameplate once you're near, plus an arrow to follow. Each can be turned off in the settings.
 
 ## Rings, badges and toasts
 

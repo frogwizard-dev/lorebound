@@ -47,7 +47,7 @@ ns.defaults = {
     trackArrow = true,   -- tracked quests (Track.lua): an arrow to the nearest giver,
     trackMinimap = true, --   stars on the minimap,
     trackMap = true,     --   stars on the world map,
-    trackMarker = true,  --   and the star raid marker on the giver once it's near
+    trackMarker = true,  --   and its marker over the giver's nameplate (a frame of ours, not the raid marker)
     checks = {},         -- [key] = { q = quest, l = line, s = what it says, v = the list's version, a = Lorebound's,
                          -- t = when, c = related quests cut short, d = shared }: where a quest giver and the list
                          -- disagreed (Check.lua, Share.lua)

@@ -2,6 +2,13 @@
 -- the What's new box and page. Don't edit this: edit CHANGELOG.md.
 local _, ns = ...
 ns.news = {
+    { "0.3.21", [=[
+- **No more "Lorebound has been blocked" box when you reach a tracked quest's giver.** Lorebound put the quest's
+  raid marker on the giver once it was near, but Forever only lets Blizzard's own UI place raid markers, so the game
+  stopped it and showed that box. Lorebound now draws the marker itself, over the giver's nameplate, so it shows the
+  same but no real raid marker is placed. You only see it while the giver has a nameplate: turn on friendly NPC
+  nameplates in the game's Nameplates options if you don't see one. Thanks to the player who reported it.
+]=] },
     { "0.3.20", [=[
 - **Quest givers keep the list honest**: when you talk to a quest giver, Lorebound checks what it offers you against
   its list, and your journal corrects itself on the spot. A quest it offers shows as available ("Offered to you by
@@ -26,28 +33,5 @@ ns.news = {
 - **Trek to Ashenvale** no longer shows as available once you've done Raene's Cleansing. It only sends you to
   Raene, so Sentinel Selarin stops offering it after that. It now counts as done, and as locked out while Raene's
   Cleansing is in your log. Thanks to the player who reported it.
-]=] },
-    { "0.3.18", [=[
-- **Track a quest**: a Track button on a quest's page (and on its giver's map; Y with a controller) shows the way to
-  its giver until you pick the quest up. Each tracked quest gets a raid marker of its own (star, circle, diamond...),
-  and shows it in four places:
-  - an arrow to follow, which you can drag anywhere (Shift-right-click it to stop tracking);
-  - the minimap, at the edge while the giver is out of range;
-  - the world map, where clicking the marker opens the quest's page;
-  - the giver itself once it's near: your target, under the mouse, or its nameplate. A marker already on something
-    else in view (a mob your group marked) is left alone.
-
-  Each can be turned off in the settings. Tracked quests show their marker in the quest list, and /lb untrack stops
-  them all.
-- **Which quests lock each other out, and which come first, as Questie knows them now**: Lorebound's quest links came
-  from a copy of QuestieDB's Forever data from November. They now follow QuestieDB's current Forever corrections,
-  checked every week: which quests shut each other out, which come first, chains, breadcrumbs, races, classes and
-  levels, on hundreds of quests.
-- **New reasons a quest waits**: "Once you've picked up..." (a quest you only need in your log, not done), "Once ...
-  is out of your log" (a quest that's off while another is in your log), and the riding quests wait until you know
-  riding. A Camping 101 quest counts as done once you know what it teaches. The quest page lists these links too.
-- **27 quests added**: An Epic Ride for Humans and Trolls, Field of Honor weeks 3, 5 and 6, Conquering the Isles,
-  Brawl at the Maul, You're Hired! and Special Deliveries, three rogue quests from level 45 and more. In Demand -
-  Ancient Elven Curiosities is left out now that it's repeatable.
 ]=] },
 }

@@ -1701,7 +1701,7 @@ local function BuildSettings()
     tracking:SetText("A tracked quest's giver")
     local above, boxes = tracking, {}
     for _, choice in ipairs({ { "trackArrow", "An arrow to follow" }, { "trackMinimap", "Its marker on the minimap" },
-        { "trackMap", "Its marker on the world map" }, { "trackMarker", "Its marker on the giver when near" } }) do
+        { "trackMap", "Its marker on the world map" }, { "trackMarker", "Its marker over the giver's nameplate" } }) do
         local key = choice[1]
         local box = Checkbox(panel, choice[2], function() return ns.db[key] end, function(on)
             ns.db[key] = on

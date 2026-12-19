@@ -3,31 +3,34 @@ local _, ns = ...
 -- Tracked quests: Track on a quest's page keeps it tracked until you pick it up. Each tracked quest gets a raid
 -- marker of its own (star, circle, diamond, triangle, moon, square, then round again), and the way to its giver
 -- shows with it: an arrow to follow (to the nearest tracked giver), its marker on the minimap (at the rim while out of
--- range) and on the world map, and once the giver itself is near (a nameplate, your target, under the mouse, the
--- soft-interact target) the marker on the giver, taken off again when you pick up its quest. Kept per character
--- with what showing it needs (the giver's name, map, spot and creature IDs), so the quest list never loads for it.
+-- range) and on the world map, and over the giver's nameplate once it has one. Kept per character with what showing
+-- it needs (the giver's name, map, spot and creature IDs), so the quest list never loads for it.
 --
--- A marker is put on a giver once, only where it has none, and never while that marker is on another unit in view
--- (a group's marked mob keeps it). Nothing of Blizzard's is touched: the arrow is FrogLib's, the minimap markers
--- are frames of ours on the minimap, the world map's are FrogLib MapPins (frames of ours on its canvas, never the
--- map's own pins). Nothing is made or runs until a quest is tracked.
+-- The giver's marker is a frame of ours over its nameplate, never the game's raid marker: Forever keeps
+-- SetRaidTarget for Blizzard's own UI (a keypress on its secure button), and an addon calling it gets the "blocked
+-- from an action" box. Nothing of Blizzard's is changed: the arrow is FrogLib's, the minimap markers are frames of
+-- ours on the minimap, the world map's are FrogLib MapPins (frames of ours on its canvas, never the map's own pins),
+-- and the nameplate one is a child frame of ours with no keys set on the plate. Nothing is made or runs until a quest
+-- is tracked.
 
 local Track = {}
 ns.Track = Track
 
 local F = ns.F
-local issecret = FrogLib.issecret
 local MARKERS = 6      -- star to square: cross and skull are for killing
 local TICK = 0.05      -- the minimap markers and the arrow's choice of giver, while something's tracked
 local EDGE = 7         -- how far in from the minimap's rim a marker out of range sits
 local OUTSIDE = 0.8    -- and its size there
 local WORLD = "worldmap" -- MapPins' kind
+local ICON = 22        -- the marker over a giver's nameplate
+local issecret = FrogLib.issecret
 
 local places = {}      -- [questID] = { north, west, instance }: its giver in the world, or false where unknown
 local mapInstances = {} -- [uiMapID] = the instance (continent) a map is on, or false
 local byCreature = {}  -- [creature ID] = a questID whose giver it is
 local byName = {}      -- [name] = a questID, for givers known only by name (learned in game, or reported)
-local marked = {}      -- [GUID] = the marker this put on that unit (or took over after a reload)
+local icons = {}       -- [nameplate unit] = our marker over that plate
+local spare = {}       -- markers no plate has now
 local arrow, mapPins, ticker
 local minimapStars = {}
 local pointed          -- the questID the arrow shows
@@ -126,97 +129,67 @@ function Track.CanTrack(id)
 end
 
 ------------------------------------------------------------------------------
--- The marker on the giver
+-- The marker over the giver's nameplate
 ------------------------------------------------------------------------------
 
-local SEEN = { "npc", "target", "mouseover", "softinteract", "focus" } -- with the nameplates
-
--- In a raid only its leader and assistants may mark; alone or in a party, anyone.
-local function MayMark()
-    if IsInRaid() then return UnitIsGroupLeader("player") or UnitIsGroupAssistant("player") end
-    return true
-end
-
-local function Marker(unit)
-    local index = GetRaidTargetIndex(unit)
-    if issecret(index) then return false end -- unknown: treated as taken
-    return index
-end
-
--- Whether a marker is on a unit in view other than guid's (a mob your group marked, another giver).
-local function InUse(index, guid)
-    local function On(unit)
-        local other = UnitGUID(unit)
-        return other ~= nil and not issecret(other) and other ~= guid and Marker(unit) == index
-    end
-    for _, unit in ipairs(SEEN) do
-        if On(unit) then return true end
-    end
-    for i = 1, 40 do
-        if On("nameplate" .. i) then return true end
-    end
-    for i = 1, 4 do
-        if On("party" .. i .. "target") then return true end
-    end
-    return false
-end
-
-local ListenForGivers
-
--- A unit that came into view: its quest's marker on it when it gives a tracked quest, off it when it no longer does
--- (or markers are turned off).
-local function Look(unit)
+-- The tracked quest a unit gives, if it's a giver of one.
+local function QuestOf(unit)
     local guid = UnitGUID(unit)
-    if not guid or issecret(guid) then return end
+    if not guid or issecret(guid) then return nil end
     local kind, _, _, _, _, creature = strsplit("-", guid)
-    if kind ~= "Creature" and kind ~= "Vehicle" then return end
-    local quest
-    if ns.db.trackMarker then
-        quest = byCreature[tonumber(creature)]
-        if not quest and next(byName) then
-            local name = UnitName(unit)
-            if name and not issecret(name) then quest = byName[name] end
-        end
+    if kind ~= "Creature" and kind ~= "Vehicle" then return nil end
+    local quest = byCreature[tonumber(creature)]
+    if not quest and next(byName) then
+        local name = UnitName(unit)
+        if name and not issecret(name) then quest = byName[name] end
     end
-    local ours = marked[guid]
-    if not quest and not ours then return end
-    local index = Marker(unit)
-    if index == false or not MayMark() then return end
-    if quest then
-        local want = MarkerOf(Saved()[quest])
-        if index == want then
-            marked[guid] = want -- ours from before a reload: taken off with the rest
-        elseif not ours and index == nil and not InUse(want, guid) then
-            marked[guid] = want -- before the call: an event in the same moment mustn't set (so toggle) it again
-            pcall(SetRaidTarget, unit, want)
-        end
-    else -- marked by us, and nothing tracked wants it now
-        marked[guid] = nil
-        if index == ours then pcall(SetRaidTarget, unit, 0) end
-        if not next(marked) then ListenForGivers() end
-    end
+    return quest
 end
 
--- Every unit the game names now that could be a giver (after an untrack, to take markers off).
-local function LookAround()
-    for _, unit in ipairs(SEEN) do Look(unit) end
+local function Unmark(unit)
+    local icon = icons[unit]
+    if not icon then return end
+    icons[unit] = nil
+    icon:Hide()
+    icon:ClearAllPoints()
+    icon:SetParent(nil)
+    spare[#spare + 1] = icon
+end
+
+-- A nameplate that came into view: our marker over it when its unit gives a tracked quest.
+local function MarkPlate(unit)
+    local quest = QuestOf(unit)
+    local base = quest and C_NamePlate.GetNamePlateForUnit(unit)
+    if not base or base:IsForbidden() then
+        Unmark(unit)
+        return
+    end
+    local icon = icons[unit] or table.remove(spare)
+    if not icon then
+        icon = CreateFrame("Frame")
+        icon:SetSize(ICON, ICON)
+        icon.texture = icon:CreateTexture(nil, "OVERLAY")
+        icon.texture:SetAllPoints()
+    end
+    icons[unit] = icon
+    icon:SetParent(base)
+    icon:ClearAllPoints()
+    icon:SetPoint("BOTTOM", base, "TOP", 0, 2)
+    icon.texture:SetTexture(MarkerTexture(MarkerOf(Saved()[quest])))
+    icon:Show()
+end
+
+-- Every nameplate in view looked at again (what's tracked or the setting changed); on false, every marker off.
+local function MarkPlates(on)
+    for unit in pairs(icons) do Unmark(unit) end
+    events:UnregisterEvent("NAME_PLATE_UNIT_ADDED")
+    events:UnregisterEvent("NAME_PLATE_UNIT_REMOVED")
+    if not on then return end
+    events:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+    events:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
     for i = 1, 40 do
         local unit = "nameplate" .. i
-        if UnitExists(unit) then Look(unit) end
-    end
-end
-
-local UNIT_EVENTS = {
-    PLAYER_TARGET_CHANGED = "target", UPDATE_MOUSEOVER_UNIT = "mouseover",
-    PLAYER_SOFT_INTERACT_CHANGED = "softinteract", NAME_PLATE_UNIT_ADDED = true,
-}
-
--- Heard while there are givers to mark, or markers of ours still to take off while something's tracked.
-ListenForGivers = function()
-    local any = next(Saved()) ~= nil
-    local on = any and (ns.db.trackMarker or next(marked) ~= nil)
-    for event in pairs(UNIT_EVENTS) do
-        if on then pcall(events.RegisterEvent, events, event) else events:UnregisterEvent(event) end
+        if UnitExists(unit) then MarkPlate(unit) end
     end
 end
 
@@ -425,9 +398,9 @@ end
 -- Indexes, the arrow, the markers and the events for what's tracked and the settings: run after any change.
 function Track.Update()
     if not ns.charDB then return end
+    wipe(places)
     wipe(byCreature)
     wipe(byName)
-    wipe(places)
     local saved, any = Saved(), false
     for id, entry in pairs(saved) do
         if type(id) ~= "number" or not Valid(entry) then
@@ -444,7 +417,7 @@ function Track.Update()
             end
         end
     end
-    ListenForGivers()
+    MarkPlates(any and ns.db.trackMarker)
     if any then
         events:RegisterEvent("QUEST_ACCEPTED")
     else
@@ -476,12 +449,6 @@ function Track.Update()
     if ns.Journal.frame then ns.Journal:Schedule() end -- the list's markers and the buttons
 end
 
--- Whatever changed, then the markers of ours on givers in view that nothing wants now taken off.
-local function Changed()
-    Track.Update()
-    if next(marked) then LookAround() end
-end
-
 -- Tracked (on true: a quest still to pick up) or not; returns whether it's tracked now.
 function Track.Set(id, on)
     if not (ns.charDB and id) then return false end
@@ -494,7 +461,7 @@ function Track.Set(id, on)
     else
         Saved()[id] = nil
     end
-    Changed()
+    Track.Update()
     return on and true or false
 end
 
@@ -504,14 +471,14 @@ end
 
 -- A setting changed (the journal's settings).
 function Track.Settings()
-    Changed()
+    Track.Update()
 end
 
 -- Nothing tracked any more (/lb untrack).
 function Track.Clear()
     if not ns.charDB then return end
     wipe(Saved())
-    Changed()
+    Track.Update()
 end
 
 -- The arrow back where its saved place says (Journal:ResetWindow).
@@ -539,7 +506,7 @@ function Track.Prune()
             gone = true
         end
     end
-    if gone then Changed() end
+    if gone then Track.Update() end
 end
 
 -- The quest name with its marker before it, for the journal's rows of tracked quests.
@@ -551,14 +518,15 @@ end
 
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", function(_, event, arg1, arg2)
-    local unit = UNIT_EVENTS[event]
-    if unit then
-        Look(unit == true and arg1 or unit)
+    if event == "NAME_PLATE_UNIT_ADDED" then
+        MarkPlate(arg1)
+    elseif event == "NAME_PLATE_UNIT_REMOVED" then
+        Unmark(arg1)
     elseif event == "QUEST_ACCEPTED" then
         local id = arg2 or arg1 -- (questID), or (logIndex, questID) on older clients
         if Track.IsTracked(id) then
             Saved()[id] = nil
-            Changed() -- the giver you took it from loses its marker (unless it gives another tracked quest)
+            Track.Update()
         end
     elseif event == "PLAYER_ENTERING_WORLD" then
         events:UnregisterEvent("PLAYER_ENTERING_WORLD")
