@@ -125,3 +125,7 @@
 95390	(not on Wowhead yet)
 95430	(not on Wowhead yet)
 100246	(not on Wowhead yet)
+100486	(not on Wowhead yet)
+100487	(not on Wowhead yet)
+100488	(not on Wowhead yet)
+100489	(not on Wowhead yet)

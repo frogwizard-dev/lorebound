@@ -1,5 +1,10 @@
 # Lorebound
 
+## 0.3.23
+
+- Quest list update: 11 quests added, 233 removed (4679 in all).
+- Quests from content phases Forever hasn't opened yet (Molten Core, Blackwing Lair, Zul'Gurub, Ahn'Qiraj and more) leave the list for now, as Questie hides them too. They come back by themselves once Forever opens their phase.
+
 ## 0.3.22
 
 - **Quests to pick up, on the world map**: open the map on any zone and a "!" shows where each quest you can pick up

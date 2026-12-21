@@ -140,6 +140,7 @@ function ForeverQuestFixes:Load()
         },
         [410] = { -- The Dormant Shade
             [questKeys.exclusiveTo] = {},
+            [questKeys.preQuestSingle] = {},
         },
         [420] = { -- Senir's Observations
             [questKeys.finishedBy_remove] = {{265813}},
@@ -152,6 +153,10 @@ function ForeverQuestFixes:Load()
         },
         [431] = { -- Candles of Beckoning
             [questKeys.exclusiveTo] = {},
+            [questKeys.preQuestSingle] = {},
+        },
+        [451] = { -- A Recipe For Death
+            [questKeys.nextQuestInChain] = 95216,
         },
         [465] = { -- Nek'rosh's Gambit
             [questKeys.nextQuestInChain] = 0,
@@ -372,6 +377,9 @@ function ForeverQuestFixes:Load()
         [1462] = { -- Earth Sapta
             [questKeys.preQuestSingle] = {1517,1520},
         },
+        [1463] = { -- Earth Sapta
+            [questKeys.preQuestSingle] = {1517,1520},
+        },
         [1472] = { -- Devourer of Souls
             [questKeys.questLevel] = 20,
         },
@@ -492,11 +500,17 @@ function ForeverQuestFixes:Load()
         [2519] = { -- The Temple of the Moon
             [questKeys.breadcrumbs] = {98391},
         },
+        [2623] = { -- The Swamp Talker
+            [questKeys.nextQuestInChain] = 2801,
+        },
         [2750] = { -- A Bad Egg
             [questKeys.questLevel] = 60,
         },
         [2758] = { -- The Origins of Smithing
             [questKeys.exclusiveTo] = {80241},
+        },
+        [2783] = { -- Petty Squabbles
+            [questKeys.nextQuestInChain] = 2801,
         },
         [2849] = { -- Wild Leather Vest
             [questKeys.exclusiveTo] = {82657},
@@ -504,6 +518,8 @@ function ForeverQuestFixes:Load()
         [2856] = { -- Wild Leather Vest
             [questKeys.exclusiveTo] = {82656},
         },
+        --[[[2861] = { -- Tabetha's Task -- Tauren Hunter on discord wasn't able to take the breadcrumb in WoWF. No followup done or ZF quests.
+        },]]
         [2932] = { -- Grim Message
             [questKeys.requiredSourceItems] = {9319,9320},
         },
@@ -518,7 +534,7 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {},
         },
         [3505] = { -- Betrayed
-            [questKeys.finishedBy_remove] = {{247449}},
+            [questKeys.finishedBy] = {{247449}},
             [questKeys.preQuestSingle] = {},
             [questKeys.nextQuestInChain] = 91497,
         },
@@ -541,6 +557,9 @@ function ForeverQuestFixes:Load()
         },
         [3842] = { -- A Short Incubation
             [questKeys.objectivesText] = {"Bring 2 Elixirs of Lesser Fortitude to Quentin in Thousand Needles."},
+        },
+        [3912] = { -- Meet at the Grave
+            [questKeys.triggerEnd] = {"Videre Elixir Used at Gravestone",{[zoneIDs.TANARIS] = {{53.82,29.07}}}},
         },
         [3982] = { -- What Is Going On?
             [questKeys.specialFlags] = specialFlags.NONE,
@@ -573,6 +592,9 @@ function ForeverQuestFixes:Load()
         [4490] = { -- Summon Felsteed
             [questKeys.breadcrumbs] = {3631,4487,4488,4489},
         },
+        [4729] = { -- Kibler's Exotic Pets
+            [questKeys.extraObjectives] = {},
+        },
         [4763] = { -- The Blackwood Corrupted
             [questKeys.extraObjectives] = {
                 {nil, Questie.ICON_TYPE_OBJECT, l10n("Summon Xabraxxis once you have the required items from the Blackwood Stores."), 0, {{"object", 176705}}},
@@ -588,6 +610,10 @@ function ForeverQuestFixes:Load()
         [4941] = { -- Eitrigg's Wisdom
             [questKeys.triggerEnd] = {},
             [questKeys.objectives] = {{{3144,nil,Questie.ICON_TYPE_TALK}}},
+        },
+        [5096] = { -- Scarlet Diversions
+            [questKeys.triggerEnd] = {},
+            [questKeys.objectives] = {nil,{{176210}}},
         },
         [5141] = { -- Dragonscale Leatherworking
             [questKeys.reputationReward] = {},
@@ -609,6 +635,12 @@ function ForeverQuestFixes:Load()
         },
         [5148] = { -- Tribal Leatherworking
             [questKeys.reputationReward] = {},
+        },
+        [5226] = { -- Return to Chillwind Point
+            [questKeys.nextQuestInChain] = 5237,
+        },
+        [5236] = { -- Return to the Bulwark
+            [questKeys.nextQuestInChain] = 5238,
         },
         [5244] = { -- The Ruins of Kel'Theril
             [questKeys.preQuestGroup] = {},
@@ -643,6 +675,10 @@ function ForeverQuestFixes:Load()
         },
         [5482] = { -- Doom Weed
             [questKeys.nextQuestInChain] = 99142,
+        },
+        [5511] = { -- The Key to Scholomance
+            [questKeys.startedBy] = {{11057}},
+            [questKeys.finishedBy] = {{11057}},
         },
         [5542] = { -- Demon Dogs
             [questKeys.nextQuestInChain] = 0,
@@ -729,6 +765,10 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {},
             [questKeys.availableStartingWith] = 6563,
         },
+        [6566] = { -- What the Wind Carries
+            [questKeys.triggerEnd] = {},
+            [questKeys.objectives] = {{{4949,nil,Questie.ICON_TYPE_TALK}}},
+        },
         [6621] = { -- King of the Foulweald
             [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_SLAY, l10n("Kill Chief Murgut"), 0, {{"monster", 12918}}}},
         },
@@ -756,11 +796,17 @@ function ForeverQuestFixes:Load()
         [6922] = { -- Baron Aquanis
             [questKeys.availableStartingWith] = 6921,
         },
+        [6983] = { -- You're a Mean One...
+            [questKeys.questLevel] = 60,
+        },
         [7029] = { -- Vyletongue Corruption
             [questKeys.exclusiveTo] = {7041},
         },
         [7041] = { -- Vyletongue Corruption
             [questKeys.exclusiveTo] = {7029},
+        },
+        [7043] = { -- You're a Mean One...
+            [questKeys.questLevel] = 60,
         },
         [7064] = { -- Corruption of Earth and Seed
             [questKeys.exclusiveTo] = {7065},
@@ -859,6 +905,9 @@ function ForeverQuestFixes:Load()
             [questKeys.name] = "River Ends",
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.nextQuestInChain] = 8152,
+        },
+        [7834] = { -- A Donation of Silk
+            [questKeys.name] = "A Donation of Silk",
         },
         [7840] = { -- Lard Lost His Lunch
             [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_OBJECT, l10n("Open the basket"), 0, {{"object", 179910},}}},
@@ -964,6 +1013,12 @@ function ForeverQuestFixes:Load()
         [8554] = { -- Facing Negolash
             [questKeys.preQuestSingle] = {615,8553},
             [questKeys.exclusiveTo] = {618},
+        },
+        [8746] = { -- Metzen the Reindeer
+            [questKeys.objectives] = {{{15664,nil,Questie.ICON_TYPE_TALK}},nil,{{21211}}},
+        },
+        [8762] = { -- Metzen the Reindeer
+            [questKeys.objectives] = {{{15664,nil,Questie.ICON_TYPE_TALK}},nil,{{21211}}},
         },
         [8905] = { -- An Earnest Proposition
             [questKeys.exclusiveTo] = {8906,8907,8908,8909,8910,8911,8912,84147,84148,84149,84150,84151,84152,84153,84154,97447},
@@ -1661,6 +1716,18 @@ function ForeverQuestFixes:Load()
         [81924] = { -- Wisdom of the Guardians
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.requiredClasses] = classIDs.DRUID,
+            [questKeys.objectives] = {{{221935},{221933},{221928}}},
+            [questKeys.extraObjectives] = {
+                {nil, Questie.ICON_TYPE_OBJECT, l10n("Part 1: Read the message of the shrine"), 1, {{"object", 441948}}},
+                {nil, Questie.ICON_TYPE_INTERACT, l10n("Part 2: Get shrunk and decurse it"), 1, {{"monster", 5240}}},
+                {nil, Questie.ICON_TYPE_INTERACT, l10n("Part 3: Get poisoned and abolish it"), 1, {{"monster", 5245}}},
+                {nil, Questie.ICON_TYPE_EVENT, l10n("Part 4: When buffed with the Mark of the Warden summon and defeat the Treant Avatar"), 1, {{"object", 441948}}},
+                {nil, Questie.ICON_TYPE_OBJECT, l10n("Part 1: Read the message of the shrine"), 2, {{"object", 441946}}},
+                {nil, Questie.ICON_TYPE_INTERACT, l10n("Part 2: Cast Tranquility followed by Hurricane to summon the Moonkin Avatar and defeat him"), 2, {{"object", 441946}}},
+                {nil, Questie.ICON_TYPE_OBJECT, l10n("Part 1: Read the message of the shrine"), 3, {{"object", 441947}}},
+                {nil, Questie.ICON_TYPE_INTERACT, l10n("Part 2: Kill the Child of Apa'ro to receive a Sacred Stag Heart"), 3, {{"monster", 222580}}},
+                {nil, Questie.ICON_TYPE_EVENT, l10n("Part 3: Offer the Sacred Stag Heart and defeat the Hippogryph Avatar"), 3, {{"object", 441947}}},
+            },
         },
         [81947] = { -- Sanguine Sorcery
             [questKeys.startedBy] = {{211022,211033},{441247}},
@@ -2679,6 +2746,12 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.preQuestSingle] = {84212},
             [questKeys.zoneOrSort] = 2317, -- South Seas
+            [questKeys.extraObjectives] = {
+                {nil, Questie.ICON_TYPE_OBJECT, l10n("Teleport to either Westfall (Alliance) or Tirisfal Glades (Horde)"),0,{{"object", 461155}}},
+                {nil, Questie.ICON_TYPE_OBJECT, l10n("Form a proper group and click on the Console"),0,{{"object", 456918}}},
+                {nil, Questie.ICON_TYPE_INTERACT, l10n("Summon Harvest Golem V000-A"),0,{{"monster", 228771},{"monster", 228944}}},
+            },
+            [questKeys.objectives] = {{{212252}}},
         },
         [84318] = { -- Oi!
             [questKeys.requiredRaces] = raceIDs.NONE,
@@ -2800,12 +2873,18 @@ function ForeverQuestFixes:Load()
             [questKeys.zoneOrSort] = zoneIDs.AZSHARA,
         },
         [86747] = { -- Legashi Horns
+            [questKeys.startedBy] = {{235903}},
             [questKeys.requiredLevel] = 47,
             [questKeys.questLevel] = 53,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.preQuestSingle] = {86746},
             [questKeys.zoneOrSort] = zoneIDs.AZSHARA,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+        },
+        [86752] = { -- Report to Rageroar
+            [questKeys.preQuestSingle] = {86746},
+            [questKeys.nextQuestInChain] = 86791,
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
         },
         [86758] = { -- Twisting the Knife
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
@@ -2814,22 +2893,61 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
             [questKeys.requiredSkill] = {profKeys.MINING, 1},
         },
+        [86777] = { -- Master Feardred
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
+        },
         [86784] = { -- Sticks and Bones
             [questKeys.requiredRaces] = raceIDs.ALL_HORDE,
+        },
+        [86791] = { -- Missing Blackmaw Scouts
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
+        },
+        [86792] = { -- Thinning Their Forces
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
+        },
+        [86796] = { -- Later, Satyr
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
+            [questKeys.triggerEnd] = {"Help Graal break out of Legashi Stronghold", {[zoneIDs.AZSHARA] = {{62.67,17.89}}}},
+        },
+        [86797] = { -- Return to Rageroar
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
         },
         [86798] = { -- Timbermaw Reinforcements
             [questKeys.requiredLevel] = 47,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD_AZSHARA,
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
+        },
+        [86799] = { -- Encroaching Corruption
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
         },
         [86804] = { -- An Unlikely Source
             [questKeys.requiredLevel] = 47,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.AZSHARA,
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
+        },
+        [86812] = { -- Transmuted Tincture
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0}, -- TODO might also need First Aid
+        },
+        [86813] = { -- Potential Panacea
+            [questKeys.objectives] = {{{235909,nil,Questie.ICON_TYPE_TALK}}},
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
         },
         [86814] = { -- Blackmaw Counter-Offensive
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.nextQuestInChain] = 92065,
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
+            [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_OBJECT, l10n("Summon Prince Halanox"),0,{{"object", 507825}}}},
+        },
+        [86925] = { -- Toil and Trouble
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
+        },
+        [86926] = { -- Felfire Burn, Cauldron Bubble
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
+        },
+        [86927] = { -- Running Firewater
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
         },
         [87288] = { -- Soft Saber Pelts
             [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 100},{factionIDs.GNOMEREGAN_EXILES, 25},{factionIDs.ALLIANCE, 25},{factionIDs.IRONFORGE, 25},{factionIDs.STORMWIND, 25}},
@@ -2844,6 +2962,7 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredLevel] = 47,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.AZSHARA,
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
         },
         [87494] = { -- Microcrystal Contamination
             [questKeys.startedBy] = {nil,nil,{280459}},
@@ -2890,6 +3009,7 @@ function ForeverQuestFixes:Load()
         },
         [89015] = { -- Deadliest Catch
             [questKeys.preQuestSingle] = {89228,91610},
+            [questKeys.requiredSkill] = {profKeys.FISHING, 1},
         },
         [89037] = { -- Murloc Thieves
             [questKeys.preQuestSingle] = {88884},
@@ -2906,6 +3026,8 @@ function ForeverQuestFixes:Load()
         [89228] = { -- Winter Frontier Fishery
             [questKeys.preQuestSingle] = {89001,91488},
             [questKeys.exclusiveTo] = {91610},
+            [questKeys.requiredSkill] = {profKeys.FISHING, 1},
+            [questKeys.nextQuestInChain] = 89015,
         },
         [89470] = { -- Ill Tidings
             [questKeys.preQuestSingle] = {89053},
@@ -2979,8 +3101,9 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {91500},
         },
         [91538] = { -- Sin'dorei Tome of Summoning
-            [questKeys.preQuestSingle] = {91497},
+            [questKeys.preQuestSingle] = {},
             [questKeys.nextQuestInChain] = 91547,
+            [questKeys.availableStartingWith] = 91500,
         },
         [91547] = { -- Sin'dorei Tome of Summoning
             [questKeys.preQuestSingle] = {91538},
@@ -2998,13 +3121,17 @@ function ForeverQuestFixes:Load()
         [91608] = { -- Gettin' Buzzed
             [questKeys.preQuestSingle] = {89001,91488},
             [questKeys.exclusiveTo] = {89013},
+            [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_OBJECT, l10n("Shoot the Wasp Nest"),0,{{"object", 460008}}}},
         },
         [91610] = { -- Winter Frontier Fishery
             [questKeys.preQuestSingle] = {89001,91488},
             [questKeys.exclusiveTo] = {89228},
+            [questKeys.requiredSkill] = {profKeys.FISHING, 1},
+            [questKeys.nextQuestInChain] = 91611,
         },
         [91685] = { -- Ley of the Land
             [questKeys.preQuestSingle] = {91569},
+            [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_INTERACT, l10n("Summon Celegosa"),0,{{"monster", 247984}}}},
         },
         [91688] = { -- To the Summit of Eternity
             [questKeys.preQuestGroup] = {92449,92591},
@@ -3259,9 +3386,11 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD,
             [questKeys.preQuestSingle] = {86814},
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
         },
         [92066] = { -- The Twin Bears
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD,
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
         },
         [92067] = { -- Feeding Time!
             [questKeys.startedBy] = {{249717}},
@@ -3280,6 +3409,7 @@ function ForeverQuestFixes:Load()
         [92070] = { -- A Lost Memento
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD,
+            [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0}, -- TODO could be a prequestsingle. dropped while on quests 92066 92065
         },
         [92094] = { -- Rocket Gnomes
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
@@ -3366,12 +3496,18 @@ function ForeverQuestFixes:Load()
             [questKeys.exclusiveTo] = {92345},
         },
         [92401] = { -- A Frightened Request
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.triggerEnd] = {"Investigate the disappearance of Edward Heartweaver in the Ruins of Lordaeron.",{[zoneIDs.RUINS_OF_LORDAERON] = {{-1,-1}}}},
         },
         [92415] = { -- Remember That I Love You
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.nextQuestInChain] = 95161,
         },
+        [92421] = { -- Light's Justice
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
+        },
         [92422] = { -- The Wrath of Rath'mael
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.preQuestSingle] = {99156},
         },
         [92432] = { -- An Alarming Request
@@ -3547,9 +3683,11 @@ function ForeverQuestFixes:Load()
         [92597] = { -- Reading the Ley Lines
             [questKeys.preQuestSingle] = {92461},
             [questKeys.objectives] = {nil,{{460002}}},
+            [questKeys.requiredClasses] = classIDs.NONE,
         },
         [92598] = { -- The Gift of Skysight
             [questKeys.objectives] = {nil,{{460001}}},
+            [questKeys.requiredClasses] = classIDs.NONE,
         },
         [92609] = { -- Feathers in Flight
             [questKeys.exclusiveTo] = {95027},
@@ -4008,6 +4146,15 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {93406},
             [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
         },
+        [93314] = { -- The Gods of the Summit
+            [questKeys.startedBy] = {{278025}},
+            [questKeys.finishedBy] = {{278025}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.nextQuestInChain] = 99600,
+            [questKeys.objectives] = {{{257638},{250077},{250074}}},
+        },
         [93318] = { -- WANTED: Vulgara the Insatiable
             [questKeys.preQuestSingle] = {92514,93461},
         },
@@ -4111,6 +4258,7 @@ function ForeverQuestFixes:Load()
         [93572] = { -- To Serve The Draenei
             [questKeys.requiredLevel] = 45,
             [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.preQuestSingle] = {93685},
             [questKeys.zoneOrSort] = zoneIDs.BLASTED_LANDS,
         },
@@ -4899,7 +5047,7 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredLevel] = 20,
         },
         [94316] = { -- Craftsman's Writ: Potion of Demonslaying
-            [questKeys.startedBy] = {nil,nil,{264116}},
+            [questKeys.startedBy] = {{8379},nil,{264116}},
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.requiredLevel] = 35,
         },
@@ -5143,6 +5291,9 @@ function ForeverQuestFixes:Load()
             [questKeys.startedBy_add] = {{257446}},
             [questKeys.exclusiveTo] = {1518,1521,92468},
         },
+        [94399] = { -- Ravasaur Provisions
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
+        },
         [94400] = { -- Silithid Intrusion
             [questKeys.name] = "Silithid Intrusion",
             [questKeys.startedBy] = {{11701}},
@@ -5156,6 +5307,7 @@ function ForeverQuestFixes:Load()
             [questKeys.zoneOrSort] = zoneIDs.UN_GORO_CRATER,
             [questKeys.reputationReward] = {{factionIDs.RAVASAUR_TRAINERS, 50}},
             [questKeys.requiredMinRep] = {factionIDs.RAVASAUR_TRAINERS, 1500},
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
         },
         [94401] = { -- Stomping Giants
             [questKeys.name] = "Stomping Giants",
@@ -5170,6 +5322,7 @@ function ForeverQuestFixes:Load()
             [questKeys.zoneOrSort] = zoneIDs.UN_GORO_CRATER,
             [questKeys.reputationReward] = {{factionIDs.RAVASAUR_TRAINERS, 50}},
             [questKeys.requiredMinRep] = {factionIDs.RAVASAUR_TRAINERS, 9000},
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
         },
         [94411] = { -- Meddlesome Mages
             [questKeys.preQuestSingle] = {92595},
@@ -5872,6 +6025,7 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {95156},
         },
         [95189] = { -- Crest of Lordaeron
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.requiredLevel] = 15,
             [questKeys.exclusiveTo] = {95204},
         },
@@ -5880,6 +6034,7 @@ function ForeverQuestFixes:Load()
             [questKeys.nextQuestInChain] = 95196,
         },
         [95195] = { -- Bloodied Insignia
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.requiredLevel] = 15,
         },
         [95196] = { -- Watch Yer Back
@@ -5891,6 +6046,7 @@ function ForeverQuestFixes:Load()
             [questKeys.nextQuestInChain] = 95262,
         },
         [95204] = { -- Crest of Lordaeron
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.requiredLevel] = 15,
             [questKeys.exclusiveTo] = {95189},
         },
@@ -5906,6 +6062,7 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
         },
         [95216] = { -- The New Plague
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.requiredLevel] = 15,
             [questKeys.preQuestSingle] = {451},
         },
@@ -5922,6 +6079,7 @@ function ForeverQuestFixes:Load()
             [questKeys.exclusiveTo] = {91688},
         },
         [95250] = { -- Abominable Creatures
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.requiredLevel] = 15,
         },
         [95260] = { -- Terrors From the Deep
@@ -6192,6 +6350,9 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredLevel] = 54,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [95599] = { -- The Old Key
+            [questKeys.startedBy] = {nil,nil,{221497}},
         },
         [95601] = { -- The Purple Ones
             [questKeys.preQuestSingle] = {95417},
@@ -6822,6 +6983,12 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {94789},
             [questKeys.nextQuestInChain] = 79358,
         },
+        [96265] = { -- Secret of the Barrow Deeps
+            [questKeys.requiredLevel] = 60,
+        },
+        [96266] = { -- Secret of the Barrow Deeps
+            [questKeys.requiredLevel] = 60,
+        },
         [96296] = { -- Fetid Corruption
             [questKeys.requiredLevel] = 55,
             [questKeys.requiredRaces] = raceIDs.NONE,
@@ -6878,6 +7045,13 @@ function ForeverQuestFixes:Load()
         [96339] = { -- Legacy Reward: Replica Ironforge Air Rifle
             [questKeys.requiredLevel] = 1,
         },
+        [96344] = { -- Friendly Advice
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredLevel] = 60,
+        },
+        [96351] = { -- Skill Issue
+            [questKeys.requiredLevel] = 60,
+        },
         [96369] = { -- Bad News for Folkar
             [questKeys.startedBy] = {nil,{630604}},
             [questKeys.finishedBy] = {{260386}},
@@ -6932,9 +7106,20 @@ function ForeverQuestFixes:Load()
             [questKeys.objectives] = {{{261306}}},
             [questKeys.zoneOrSort] = zoneIDs.THE_HALL_OF_THANES,
         },
+        [96404] = { -- A Useful Concoction
+            [questKeys.requiredLevel] = 60,
+        },
         [96408] = { -- A Visitor to Dun Morogh
             [questKeys.breadcrumbForQuestId] = 96392,
             [questKeys.nextQuestInChain] = 96392,
+        },
+        [96414] = { -- Choice Ammunition
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredLevel] = 60,
+        },
+        [96422] = { -- Dust to Dust
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredLevel] = 60,
         },
         [96435] = { -- A Fitting End
             [questKeys.triggerEnd] = {},
@@ -7224,16 +7409,20 @@ function ForeverQuestFixes:Load()
         },
         [96912] = { -- Field of Honor: Week 1
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.GADGETZAN,
             [questKeys.nextQuestInChain] = 96913,
         },
         [96913] = { -- Field of Honor: Week 2
             [questKeys.requiredLevel] = 60,
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.WARSONG_GULCH,
             [questKeys.nextQuestInChain] = 96914,
         },
         [96914] = { -- Field of Honor: Week 3
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.WARSONG_GULCH,
             [questKeys.nextQuestInChain] = 96915,
         },
@@ -7242,6 +7431,7 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredLevel] = 60,
             [questKeys.questLevel] = 60,
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.startedBy] = {{267525}},
             [questKeys.finishedBy] = {{267525}},
             [questKeys.objectivesText] = {"Complete 3 Arathi Basin battles."},
@@ -7251,6 +7441,8 @@ function ForeverQuestFixes:Load()
         [96916] = { -- Field of Honor: Week 5
             [questKeys.requiredLevel] = 60,
             [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.ARATHI_BASIN,
             [questKeys.preQuestSingle] = {96915},
             [questKeys.nextQuestInChain] = 96917,
@@ -7259,9 +7451,18 @@ function ForeverQuestFixes:Load()
             [questKeys.name] = "Field of Honor: Week 6",
             [questKeys.requiredLevel] = 60,
             [questKeys.questLevel] = 60,
-            [questKeys.requiredClasses] = raceIDs.NONE,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.DARKSPEAR_ISLANDS,
             [questKeys.preQuestSingle] = {96916},
+            [questKeys.nextQuestInChain] = 96918,
+        },
+        [96918] = { -- Field of Honor: Week 7
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredLevel] = 60,
+            [questKeys.preQuestSingle] = {96917},
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
         },
         [96930] = { -- The Capricious Corvid
             [questKeys.requiredLevel] = 54,
@@ -7551,6 +7752,9 @@ function ForeverQuestFixes:Load()
         [97234] = { -- Reading Room
             [questKeys.nextQuestInChain] = 97237,
         },
+        [97235] = { -- A Ring of Gems
+            [questKeys.requiredLevel] = 60,
+        },
         [97237] = { -- Shelf Picked
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
             [questKeys.preQuestSingle] = {97234},
@@ -7584,6 +7788,10 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {97246},
             [questKeys.nextQuestInChain] = 97326,
         },
+        [97252] = { -- Secret of the Barrow Deeps
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredLevel] = 60,
+        },
         [97257] = { -- Call of Fire
             [questKeys.requiredClasses] = classIDs.SHAMAN,
             [questKeys.preQuestSingle] = {97245},
@@ -7591,6 +7799,13 @@ function ForeverQuestFixes:Load()
         },
         [97263] = { -- Your Package Has Arrived
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
+        },
+        [97266] = { -- First One's Free
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredLevel] = 60,
+        },
+        [97267] = { -- Unsullied Owl Statuette
+            [questKeys.requiredLevel] = 60,
         },
         [97270] = { -- Brawl at the Maul
             [questKeys.requiredLevel] = 55,
@@ -7630,10 +7845,12 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {92458,96984},
         },
         [97288] = { -- Unending Torment
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.requiredLevel] = 15,
             [questKeys.nextQuestInChain] = 97289,
         },
         [97289] = { -- Unending Torment
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.requiredLevel] = 15,
             [questKeys.preQuestSingle] = {97288},
             [questKeys.nextQuestInChain] = 97290,
@@ -7644,11 +7861,13 @@ function ForeverQuestFixes:Load()
             [questKeys.nextQuestInChain] = 97291,
         },
         [97291] = { -- Unending Torment
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.requiredLevel] = 15,
             [questKeys.preQuestSingle] = {97290},
             [questKeys.nextQuestInChain] = 97292,
         },
         [97292] = { -- Unending Torment
+            [questKeys.zoneOrSort] = zoneIDs.RUINS_OF_LORDAERON,
             [questKeys.requiredLevel] = 15,
             [questKeys.preQuestSingle] = {97291},
             [questKeys.triggerEnd] = {},
@@ -9296,6 +9515,216 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredMinRep] = {factionIDs.DARKSPEAR_RAIDERS, 3000}, -- big assumption here. update when confirmed/disproved
             [questKeys.reputationReward] = {{factionIDs.DARKSPEAR_RAIDERS, 200}},
         },
+        [98969] = { -- The Eyes of the Spire
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.SHAMAN + classIDs.WARLOCK + classIDs.WARRIOR,
+            [questKeys.objectives] = {nil,nil,{{279033},{285808},{285868}}},
+            [questKeys.objectivesText] = {"Travel to Blackrock Spire and collect the Eye of Blackhand and Eye of Drakkisath for Loren Ravenlock."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [98970] = { -- The Eyes of the Spire
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.DRUID + classIDs.HUNTER + classIDs.MAGE,
+            [questKeys.objectives] = {nil,nil,{{285808},{285868},{279031}}},
+            [questKeys.objectivesText] = {"Travel to Blackrock Spire and collect the Eye of Blackhand and Eye of Drakkisath for Loren Ravenlock."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [98974] = { -- The Eyes of the Spire
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.ROGUE + classIDs.PALADIN + classIDs.PRIEST,
+            [questKeys.objectives] = {nil,nil,{{279032},{285808},{285868}}},
+            [questKeys.objectivesText] = {"Travel to Blackrock Spire and collect the Eye of Blackhand and Eye of Drakkisath for Loren Ravenlock."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [98979] = { -- The Weight of the World
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.ROGUE + classIDs.PALADIN + classIDs.PRIEST,
+            [questKeys.objectives] = {nil,nil,{{279029},{285872},{285873}}},
+            [questKeys.objectivesText] = {"Travel to Stratholme and collect the Mantle of The Grand Crusader and the Shattered Pauldron of Rivendare for Loren Ravenlock."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [98981] = { -- The Weight of the World
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.SHAMAN + classIDs.WARLOCK + classIDs.WARRIOR,
+            [questKeys.objectives] = {nil,nil,{{279030},{285872},{285873}}},
+            [questKeys.objectivesText] = {"Travel to Stratholme and collect the Mantle of The Grand Crusader and the Shattered Pauldron of Rivendare for Loren Ravenlock."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99004] = { -- The Weight of the World
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.DRUID + classIDs.HUNTER + classIDs.MAGE,
+            [questKeys.objectives] = {nil,nil,{{279028},{285872},{285873}}},
+            [questKeys.objectivesText] = {"Travel to Stratholme and collect the Mantle of The Grand Crusader and the Shattered Pauldron of Rivendare for Loren Ravenlock."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99008] = { -- Blood Pact
+            [questKeys.name] = "Blood Pact",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.DRUID + classIDs.HUNTER + classIDs.MAGE,
+            [questKeys.objectives] = {nil,nil,{{279034},{285949}}},
+            [questKeys.objectivesText] = {"Travel to Dire Maul and retrieve the Blood of Immol'thar."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99010] = { -- Blood Pact
+            [questKeys.name] = "Blood Pact",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.ROGUE + classIDs.PALADIN + classIDs.PRIEST,
+            [questKeys.objectives] = {nil,nil,{{279035},{285949}}},
+            [questKeys.objectivesText] = {"Travel to Dire Maul and retrieve the Blood of Immol'thar."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99015] = { -- Blood Pact
+            [questKeys.name] = "Blood Pact",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.SHAMAN + classIDs.WARLOCK + classIDs.WARRIOR,
+            [questKeys.objectives] = {nil,nil,{{279036},{285949}}},
+            [questKeys.objectivesText] = {"Travel to Dire Maul and retrieve the Blood of Immol'thar."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99019] = { -- Heart of Flesh, Heart of Stone
+            [questKeys.name] = "Heart of Flesh, Heart of Stone",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.SHAMAN + classIDs.WARLOCK + classIDs.WARRIOR,
+            [questKeys.objectives] = {nil,nil,{{279026},{285951},{285952}}},
+            [questKeys.objectivesText] = {"Travel to the Shaper's Terrace and collect the Matriarch's Beating Heart and the Stone Heart of the Watcher for Loren Ravenlock."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99020] = { -- Heart of Flesh, Heart of Stone
+            [questKeys.name] = "Heart of Flesh, Heart of Stone",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.DRUID + classIDs.HUNTER + classIDs.MAGE,
+            [questKeys.objectives] = {nil,nil,{{279024},{285951},{285952}}},
+            [questKeys.objectivesText] = {"Travel to the Shaper's Terrace and collect the Matriarch's Beating Heart and the Stone Heart of the Watcher for Loren Ravenlock."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99025] = { -- Heart of Flesh, Heart of Stone
+            [questKeys.name] = "Heart of Flesh, Heart of Stone",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.ROGUE + classIDs.PALADIN + classIDs.PRIEST,
+            [questKeys.objectives] = {nil,nil,{{279025},{285951},{285952}}},
+            [questKeys.objectivesText] = {"Travel to the Shaper's Terrace and collect the Matriarch's Beating Heart and the Stone Heart of the Watcher for Loren Ravenlock."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99027] = { -- A Kingly Tribute
+            [questKeys.name] = "A Kingly Tribute",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.SHAMAN + classIDs.WARLOCK + classIDs.WARRIOR,
+            [questKeys.objectives] = {nil,nil,{{279039},{285953}}},
+            [questKeys.objectivesText] = {"Travel to Dire Maul and recover the Crown Jewels of Eldre'Thalas from the Gordok Tribute Chest."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99030] = { -- A Kingly Tribute
+            [questKeys.name] = "A Kingly Tribute",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.ROGUE + classIDs.PALADIN + classIDs.PRIEST,
+            [questKeys.objectives] = {nil,nil,{{279038},{285953}}},
+            [questKeys.objectivesText] = {"Travel to Dire Maul and recover the Crown Jewels of Eldre'Thalas from the Gordok Tribute Chest."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99033] = { -- A Kingly Tribute
+            [questKeys.name] = "A Kingly Tribute",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.DRUID + classIDs.HUNTER + classIDs.MAGE,
+            [questKeys.objectives] = {nil,nil,{{279037},{285953}}},
+            [questKeys.objectivesText] = {"Travel to Dire Maul and recover the Crown Jewels of Eldre'Thalas from the Gordok Tribute Chest."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99036] = { -- The Path of Frost
+            [questKeys.name] = "The Path of Frost",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.SHAMAN + classIDs.WARLOCK + classIDs.WARRIOR,
+            [questKeys.objectives] = {nil,nil,{{279042},{285960},{285962}}},
+            [questKeys.objectivesText] = {"Travel to Scholomance and retrieve an Everfrost Sample and Gandling's Signet Ring."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99039] = { -- The Path of Frost
+            [questKeys.name] = "The Path of Frost",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.ROGUE + classIDs.PALADIN + classIDs.PRIEST,
+            [questKeys.objectives] = {nil,nil,{{279041},{285960},{285962}}},
+            [questKeys.objectivesText] = {"Travel to Scholomance and retrieve an Everfrost Sample and Gandling's Signet Ring."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
+        [99042] = { -- The Path of Frost
+            [questKeys.name] = "The Path of Frost",
+            [questKeys.startedBy] = {{268044}},
+            [questKeys.finishedBy] = {{268044}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.DRUID + classIDs.HUNTER + classIDs.MAGE,
+            [questKeys.objectives] = {nil,nil,{{279040},{285960},{285962}}},
+            [questKeys.objectivesText] = {"Travel to Scholomance and retrieve an Everfrost Sample and Gandling's Signet Ring."},
+            [questKeys.zoneOrSort] = zoneIDs.MOUNT_HYJAL,
+        },
         [99046] = { -- The Lost Runner
             [questKeys.breadcrumbForQuestId] = 99047,
             [questKeys.nextQuestInChain] = 99047,
@@ -9683,6 +10112,25 @@ function ForeverQuestFixes:Load()
             [questKeys.exclusiveTo] = {6403},
             [questKeys.zoneOrSort] = zoneIDs.STORMWIND_CITY,
         },
+        [99600] = { -- The Darkness Below
+            [questKeys.startedBy] = {{278025}},
+            [questKeys.finishedBy] = {{278025}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.preQuestSingle] = {93314},
+            [questKeys.nextQuestInChain] = 99602,
+            [questKeys.objectives] = {{{250078}}},
+        },
+        [99602] = { -- The Wild King Must Die
+            [questKeys.startedBy] = {{278025}},
+            [questKeys.finishedBy] = {{278025}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.preQuestSingle] = {99600},
+            [questKeys.objectives] = {{{250079}}},
+        },
         [100282] = { -- Again Into the Great Ossuary
             [questKeys.requiredLevel] = 60,
             [questKeys.zoneOrSort] = sortKeys.PALADIN,
@@ -9770,8 +10218,26 @@ function ForeverQuestFixes:LoadDynamic()
         [687] = { -- Theldurin the Lost
             [questKeys.preQuestSingle] = {688},
         },
+        [1198] = { -- In Search of Thaelrid
+            [questKeys.reputationReward] = {{factionIDs.ARGENT_DAWN,150}},
+        },
         [2278] = { -- The Platinum Discs
             [questKeys.nextQuestInChain] = 2280,
+        },
+        [2741] = { -- The Super Egg-O-Matic
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 100}},
+        },
+        [2747] = { -- An Extraordinary Egg
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 10}},
+        },
+        [2748] = { -- A Fine Egg
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 10}},
+        },
+        [2749] = { -- An Ordinary Egg
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 10}},
+        },
+        [2750] = { -- A Bad Egg
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 10}},
         },
         [2945] = { -- Grime-Encrusted Ring
             [questKeys.nextQuestInChain] = 2949,
@@ -10588,6 +11054,21 @@ function ForeverQuestFixes:LoadDynamic()
         },
         [2278] = { -- The Platinum Discs
             [questKeys.nextQuestInChain] = 2279,
+        },
+        [2741] = { -- The Super Egg-O-Matic
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 100}},
+        },
+        [2747] = { -- An Extraordinary Egg
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 10}},
+        },
+        [2748] = { -- A Fine Egg
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 10}},
+        },
+        [2749] = { -- An Ordinary Egg
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 10}},
+        },
+        [2750] = { -- A Bad Egg
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 10}},
         },
         [2945] = { -- Grime-Encrusted Ring
             [questKeys.nextQuestInChain] = 2947,
