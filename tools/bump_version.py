@@ -1,6 +1,6 @@
 """After the weekly quest list update (.github/workflows/update.yml): when the quest list, the quest pages or the
 site changed, bumps the patch version in all of Lorebound's .toc files, adds a CHANGELOG.md entry saying what
-changed, and hands the workflow the new tag (v1.2.3). Nothing changed: no tag, so nothing is released.
+changed, writes News.lua from it (make_news.py: the What's new box) and hands the workflow the new tag (v1.2.3). Nothing changed: no tag, so nothing is released.
 
     python tools/bump_version.py
 """
@@ -9,6 +9,8 @@ import re
 import subprocess
 
 import lupa
+
+import make_news
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXT_PARTS = ["Lorebound_Text", "Lorebound_Text_EasternKingdoms", "Lorebound_Text_Kalimdor"]
@@ -57,6 +59,7 @@ def main():
         entry += "- %s\n" % note
     entry += "\n"
     open(changelog, "w", encoding="utf-8", newline="\n").write(text[:at] + entry + text[at:])
+    make_news.main()  # the What's new box's notes, from the section just written
 
     print("new version", version, "-", what)
     output = os.environ.get("GITHUB_OUTPUT")
