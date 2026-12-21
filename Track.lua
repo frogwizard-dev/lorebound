@@ -449,7 +449,7 @@ function Track.Update()
         if wantMap then mapPins:Refresh() end
     end
     if ns.Journal.frame then ns.Journal:Schedule() end -- the list's markers and the buttons
-    ns.Map.Changed() -- a tracked quest's "!" gives way to its marker
+    ns.Map.Redraw() -- a tracked quest's "!" gives way to its marker
 end
 
 -- Tracked (on true: a quest still to pick up) or not; returns whether it's tracked now.

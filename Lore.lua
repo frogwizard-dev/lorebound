@@ -275,7 +275,7 @@ function Lore.AddLearned(id, entry)
     levelRange[zone] = nil
     if lowerNames then lowerNames[id] = name and name:lower() end
     Lore.fresh = false
-    if ns.Map then ns.Map.Changed() end -- its "!" (a learned quest's giver)
+    if ns.Map then ns.Map.Learned() end -- its "!" (a learned quest's giver)
 end
 
 ------------------------------------------------------------------------------
@@ -541,6 +541,11 @@ local function Followers(id)
         end
     end
     return followers[id] or EMPTY
+end
+
+-- The quests that need this one done first (needsAll or needsAny), read only.
+function Lore.Followers(id)
+    return quests and Followers(id) or EMPTY
 end
 
 -- Whether a mask names a classic race of your side.

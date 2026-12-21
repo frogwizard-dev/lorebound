@@ -1,14 +1,9 @@
 local _, ns = ...
 
--- The world map's "!": every quest you can pick up now, where its giver stands, on the map shown (the giver's own
--- zone or city map, wherever the quest is filed in the journal). A quest an item starts has its "!" in the middle of
--- where the item drops; one given by several NPCs, or by one NPC in several places, has one at each. One "!" per
--- spot: its tooltip lists the quests given there, and a click opens the journal on one (the next one at each click).
---
--- Settings in the journal: the "!" at all, dungeon and raid quests, PvP quests and grey ones (far below your level).
--- Like the tracked quests' markers (Track.lua), the pins are FrogLib MapPins: frames of ours on the map's canvas,
--- never the map's own pins, and the map is never opened, moved or changed from here. The quest list loads the first
--- time the map opens with the "!" on; nothing is made before.
+-- The world map's "!": one where each quest you can pick up now is given (its giver, each of several givers, or the
+-- middle of where its item drops), its tooltip naming the quests given there, a click opening their journal page.
+-- The pins are FrogLib MapPins, frames of ours on the map's canvas: never the map's own pins, which taint it. The
+-- quest list loads the first time the map opens with them on.
 
 local Map = {}
 ns.Map = Map
@@ -22,6 +17,7 @@ local PVP_GROUP = 7
 local PVP_ZONES = { ["Darkspear Islands"] = true } -- Forever's battleground, filed under Other
 local LISTED = 8 -- the most quests one tooltip names
 
+local NONE = {}
 local pins            -- the MapPins set, made the first time it's wanted
 local byMap           -- [uiMapID] = { [spot key] = { x, y, questID, ... } }, from the list and learned quests
 local indexed = false -- byMap is up to date with the list (a learned quest makes it stale)
@@ -36,7 +32,7 @@ local events = CreateFrame("Frame")
 -- Where the quests are given
 ------------------------------------------------------------------------------
 
-local function Put(mapID, x, y, id)
+local function AddSpot(mapID, x, y, id)
     if type(mapID) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then return end
     local spots = byMap[mapID]
     if not spots then
@@ -52,17 +48,17 @@ local function Put(mapID, x, y, id)
     spot[#spot + 1] = id
 end
 
-local function Index()
+local function IndexSpots()
     byMap = {}
     local Lore = ns.Lore
     for id, row in pairs(Lore.All()) do
         if Lore.IsLearned(id) then
             local learned = ns.db.learned[id]
-            local i = type(learned) == "table" and learned.i
-            if type(i) == "table" then Put(i.map, i.x, i.y, id) end
+            local met = type(learned) == "table" and learned.i -- where it was offered
+            if type(met) == "table" then AddSpot(met.map, met.x, met.y, id) end
         else
-            Put(row[F.map], row[F.x], row[F.y], id)
-            for _, spot in ipairs(row[F.spots] or {}) do Put(spot[1], spot[2], spot[3], id) end
+            AddSpot(row[F.map], row[F.x], row[F.y], id)
+            for _, spot in ipairs(row[F.spots] or NONE) do AddSpot(spot[1], spot[2], spot[3], id) end
         end
     end
     indexed = true
@@ -83,7 +79,7 @@ local function IsPvP(row, name, group)
 end
 
 -- Whether a quest gets a "!": one you can pick up now, and of a kind the settings show.
-local function Shown(id, row, level, grey)
+local function WantsPin(id, row, level, grey)
     if ns.Lore.StatusOf(id) ~= ns.Lore.AVAILABLE then return false end
     local name, group = ns.Lore.Zone(row[F.zone])
     if DUNGEON_GROUPS[group] and not ns.db.mapDungeons then return false end
@@ -94,10 +90,10 @@ local function Shown(id, row, level, grey)
     return true
 end
 
+-- Lowest level first, then by ID.
 local function Sorted(a, b)
-    local Lore = ns.Lore
-    local la, lb = Lore.Row(a)[F.level] or 0, Lore.Row(b)[F.level] or 0
-    if la ~= lb then return la < lb end
+    local levelA, levelB = ns.Lore.Row(a)[F.level] or 0, ns.Lore.Row(b)[F.level] or 0
+    if levelA ~= levelB then return levelA < levelB end
     return a < b
 end
 
@@ -112,7 +108,7 @@ local function Draw(set, mapID)
         if journalStale then Lore.fresh = false end
         stale = false
     end
-    if not indexed then Index() end
+    if not indexed then IndexSpots() end
     local spots = byMap[mapID]
     if not spots then return end
     local level, grey = UnitLevel("player") or 0, GreyRange()
@@ -121,7 +117,7 @@ local function Draw(set, mapID)
         for i = 1, #spot do
             local id = spot[i]
             local row = Lore.Row(id)
-            if row and Shown(id, row, level, grey) then
+            if row and WantsPin(id, row, level, grey) then
                 list = list or {}
                 list[#list + 1] = id
             end
@@ -138,18 +134,21 @@ end
 -- The pins
 ------------------------------------------------------------------------------
 
-local function Colored(id)
-    local Lore = ns.Lore
-    local row = Lore.Row(id)
-    local level = row[F.level]
-    local color = level and level > 0 and GetQuestDifficultyColor and GetQuestDifficultyColor(level)
-    local text = (level and level > 0 and ("[%d] "):format(level) or "") .. (Lore.Name(id) or ("Quest " .. id))
-    local name, group = Lore.Zone(row[F.zone])
+-- "[25] Message to Freewind Post", and its level.
+local function LevelName(id)
+    local level = ns.Lore.Row(id)[F.level]
+    level = level and level > 0 and level or nil
+    return (level and ("[%d] "):format(level) or "") .. (ns.Lore.Name(id) or ("Quest " .. id)), level
+end
+
+-- Coloured by its difficulty for you, as the quest log does, with its dungeon or battleground named.
+local function ByDifficulty(id)
+    local text, level = LevelName(id)
+    local name, group = ns.Lore.Zone(ns.Lore.Row(id)[F.zone])
     if DUNGEON_GROUPS[group] or group == PVP_GROUP then text = text .. " |cff9a9a9a(" .. name .. ")|r" end
-    if color then
-        return ("|cff%02x%02x%02x%s|r"):format(color.r * 255, color.g * 255, color.b * 255, text)
-    end
-    return text
+    local color = level and GetQuestDifficultyColor and GetQuestDifficultyColor(level)
+    if not color then return text end
+    return ("|cff%02x%02x%02x%s|r"):format(color.r * 255, color.g * 255, color.b * 255, text)
 end
 
 -- Who gives it there: the NPC or object, or where its item comes from.
@@ -163,45 +162,164 @@ local function Giver(id)
     return row[F.starter]
 end
 
-local function Next(pin)
+-- Which of a spot's quests a click opens next.
+local function NextAt(pin)
     local list = pin.quests
     local at = nextAt[list.key]
     if type(at) ~= "number" or at > #list then at = 1 end
     return at
 end
 
-local function Enter(pin)
-    local list = pin.quests
-    if not list then return end
-    local lines, at = {}, Next(pin)
-    local giver = Giver(list[1])
-    if giver then lines[1] = "|cffffffff" .. giver .. "|r" end
-    local title
-    if #list == 1 then
-        title = Colored(list[1])
-    else
-        title = ("%d quests to pick up"):format(#list)
-        for i = 1, math.min(#list, LISTED) do
-            lines[#lines + 1] = (i == at and "> " or "   ") .. Colored(list[i])
-        end
-        if #list > LISTED then
-            if at > LISTED then lines[#lines + 1] = "> " .. Colored(list[at]) end
-            lines[#lines + 1] = ("   and %d more"):format(#list - LISTED - (at > LISTED and 1 or 0))
+-- Coloured by where it stands for you: done green, in your log gold, out of reach grey, locked out red, to pick up by
+-- its difficulty.
+local function ByStatus(id)
+    local Lore = ns.Lore
+    local state = Lore.StatusOf(id)
+    if state == Lore.AVAILABLE then return ByDifficulty(id) end
+    local text = LevelName(id)
+    if state == Lore.DONE then return "|cff8cc78c" .. text .. "|r" end
+    if state == Lore.ACTIVE then return "|cffffd100" .. text .. " (in your log)|r" end
+    if state == Lore.LOCKED then return "|cffc75c5c" .. text .. "|r" end
+    return "|cff9e9e9e" .. text .. "|r"
+end
+
+local DONE_ICON, HERE_ICON = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t ", "|cffffd100>|r "
+local SUMMARY_MOST, CHAIN_MOST, OPENS_MOST = 140, 14, 8
+
+-- The quests a quest opens up (those that need it first, and where it's a breadcrumb to), past its chain's own steps.
+local function Opens(id, inChain)
+    local Lore, out, seen = ns.Lore, {}, {}
+    local row = Lore.Row(id)
+    local function Add(other)
+        other = type(other) == "number" and math.abs(other)
+        if other and other ~= id and not seen[other] and not inChain[other] and Lore.Row(other)
+            and Lore.StatusOf(other) ~= Lore.HIDDEN then
+            seen[other] = true
+            out[#out + 1] = other
         end
     end
-    lines[#lines + 1] = #list == 1 and "|cff9a9a9aClick: its page in Lorebound|r"
-        or "|cff9a9a9aClick: the page of the one marked >, then the next|r"
+    Add(row[F.breadcrumbFor])
+    for _, other in ipairs(Lore.Followers(id)) do Add(other) end
+    table.sort(out, Sorted)
+    return out
+end
+
+-- Its chain, in order (this character's steps), and the set of them.
+local function Chain(id)
+    local Lore = ns.Lore
+    local first = Lore.ChainOf(id)
+    local steps = first and Lore.ChainFor(first) or {}
+    local inChain = {}
+    for _, step in ipairs(steps) do inChain[step] = true end
+    return steps, inChain
+end
+
+local GAP = " "                           -- an empty line between the tooltip's parts
+local HINT = "|cff40c040%s|r"             -- what a click or Shift does: green, as the game's own hints
+
+-- The short read: what it asks (as the game's quest tooltips show an objective), then where it stands in its chain.
+-- tight: straight under a heading of its own (the quest marked > at a spot with several), with no gap.
+local function Summary(id, lines, tight, steps, opens)
+    local objective = ns.Lore.Row(id)[F.objective]
+    if type(objective) == "string" and objective ~= "" then
+        if #objective > SUMMARY_MOST then
+            objective = objective:sub(1, SUMMARY_MOST):gsub("%s+%S*$", "") .. "..."
+        end
+        if #lines > 0 and not tight then lines[#lines + 1] = GAP end
+        lines[#lines + 1] = "|cffffffff- " .. objective .. "|r"
+    end
+    if #steps < 2 and #opens == 0 then return end
+    lines[#lines + 1] = GAP
+    local step = #steps > 1 and tIndexOf(steps, id)
+    if step then
+        local chain = ns.Lore.Name(steps[1]) or "a chain"
+        lines[#lines + 1] = ("|cff9a9a9aStep %d of %d in %s|r"):format(step, #steps, chain)
+    end
+    if #opens > 0 then
+        lines[#lines + 1] = ("|cff9a9a9aOpens up %d more quest%s|r"):format(#opens, #opens == 1 and "" or "s")
+    end
+end
+
+-- The long read, with Shift: the chain step by step (done ones ticked, this one marked) and what it opens up.
+local function Links(id, lines, steps, opens)
+    if #steps > 1 then
+        lines[#lines + 1] = GAP
+        lines[#lines + 1] = "|cffffd100Chain: " .. (ns.Lore.Name(steps[1]) or "?") .. "|r"
+        -- A long chain: the steps around this one.
+        local from = math.max(1, math.min((tIndexOf(steps, id) or 1) - 4, #steps - CHAIN_MOST + 1))
+        local last = math.min(#steps, from + CHAIN_MOST - 1)
+        if from > 1 then lines[#lines + 1] = ("   |cff9a9a9a(%d steps before)|r"):format(from - 1) end
+        for step = from, last do
+            local quest = steps[step]
+            local mark = quest == id and HERE_ICON or ns.Lore.StatusOf(quest) == ns.Lore.DONE and DONE_ICON or "   "
+            lines[#lines + 1] = ("%s%d. %s"):format(mark, step, ByStatus(quest))
+        end
+        if last < #steps then lines[#lines + 1] = ("   |cff9a9a9a(%d steps after)|r"):format(#steps - last) end
+    end
+    if #opens > 0 then
+        lines[#lines + 1] = GAP
+        lines[#lines + 1] = "|cffffd100Opens up|r"
+        for i = 1, math.min(#opens, OPENS_MOST) do lines[#lines + 1] = "   " .. ByStatus(opens[i]) end
+        if #opens > OPENS_MOST then lines[#lines + 1] = ("   |cff9a9a9aand %d more|r"):format(#opens - OPENS_MOST) end
+    end
+end
+
+local hovered -- the pin whose tooltip shows: drawn again when Shift goes down or up
+
+local function Enter(pin)
+    local quests = pin.quests
+    if not quests then return end
+    hovered = pin
+    events:RegisterEvent("MODIFIER_STATE_CHANGED")
+    local lines, at = {}, NextAt(pin)
+    local giver = Giver(quests[1])
+    if giver then lines[1] = "|cff9a9a9a" .. giver .. "|r" end
+    local title
+    if #quests == 1 then
+        title = ByDifficulty(quests[1])
+    else
+        title = ("%d quests to pick up"):format(#quests)
+        for i = 1, math.min(#quests, LISTED) do
+            lines[#lines + 1] = (i == at and "> " or "   ") .. ByDifficulty(quests[i])
+        end
+        if #quests > LISTED then
+            if at > LISTED then lines[#lines + 1] = "> " .. ByDifficulty(quests[at]) end
+            lines[#lines + 1] = ("   and %d more"):format(#quests - LISTED - (at > LISTED and 1 or 0))
+        end
+        lines[#lines + 1] = GAP
+        lines[#lines + 1] = "|cffffd100> " .. (ns.Lore.Name(quests[at]) or "") .. "|r"
+    end
+    local id = quests[at]
+    local steps, inChain = Chain(id)
+    local opens = Opens(id, inChain)
+    Summary(id, lines, #quests > 1, steps, opens)
+    local shift = IsShiftKeyDown()
+    if shift then Links(id, lines, steps, opens) end
+    lines[#lines + 1] = GAP
+    if not shift and (#steps > 1 or #opens > 0) then
+        lines[#lines + 1] = HINT:format("Hold Shift: its chain and what it opens up")
+    end
+    lines[#lines + 1] = HINT:format(#quests == 1 and "Click: its page in Lorebound"
+        or "Click: the page of the one marked >, then the next")
     FrogLib.MapPins.Tip(pin, title, lines)
 end
 
+local function Leave(pin)
+    FrogLib.MapPins.HideTip(pin)
+    if hovered == pin then
+        hovered = nil
+        events:UnregisterEvent("MODIFIER_STATE_CHANGED")
+    end
+end
+
 local function Click(pin)
-    local list = pin.quests
-    if not list then return end
-    local at = Next(pin)
-    nextAt[list.key] = at % #list + 1
-    Map.Open(list[at])
+    local quests = pin.quests
+    if not quests then return end
+    local at = NextAt(pin)
+    nextAt[quests.key] = at % #quests + 1
+    Map.Open(quests[at])
     -- The marker moves on, if the pin still shows that spot (opening the journal can draw the pins again).
-    if #list > 1 and pin.quests == list and pin:IsShown() then Enter(pin) end
+    if #quests > 1 and pin.quests == quests and pin:IsShown() then Enter(pin) end
 end
 
 local function MakePin(parent)
@@ -211,7 +329,7 @@ local function MakePin(parent)
     pin.texture:SetAllPoints()
     pin.texture:SetTexture(ICON)
     pin:SetScript("OnEnter", Enter)
-    pin:SetScript("OnLeave", function(self) FrogLib.MapPins.HideTip(self) end)
+    pin:SetScript("OnLeave", Leave)
     pin:SetScript("OnClick", Click)
     return pin
 end
@@ -255,15 +373,17 @@ function Map.Open(id)
     journal:Raise()
 end
 
--- Drawn again (soon, for a burst of quest log changes) if the map is open, else the next time it opens.
-local function Later()
+local function RefreshSoon()
+    refreshTimer = nil
+    pins:Refresh()
+end
+
+-- A quest, level, spell, skill or standing changed: counted again at the next draw, and drawn again soon if the map
+-- is open (one draw for a burst; reputation and skill-ups come often, so nothing waits while it's closed).
+local function QuestsChanged()
     stale = true
     ns.Lore.fresh = false
-    if not pins or refreshTimer then return end
-    refreshTimer = C_Timer.NewTimer(0.3, function()
-        refreshTimer = nil
-        pins:Refresh()
-    end)
+    if pins and not refreshTimer and pins:Shown() then refreshTimer = C_Timer.NewTimer(0.3, RefreshSoon) end
 end
 
 -- The settings changed (or the game started): the pins on or off the map, and the events they need.
@@ -283,10 +403,16 @@ function Map.Settings()
     end
 end
 
--- A quest learned in game, or tracked or untracked: drawn again.
-function Map.Changed()
+-- Drawn again (a quest tracked or untracked: its "!" gives way to its marker).
+function Map.Redraw()
+    if pins and ns.data then pins:Refresh() end
+end
+
+-- A quest learned in game: its giver's spot joins the index. Not while the list is loading (Lore.Init learns the saved
+-- ones): a draw from inside it would load the list again.
+function Map.Learned()
     indexed = false
-    if pins then pins:Refresh() end
+    Map.Redraw()
 end
 
 events:RegisterEvent("PLAYER_LOGIN")
@@ -294,7 +420,10 @@ events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
         events:UnregisterEvent("PLAYER_LOGIN")
         Map.Settings()
+    elseif event == "MODIFIER_STATE_CHANGED" then
+        -- Shift down or up over a pin: its tooltip with or without the chain.
+        if hovered and hovered:IsShown() and hovered.quests then Enter(hovered) end
     else
-        Later()
+        QuestsChanged()
     end
 end)

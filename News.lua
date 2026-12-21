@@ -2,6 +2,17 @@
 -- the What's new box and page. Don't edit this: edit CHANGELOG.md.
 local _, ns = ...
 ns.news = {
+    { "0.3.24", [=[
+- **The world map's "!" and tracked quests' markers show over OpenMap's map.** With OpenMap installed, its stitched
+  world map covered them. Thanks to the player who reported it.
+- **A "!" on the world map tells you more**: point at one for the quest's objective, its step in its chain and how
+  many quests it opens up. Hold Shift for the whole chain (steps you've done ticked, this one marked) and the quests
+  that need it first. Thanks to the player who asked for it.
+- The What's new box now shows the weekly quest list updates too.
+- Escape closes the journal and the share window with a key handler of their own instead of the game's list of
+  windows to close, which ran Blizzard's other windows' closing as Lorebound's and could leave them blocked later.
+  Escape still closes them, but not in a fight, and the journal stays open when a Blizzard window opens.
+]=] },
     { "0.3.23", [=[
 - Quest list update: 11 quests added, 233 removed (4679 in all).
 - Quests from content phases Forever hasn't opened yet (Molten Core, Blackwing Lair, Zul'Gurub, Ahn'Qiraj and more) leave the list for now, as Questie hides them too. They come back by themselves once Forever opens their phase.
@@ -18,12 +29,5 @@ ns.news = {
   now get a "!" at each spot on the world map.
 - **Lonebrow's Journal** (Thousand Needles) shows where the journal is now: on the body at 31.3, 28.1, south of the
   Great Lift. Forever moved it there in November. Thanks to the player who reported it.
-]=] },
-    { "0.3.21", [=[
-- **No more "Lorebound has been blocked" box when you reach a tracked quest's giver.** Lorebound put the quest's
-  raid marker on the giver once it was near, but Forever only lets Blizzard's own UI place raid markers, so the game
-  stopped it and showed that box. Lorebound now draws the marker itself, over the giver's nameplate, so it shows the
-  same but no real raid marker is placed. You only see it while the giver has a nameplate: turn on friendly NPC
-  nameplates in the game's Nameplates options if you don't see one. Thanks to the player who reported it.
 ]=] },
 }

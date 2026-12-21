@@ -1,6 +1,7 @@
 """After the weekly quest list update (.github/workflows/update.yml): when the quest list, the quest pages or the
 site changed, bumps the patch version in all of Lorebound's .toc files, adds a CHANGELOG.md entry saying what
-changed, writes News.lua from it (make_news.py: the What's new box) and hands the workflow the new tag (v1.2.3). Nothing changed: no tag, so nothing is released.
+changed, writes News.lua from it (make_news.py: the What's new box) and hands the workflow the new tag (v1.2.3).
+Nothing changed: no tag, so nothing is released.
 
     python tools/bump_version.py
 """

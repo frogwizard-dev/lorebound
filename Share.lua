@@ -270,7 +270,7 @@ local function Build()
         panel.box:ClearFocus()
         panel.where:ClearFocus()
     end)
-    tinsert(UISpecialFrames, "LoreboundShare")
+    FrogLib.Util.EscapeCloses(panel)
 end
 
 -- A code to copy, and where to paste it. options: title, about, code, url, done (the button's text, or nil

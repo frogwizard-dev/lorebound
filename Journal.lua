@@ -1986,7 +1986,7 @@ local function Build()
     if frame.SetDontSavePosition then frame:SetDontSavePosition(true) end -- ns.db keeps it (Place)
     Journal.MovesWindow(frame)
     frame:Hide()
-    tinsert(UISpecialFrames, "LoreboundFrame") -- Escape closes it
+    FrogLib.Util.EscapeCloses(frame) -- not UISpecialFrames: Blizzard's closing pass ran as ours after our name
     if frame.SetTitle then frame:SetTitle("Lorebound") end
     if frame.SetPortraitToAsset then frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Book_09") end
     if frame.CloseButton then frame.CloseButton:SetScript("OnClick", function() frame:Hide() end) end

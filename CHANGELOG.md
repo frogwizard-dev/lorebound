@@ -1,5 +1,17 @@
 # Lorebound
 
+## 0.3.24
+
+- **The world map's "!" and tracked quests' markers show over OpenMap's map.** With OpenMap installed, its stitched
+  world map covered them. Thanks to the player who reported it.
+- **A "!" on the world map tells you more**: point at one for the quest's objective, its step in its chain and how
+  many quests it opens up. Hold Shift for the whole chain (steps you've done ticked, this one marked) and the quests
+  that need it first. Thanks to the player who asked for it.
+- The What's new box now shows the weekly quest list updates too.
+- Escape closes the journal and the share window with a key handler of their own instead of the game's list of
+  windows to close, which ran Blizzard's other windows' closing as Lorebound's and could leave them blocked later.
+  Escape still closes them, but not in a fight, and the journal stays open when a Blizzard window opens.
+
 ## 0.3.23
 
 - Quest list update: 11 quests added, 233 removed (4679 in all).

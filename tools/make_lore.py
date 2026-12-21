@@ -26,8 +26,8 @@ Sources (the addons' files are copied into sources/ by refresh_sources.py; the w
   on last.
 - Quest Completist's Forever data: quests the first hasn't got (name, level, zone, faction, classes,
   one prerequisite, minimum level). Its holiday and profession quests are left out.
-- Questie's quest blacklist: quests it hides on Forever (those of content phases not out yet, "Welcome!" in each starting zone, duplicates,
-  flags), which Zquest leaves out and Quest Completist doesn't.
+- Questie's quest blacklist: quests it hides on Forever (those of content phases not out yet, "Welcome!" in each
+  starting zone, duplicates, flags), which Zquest leaves out and Quest Completist doesn't.
 - ForeverDungeonJournal's dungeon list: which quests belong to which dungeon (each wing's quests on its
   dungeon's page), and the dungeon quests the others haven't got (Forever's new dungeons). Without it, a
   quest moves to a dungeon when what it's about is inside one (Zquest's rule, stricter).
@@ -1024,17 +1024,17 @@ def build():
         run_addon_file(lua, os.path.join(ZQUEST, name + ".lua"), ns)
     data = ns.Data
     npcs, objects, items = data.N, data.O, data.I
-    for (kind, thing), spawns in OWN_SPAWNS.items():
+    for (kind, spawner), spawns in OWN_SPAWNS.items():
         table, field = (npcs, NPC_SPAWNS) if kind == "N" else (objects, OBJECT_SPAWNS)
-        row = table[thing]
+        row = table[spawner]
         if row is None:
-            print("own spawns for %s %d: the sources haven't got it" % (kind, thing))
+            print("own spawns for %s %d: the sources haven't got it" % (kind, spawner))
             continue
-        old = row[field]
-        old = ({area: [[p[1], p[2]] for p in seq(places)] for area, places in old.items()} if old is not None
-               else None)
-        if old == spawns:
-            print("own spawns for %s %d: the sources have them now, so OWN_SPAWNS needn't" % (kind, thing))
+        sources_say = row[field]
+        if sources_say is not None:
+            sources_say = {area: [[p[1], p[2]] for p in seq(places)] for area, places in sources_say.items()}
+        if sources_say == spawns:
+            print("own spawns for %s %d: the sources have them now, so OWN_SPAWNS needn't" % (kind, spawner))
         row[field] = lua.table_from({area: lua.table_from([lua.table_from(p) for p in places])
                                      for area, places in spawns.items()})
     completist = lua.eval("function(src) local env = {} ; assert(load(src, 'qc', 't', env))() ; return env end")(
@@ -1061,9 +1061,9 @@ def build():
     for path in CONTENT_PHASES:
         lua.execute(open(path, encoding="utf-8").read())
     phases = lua.eval('QuestieLoader:ImportModule("ContentPhases")')
-    later = phases.BlacklistForeverQuestsByPhase(lua.eval("{}"), phases.activePhases.Forever)
+    to_come = phases.BlacklistForeverQuestsByPhase(lua.eval("{}"), phases.activePhases.Forever)
     print("Questie's Forever content phase", phases.activePhases.Forever, "- quests of phases still to come:",
-          len(list(later.keys())))
+          len(list(to_come.keys())))
     lua.execute(open(BLACKLIST, encoding="utf-8").read())
     blacklist = lua.eval('QuestieLoader:ImportModule("QuestieQuestBlacklist"):Load()')
     blacklisted = {qid for qid, flag in blacklist.items() if flag is True}
@@ -1246,10 +1246,16 @@ def build():
         NPCs giving it), past `first` (the row's own spot), for the world map's pins: None when there are none. Two
         places on one map count as two only SPOTS_APART apart (SPOTS_APART_SAME for one NPC's), and none is kept on
         the other side's capitals and starting zones for a quest only one side (side_of, 1 or 2) may take."""
-        givers = [i for i in seq(started[1]) if npcs[i] is not None and npcs[i][1]] if started is not None else []
-        kept, out = [first + (givers[0] if givers else None,)], []
-        for i in givers:
-            spawns = npcs[i][NPC_SPAWNS]
+        givers = [npc for npc in (seq(started[1]) if started is not None else [])
+                  if npcs[npc] is not None and npcs[npc][1]]
+        kept, out = [first + (givers[0] if givers else None,)], []  # (uiMap, x, y, the NPC standing there)
+
+        def apart(here, other):
+            gap = SPOTS_APART_SAME if other[3] == here[3] else SPOTS_APART
+            return other[0] != here[0] or (other[1] - here[1]) ** 2 + (other[2] - here[2]) ** 2 >= gap ** 2
+
+        for npc in givers:
+            spawns = npcs[npc][NPC_SPAWNS]
             for area, places in sorted(spawns.items()) if spawns is not None else []:
                 ui = zones.area_to_map.get(area)
                 if not ui or ui in CONTINENT_MAPS or (side_of and SIDE_MAPS.get(ui, side_of) != side_of):
@@ -1257,9 +1263,8 @@ def build():
                 for place in seq(places):
                     if not (place[1] and place[1] > 0):
                         continue
-                    here = (ui, round(place[1], 1), round(place[2], 1), i)
-                    if all(k[0] != ui or (k[1] - here[1]) ** 2 + (k[2] - here[2]) ** 2
-                           >= (SPOTS_APART_SAME if k[3] == i else SPOTS_APART) ** 2 for k in kept):
+                    here = (ui, round(place[1], 1), round(place[2], 1), npc)
+                    if all(apart(here, other) for other in kept):
                         kept.append(here)
                         out.append(list(here[:3]))
         return out[:GIVER_SPOTS] or None
@@ -1334,9 +1339,9 @@ def build():
             row[I["faction"]] = capital_side(None if kind == 3 else ui, zone)  # an item's spot is a drop, not a giver
         row[I["classes"]] = field(CLASSES) or None
         races = row[I["races"]] or 0
-        only = (1 if races & ALLIANCE_CLASSIC and not races & HORDE_CLASSIC else
-                2 if races & HORDE_CLASSIC and not races & ALLIANCE_CLASSIC else None)
-        row[I["spots"]] = (giver_spots(field(STARTED_BY), (ui, x, y), row[I["faction"]] or only)
+        side_by_races = (1 if races & ALLIANCE_CLASSIC and not races & HORDE_CLASSIC else
+                         2 if races & HORDE_CLASSIC and not races & ALLIANCE_CLASSIC else None)
+        row[I["spots"]] = (giver_spots(field(STARTED_BY), (ui, x, y), row[I["faction"]] or side_by_races)
                            if ui is not None and kind is None else None)
         row[I["needsAll"]] = seq(field(PRE_GROUP)) or None
         row[I["needsAny"]] = seq(field(PRE_SINGLE)) or None
