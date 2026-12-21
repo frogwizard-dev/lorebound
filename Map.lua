@@ -16,6 +16,8 @@ local DUNGEON_GROUPS = { [3] = true, [4] = true } -- make_lore.py's GROUPS: Dung
 local PVP_GROUP = 7
 local PVP_ZONES = { ["Darkspear Islands"] = true } -- Forever's battleground, filed under Other
 local LISTED = 8 -- the most quests one tooltip names
+local PAD_CHAIN = "PADDLEFT" -- held over a "!" with the gamepad, as Shift: Blizzard's world map binds nothing to it
+local PAD_EVERY = 0.1        -- seconds between looks at that button while a "!" is hovered with the gamepad
 
 local NONE = {}
 local pins            -- the MapPins set, made the first time it's wanted
@@ -264,13 +266,22 @@ local function Links(id, lines, steps, opens)
     end
 end
 
-local hovered -- the pin whose tooltip shows: drawn again when Shift goes down or up
+local hovered -- the pin whose tooltip shows: drawn again when Shift (or the gamepad's PAD_CHAIN) goes down or up
+local chainShown, padWait = false, 0
+local PadWatch
+
+-- Shift, or with the gamepad PAD_CHAIN: no gamepad event says a button went down, so it's looked at (PadWatch).
+local function ChainHeld()
+    return IsShiftKeyDown() or (ns.GamepadUI() and IsKeyDown(PAD_CHAIN)) or false
+end
 
 local function Enter(pin)
     local quests = pin.quests
     if not quests then return end
     hovered = pin
     events:RegisterEvent("MODIFIER_STATE_CHANGED")
+    local pad = ns.GamepadUI()
+    if pad then events:SetScript("OnUpdate", PadWatch) end
     local lines, at = {}, NextAt(pin)
     local giver = Giver(quests[1])
     if giver then lines[1] = "|cff9a9a9a" .. giver .. "|r" end
@@ -293,15 +304,30 @@ local function Enter(pin)
     local steps, inChain = Chain(id)
     local opens = Opens(id, inChain)
     Summary(id, lines, #quests > 1, steps, opens)
-    local shift = IsShiftKeyDown()
-    if shift then Links(id, lines, steps, opens) end
-    lines[#lines + 1] = GAP
-    if not shift and (#steps > 1 or #opens > 0) then
-        lines[#lines + 1] = HINT:format("Hold Shift: its chain and what it opens up")
+    chainShown = ChainHeld()
+    if chainShown then Links(id, lines, steps, opens) end
+    local hold = not chainShown and (#steps > 1 or #opens > 0)
+    if hold or not pad then lines[#lines + 1] = GAP end
+    if hold then
+        lines[#lines + 1] = HINT:format(("Hold %s: its chain and what it opens up"):format(pad and "D-pad left"
+            or "Shift"))
     end
-    lines[#lines + 1] = HINT:format(#quests == 1 and "Click: its page in Lorebound"
-        or "Click: the page of the one marked >, then the next")
+    if not pad then -- (the gamepad's A goes to the map, not to our pins)
+        lines[#lines + 1] = HINT:format(#quests == 1 and "Click: its page in Lorebound"
+            or "Click: the page of the one marked >, then the next")
+    end
     FrogLib.MapPins.Tip(pin, title, lines)
+end
+
+PadWatch = function(_, elapsed)
+    padWait = padWait + elapsed
+    if padWait < PAD_EVERY then return end
+    padWait = 0
+    if not (hovered and hovered:IsShown() and hovered.quests) then
+        events:SetScript("OnUpdate", nil)
+    elseif ChainHeld() ~= chainShown then
+        Enter(hovered)
+    end
 end
 
 local function Leave(pin)
@@ -309,6 +335,7 @@ local function Leave(pin)
     if hovered == pin then
         hovered = nil
         events:UnregisterEvent("MODIFIER_STATE_CHANGED")
+        events:SetScript("OnUpdate", nil)
     end
 end
 

@@ -924,13 +924,18 @@ local function DoneAfter(id)
 end
 Lore.DoneAfter = DoneAfter
 
--- A giver's word, while it holds: the list is the same, and so are the related quests; where a level may be why
--- (u: Check.lua's Keep), only until you're a level up; and a quest not offered, only until Lorebound updates (the
--- update may have fixed the list). One that can't hold again (another list or Lorebound, a level gone by) is dropped.
-Seen = function(id)
+-- A giver's word, while it holds: the related quests are the same; where a level may be why (u: Check.lua's Keep),
+-- only until you're a level up. Through an update of the list or Lorebound it's kept while the new list still says
+-- otherwise (listState, the list's own), and dropped once it agrees. One that can't hold again is dropped.
+Seen = function(id, listState)
     local seen = ns.charDB.seen[id]
-    if type(seen) ~= "table" or seen.v ~= (ns.data and ns.data.version) or (seen.u and me.level > (seen.l or 0))
-        or (not seen.o and seen.a ~= ns.Check.VERSION) then
+    local version = ns.data and ns.data.version
+    if type(seen) == "table" and (seen.v ~= version or seen.a ~= ns.Check.VERSION) then
+        local agrees
+        if seen.o then agrees = listState == AVAILABLE or listState == ACTIVE else agrees = listState ~= AVAILABLE end
+        if agrees then seen = nil else seen.v, seen.a = version, ns.Check.VERSION end
+    end
+    if type(seen) ~= "table" or (seen.u and me.level > (seen.l or 0)) then
         ns.charDB.seen[id] = nil
         return nil
     end
@@ -957,7 +962,7 @@ Status = function(id)
     status[id] = VISITING
     local state, code, a, b = Work(id, row)
     rawState[id], rawCode[id], rawA[id] = state, code, a
-    local seen = ns.charDB.seen[id] and Seen(id)
+    local seen = ns.charDB.seen[id] and Seen(id, state)
     if seen then
         -- (never over done, which counts toward badges, nor another home's copy of what you have)
         if seen.o and (state == LATER or state == LOCKED or (state == HIDDEN and code ~= OTHER_HOME)) then

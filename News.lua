@@ -2,6 +2,13 @@
 -- the What's new box and page. Don't edit this: edit CHANGELOG.md.
 local _, ns = ...
 ns.news = {
+    { "0.3.25", [=[
+- **What quest givers told your journal now lasts through updates.** Each weekly quest list update used to forget
+  it, along with the differences waiting in your Share quests code. Now each stays until a new list agrees with what
+  the giver said, so nothing you haven't shared is lost however often you update.
+- **On a gamepad, hold D-pad left over a "!"** on the world map to see its chain and what it opens up, as Shift does
+  with a mouse. The tooltip no longer says to click on a gamepad, as A moves the map instead.
+]=] },
     { "0.3.24", [=[
 - **The world map's "!" and tracked quests' markers show over OpenMap's map.** With OpenMap installed, its stitched
   world map covered them. Thanks to the player who reported it.
@@ -16,18 +23,5 @@ ns.news = {
     { "0.3.23", [=[
 - Quest list update: 11 quests added, 233 removed (4679 in all).
 - Quests from content phases Forever hasn't opened yet (Molten Core, Blackwing Lair, Zul'Gurub, Ahn'Qiraj and more) leave the list for now, as Questie hides them too. They come back by themselves once Forever opens their phase.
-]=] },
-    { "0.3.22", [=[
-- **Quests to pick up, on the world map**: open the map on any zone and a "!" shows where each quest you can pick up
-  now is given, whichever zone the journal files it under (Dun Morogh's map shows the quests given in Dun Morogh,
-  even ones that send you elsewhere). A quest an item starts has its "!" in the middle of where the item drops. Point
-  at a "!" to see the quest, or every quest given there. Click it to open that quest's page in Lorebound; where a
-  giver has several, each click opens the next. Turn it off, or choose whether dungeon and raid quests, PvP quests and
-  grey quests (far below your level) show, in the journal's settings. `/lb map` turns it on or off. PvP and grey quests
-  are hidden to start with. Thanks to the player who asked for it.
-- **Quest givers in more than one place** (one NPC standing in several spots, or several NPCs giving the same quest)
-  now get a "!" at each spot on the world map.
-- **Lonebrow's Journal** (Thousand Needles) shows where the journal is now: on the body at 31.3, 28.1, south of the
-  Great Lift. Forever moved it there in November. Thanks to the player who reported it.
 ]=] },
 }

@@ -60,11 +60,22 @@ local function Me()
     return UnitLevel("player") or 0, race or "", class or "", UnitFactionGroup("player") == "Horde" and "H" or "A"
 end
 
--- Whether a kept difference has had its time: from another version of Lorebound or of its list (which may have fixed
--- it: seen again, it's kept again), or not in the shape this version keeps. Share.lua drops these too.
+-- Whether a kept difference has had its time: not in the shape this version keeps, or from another version of
+-- Lorebound or its list that now agrees with it (o: it says available, m: not available, g: it names the giver or
+-- can't, being full). One the new list still disagrees with is kept, its line as it was. Share.lua drops these too.
 function Check.Stale(entry)
-    return type(entry) ~= "table" or type(entry.q) ~= "number" or type(entry.l) ~= "string" or entry.a ~= VERSION
-        or (ns.data and entry.v ~= ns.data.version) or false
+    if type(entry) ~= "table" or type(entry.q) ~= "number" or type(entry.l) ~= "string" then return true end
+    if not ns.data or (entry.a == VERSION and entry.v == ns.data.version) then return false end
+    local _, _, kind, _, giver = strsplit("^", entry.l)
+    local Lore = ns.Lore
+    if kind == "g" then
+        local row = Lore.Row(entry.q)
+        local givers = row and Givers(row)
+        return givers ~= nil and (#givers >= GIVER_IDS or Lists(givers, tonumber(giver)))
+    end
+    local state = Lore.RawStatus(entry.q)
+    if kind == "o" then return state == Lore.AVAILABLE or state == Lore.ACTIVE end
+    return state == Lore.LATER or state == Lore.LOCKED or state == Lore.HIDDEN
 end
 
 -- Whether a quest is grey for you (the game calls it trivial): a giver's list may leave those out. The range is the

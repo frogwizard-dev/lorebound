@@ -27,7 +27,7 @@ Open a quest for its objective, its text from when you last read it, and who giv
 
 ## Quests to pick up, on the world map
 
-Open the world map on any zone and a "!" shows where each quest you can pick up now is given. Point at one to see the quest, and click it to open its page in Lorebound. Dungeon and raid quests, PvP quests and grey quests each have their own setting, and `/lb map` turns them all on or off.
+Open the world map on any zone and a "!" shows where each quest you can pick up now is given. Point at one to see the quest, its objective and its step in its chain, and click it to open its page in Lorebound. Hold Shift (on a gamepad, D-pad left) for the whole chain and the quests that need it first. Dungeon and raid quests, PvP quests and grey quests each have their own setting, and `/lb map` turns them all on or off.
 
 ## Track a quest
 

@@ -1,5 +1,13 @@
 # Lorebound
 
+## 0.3.25
+
+- **What quest givers told your journal now lasts through updates.** Each weekly quest list update used to forget
+  it, along with the differences waiting in your Share quests code. Now each stays until a new list agrees with what
+  the giver said, so nothing you haven't shared is lost however often you update.
+- **On a gamepad, hold D-pad left over a "!"** on the world map to see its chain and what it opens up, as Shift does
+  with a mouse. The tooltip no longer says to click on a gamepad, as A moves the map instead.
+
 ## 0.3.24
 
 - **The world map's "!" and tracked quests' markers show over OpenMap's map.** With OpenMap installed, its stitched

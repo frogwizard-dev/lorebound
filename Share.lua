@@ -90,7 +90,7 @@ function Share.Pending()
     checksOf = {}
     for key, entry in pairs(ns.db.checks) do
         if ns.Check.Stale(entry) then
-            ns.db.checks[key] = nil -- from another Lorebound or list, which may have fixed it: seen again, it's kept again
+            ns.db.checks[key] = nil -- a newer list or Lorebound agrees with it now
         elseif not entry.d then
             local keys = checksOf[entry.q] or {}
             keys[#keys + 1] = key
