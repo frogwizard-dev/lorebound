@@ -35,7 +35,7 @@ def run(source, done, active, race, cls, level, faction):
     C_QuestLog.GetInfo = function(i) return list[i] and { questID = list[i] } end
     C_Reputation = { GetFactionDataByID = function() return nil end }
     """
-    lua.execute("ns = { db = { learned = {}, shared = {} }, charDB = { met = {} } }")
+    lua.execute("ns = { db = { learned = {}, shared = {} }, charDB = { met = {}, seen = {} } }")
     to_set = lua.eval("function(t) local out = {} for _, v in ipairs(t) do out[v] = true end return out end")
     lua.eval("function(...) " + stubs + " end")(to_set(lua.table_from(done)), to_set(lua.table_from(active)), race, cls, level, faction)
     loader = lua.eval("function(src) local f = assert(load(src)) f(nil, ns) end")

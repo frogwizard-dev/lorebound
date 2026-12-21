@@ -1678,7 +1678,7 @@ end
 
 local function BuildSettings()
     local panel = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    panel:SetSize(270, 300)
+    panel:SetSize(270, 410)
     panel:SetPoint("TOPRIGHT", frame.header, "TOPRIGHT", -8, -36)
     panel:SetFrameLevel(frame.header:GetFrameLevel() + 20)
     panel:SetBackdrop({
@@ -1708,6 +1708,23 @@ local function BuildSettings()
             ns.Track.Settings()
         end)
         box:SetPoint("TOPLEFT", above, "BOTTOMLEFT", above == tracking and -4 or 0, above == tracking and -2 or 2)
+        above = box
+        boxes[#boxes + 1] = box
+    end
+    -- The world map's "!" for quests you can pick up (Map.lua).
+    local onMap = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    onMap:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 4, -8)
+    onMap:SetText("Quests to pick up, on the world map")
+    above = onMap
+    for _, choice in ipairs({ { "mapQuests", "A \"!\" where each one's given" },
+        { "mapDungeons", "Dungeon and raid quests" }, { "mapPvP", "PvP quests" },
+        { "mapGrey", "Grey quests (far below your level)" } }) do
+        local key = choice[1]
+        local box = Checkbox(panel, choice[2], function() return ns.db[key] end, function(on)
+            ns.db[key] = on
+            ns.Map.Settings()
+        end)
+        box:SetPoint("TOPLEFT", above, "BOTTOMLEFT", above == onMap and -4 or 0, above == onMap and -2 or 2)
         above = box
         boxes[#boxes + 1] = box
     end
@@ -1746,7 +1763,9 @@ local function BuildSettings()
     reset:SetPoint("TOPLEFT", smaller, "BOTTOMLEFT", 0, -6)
     reset:SetScript("OnClick", function() Journal:ResetWindow() end)
     -- In order, for the controller (Pad.lua).
-    panel.items = { toasts, sound, boxes[1], boxes[2], boxes[3], boxes[4], testToast, testFanfare, smaller, bigger, reset }
+    panel.items = { toasts, sound }
+    for _, box in ipairs(boxes) do panel.items[#panel.items + 1] = box end
+    for _, item in ipairs({ testToast, testFanfare, smaller, bigger, reset }) do panel.items[#panel.items + 1] = item end
     return panel
 end
 
@@ -2101,6 +2120,7 @@ local function Build()
     end)
     frame:SetScript("OnHide", function()
         StopMoving()
+        frame:SetFrameStrata("HIGH") -- back from over the world map (Map.Open)
         events:UnregisterAllEvents()
         if refreshTimer then
             refreshTimer:Cancel()

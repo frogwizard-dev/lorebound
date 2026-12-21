@@ -174,7 +174,9 @@ local function MarkPlate(unit)
     icons[unit] = icon
     icon:SetParent(base)
     icon:ClearAllPoints()
-    icon:SetPoint("BOTTOM", base, "TOP", 0, 2)
+    -- Above the giver's name (read, never changed), else above the plate: no plate sizes are read (they can be secret).
+    local name = base.UnitFrame and base.UnitFrame.name
+    icon:SetPoint("BOTTOM", name or base, "TOP", 0, 2)
     icon.texture:SetTexture(MarkerTexture(MarkerOf(Saved()[quest])))
     icon:Show()
 end
@@ -447,6 +449,7 @@ function Track.Update()
         if wantMap then mapPins:Refresh() end
     end
     if ns.Journal.frame then ns.Journal:Schedule() end -- the list's markers and the buttons
+    ns.Map.Changed() -- a tracked quest's "!" gives way to its marker
 end
 
 -- Tracked (on true: a quest still to pick up) or not; returns whether it's tracked now.
@@ -488,11 +491,7 @@ end
 
 -- The quest's page in the journal (a world map marker's click).
 function Track.Open(id)
-    if not (id and ns.LoadData()) then return end
-    local row = ns.Lore.Row(id)
-    if not row then return end
-    ns.Journal:Open(row[F.zone])
-    ns.QuestPage.Show(id)
+    ns.Map.Open(id)
 end
 
 -- Tracked quests the journal finds done, in your log, locked out or not yours any more: untracked.

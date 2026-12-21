@@ -25,6 +25,10 @@ Breadcrumbs you skipped past, pairs where you could only do one, chains you join
 
 Open a quest for its objective, its text from when you last read it, and who gives it. One click shows the quest giver on a map of the zone and puts a map pin link in chat.
 
+## Quests to pick up, on the world map
+
+Open the world map on any zone and a "!" shows where each quest you can pick up now is given. Point at one to see the quest, and click it to open its page in Lorebound. Dungeon and raid quests, PvP quests and grey quests each have their own setting, and `/lb map` turns them all on or off.
+
 ## Track a quest
 
 Track a quest from its page and Lorebound shows the way to its giver until you pick the quest up. Each tracked quest gets a raid marker of its own, shown on the minimap, the world map and over the giver's nameplate once you're near, plus an arrow to follow. Each can be turned off in the settings.

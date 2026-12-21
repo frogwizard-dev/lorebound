@@ -275,6 +275,7 @@ function Lore.AddLearned(id, entry)
     levelRange[zone] = nil
     if lowerNames then lowerNames[id] = name and name:lower() end
     Lore.fresh = false
+    if ns.Map then ns.Map.Changed() end -- its "!" (a learned quest's giver)
 end
 
 ------------------------------------------------------------------------------
@@ -1184,6 +1185,11 @@ end
 
 function Lore.Row(id)
     return quests and quests[id]
+end
+
+-- Every quest's row by ID, the list's and learned ones (read only).
+function Lore.All()
+    return quests or EMPTY
 end
 
 function Lore.Name(id)

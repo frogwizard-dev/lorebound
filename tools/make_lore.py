@@ -128,6 +128,16 @@ OWN_FIXES = {
     990: {BREADCRUMB_FOR: 991},
 }
 
+# Lorebound's own spawn corrections, in Zquest's shape ({ (kind, id): { area: [[x, y], ...] } }, kind "N" an NPC, "O"
+# an object): where the game has moved something since the sources were made, with the evidence. Each replaces all
+# of that NPC's or object's spawns; the build says so once the sources agree, and the entry can go.
+OWN_SPAWNS = {
+    # Henrig Lonebrow's Journal (starts Lonebrow's Journal, 1100): Forever's 2026-11-11 hotfix moved it from the body
+    # by the Great Lift (30.7, 24.4) to another body to the south, at 31.3, 28.1 (a player's report, 2026-12-21, and
+    # Wowhead's comments of 13 and 14 Nov 2026).
+    ("O", 19861): {400: [[31.3, 28.1]]},
+}
+
 # QuestSort IDs (stored negated), named by Forever's own QuestSort table.
 SEASONAL = {22, 364, 365, 366, 368, 369}  # Seasonal, Darkmoon Faire, AQ war, Lunar Festival, Invasion, Midsummer
 CLASS_IDS = {"Warrior": 1, "Paladin": 2, "Hunter": 3, "Rogue": 4, "Priest": 5, "Shaman": 7, "Mage": 8,
@@ -171,7 +181,7 @@ SKYBORNE_A, SKYBORNE_H, COMPLETIST_NEW = 2 ** 32, 2 ** 33, 2 ** 26
 ROW = ["zone", "level", "minLevel", "name", "objective", "starter", "starterKind", "races", "classes",
        "needsAll", "needsAny", "exclusiveTo", "nextInChain", "breadcrumbFor", "parent", "skill",
        "minRep", "maxRep", "maxLevel", "untilDone", "faction", "finisher", "map", "x", "y", "starterIDs",
-       "starterFrom", "chain", "mine", "startingWith", "disabledBy", "spell"]
+       "starterFrom", "chain", "mine", "startingWith", "disabledBy", "spell", "spots"]
 I = {name: i for i, name in enumerate(ROW)}
 LINKS_MANY = ("needsAll", "needsAny", "exclusiveTo")
 LINKS_ONE = ("nextInChain", "breadcrumbFor", "parent", "untilDone", "startingWith", "disabledBy")
@@ -239,6 +249,11 @@ def lua_data(node, names):
 
 LOST_MOST = 15  # quests one build may drop from the list, each for a reason, before it stops to be checked
 GIVER_IDS = 6  # the most creature IDs kept for one quest's giver (the same NPC in several places or phases)
+GIVER_SPOTS = 6  # the most other places kept where a quest's givers stand (the world map's pins for it)
+SPOTS_APART = 3.0  # how far apart (map percent) two givers' places must be on one map to count as two
+SPOTS_APART_SAME = 10.0  # and two places of one NPC (one that wanders, or has spawn points close together)
+# The maps only one side walks safely, for a giver's other places: its capitals and its races' starting zones.
+SIDE_MAPS = {**CAPITALS, 1429: 1, 1426: 1, 1438: 1, 1411: 2, 1412: 2, 1420: 2}
 QUESTIEDB_LEAST = 100  # whole quests the hand-written fixes must hold (144 on 2026-12-07): fewer means its files changed
 QUESTIEDB_LEAST_FIXES = 100  # quests each corrections table must touch (the smallest, the links, had 216 on 2026-12-14)
 QUESTIEDB_LEAST_SIDE = 20  # and each side-only table (the smallest, the Classic baseline's Alliance one, had 83)
@@ -1005,6 +1020,19 @@ def build():
         run_addon_file(lua, os.path.join(ZQUEST, name + ".lua"), ns)
     data = ns.Data
     npcs, objects, items = data.N, data.O, data.I
+    for (kind, thing), spawns in OWN_SPAWNS.items():
+        table, field = (npcs, NPC_SPAWNS) if kind == "N" else (objects, OBJECT_SPAWNS)
+        row = table[thing]
+        if row is None:
+            print("own spawns for %s %d: the sources haven't got it" % (kind, thing))
+            continue
+        old = row[field]
+        old = ({area: [[p[1], p[2]] for p in seq(places)] for area, places in old.items()} if old is not None
+               else None)
+        if old == spawns:
+            print("own spawns for %s %d: the sources have them now, so OWN_SPAWNS needn't" % (kind, thing))
+        row[field] = lua.table_from({area: lua.table_from([lua.table_from(p) for p in places])
+                                     for area, places in spawns.items()})
     completist = lua.eval("function(src) local env = {} ; assert(load(src, 'qc', 't', env))() ; return env end")(
         open(COMPLETIST, encoding="utf-8").read())
     # The quests Quest Completist's step below would add (Zquest hasn't got them; not holiday, profession or
@@ -1156,6 +1184,13 @@ def build():
                     if place[1] and place[1] > 0:
                         found.setdefault(ui, {})[(round(place[1], 1), round(place[2], 1))] = True
         where = None
+        if spot[0] in found and len(found[spot[0]]) > 1:
+            # The pin goes in the middle of where it drops: the place nearest the middle of them all (a real spot,
+            # never the empty space between two camps).
+            points = list(found[spot[0]])
+            mid_x, mid_y = sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points)
+            x, y = min(points, key=lambda p: ((p[0] - mid_x) ** 2 + (p[1] - mid_y) ** 2, p))
+            spot = (spot[0], x, y)
         ui = spot[0] if spot[0] in found else max(found, key=lambda ui: len(found[ui]), default=None)
         if ui:
             points = list(found[ui])
@@ -1198,6 +1233,29 @@ def build():
         if not found:
             return None
         return found[0] if len(found) == 1 else found[:GIVER_IDS]
+
+    def giver_spots(started, first, side_of):
+        """The other places a quest's NPC givers stand ([[uiMap, x, y], ...]: one NPC in several places, or several
+        NPCs giving it), past `first` (the row's own spot), for the world map's pins: None when there are none. Two
+        places on one map count as two only SPOTS_APART apart (SPOTS_APART_SAME for one NPC's), and none is kept on
+        the other side's capitals and starting zones for a quest only one side (side_of, 1 or 2) may take."""
+        givers = [i for i in seq(started[1]) if npcs[i] is not None and npcs[i][1]] if started is not None else []
+        kept, out = [first + (givers[0] if givers else None,)], []
+        for i in givers:
+            spawns = npcs[i][NPC_SPAWNS]
+            for area, places in sorted(spawns.items()) if spawns is not None else []:
+                ui = zones.area_to_map.get(area)
+                if not ui or ui in CONTINENT_MAPS or (side_of and SIDE_MAPS.get(ui, side_of) != side_of):
+                    continue
+                for place in seq(places):
+                    if not (place[1] and place[1] > 0):
+                        continue
+                    here = (ui, round(place[1], 1), round(place[2], 1), i)
+                    if all(k[0] != ui or (k[1] - here[1]) ** 2 + (k[2] - here[2]) ** 2
+                           >= (SPOTS_APART_SAME if k[3] == i else SPOTS_APART) ** 2 for k in kept):
+                        kept.append(here)
+                        out.append(list(here[:3]))
+        return out[:GIVER_SPOTS] or None
 
     def spots(field):
         """Where a quest's objectives are, for its page's map: { uiMap: [[x, y], ...] } from the spawns of its
@@ -1268,6 +1326,11 @@ def build():
         elif row[I["faction"]] is None:
             row[I["faction"]] = capital_side(None if kind == 3 else ui, zone)  # an item's spot is a drop, not a giver
         row[I["classes"]] = field(CLASSES) or None
+        races = row[I["races"]] or 0
+        only = (1 if races & ALLIANCE_CLASSIC and not races & HORDE_CLASSIC else
+                2 if races & HORDE_CLASSIC and not races & ALLIANCE_CLASSIC else None)
+        row[I["spots"]] = (giver_spots(field(STARTED_BY), (ui, x, y), row[I["faction"]] or only)
+                           if ui is not None and kind is None else None)
         row[I["needsAll"]] = seq(field(PRE_GROUP)) or None
         row[I["needsAny"]] = seq(field(PRE_SINGLE)) or None
         row[I["exclusiveTo"]] = seq(field(EXCLUSIVE)) or None

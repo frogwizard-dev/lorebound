@@ -19,6 +19,7 @@ ns.F = {
     startingWith = 30, -- a quest you must have picked up (or done) first: in your log is enough
     disabledBy = 31, -- a quest that shuts this one off while it's in your log
     spell = 32, -- a spell you must know first (riding); below 0, one you mustn't know (what it teaches)
+    spots = 33, -- the other places its givers stand: { { uiMap, x, y }, ... } (the world map's "!", Map.lua)
 }
 
 ns.defaults = {
@@ -48,6 +49,10 @@ ns.defaults = {
     trackMinimap = true, --   stars on the minimap,
     trackMap = true,     --   stars on the world map,
     trackMarker = true,  --   and its marker over the giver's nameplate (a frame of ours, not the raid marker)
+    mapQuests = true,    -- a "!" on the world map for each quest you can pick up (Map.lua),
+    mapDungeons = true,  --   dungeon and raid quests among them,
+    mapPvP = false,      --   PvP quests,
+    mapGrey = false,     --   and grey ones (far below your level)
     checks = {},         -- [key] = { q = quest, l = line, s = what it says, v = the list's version, a = Lorebound's,
                          -- t = when, c = related quests cut short, d = shared }: where a quest giver and the list
                          -- disagreed (Check.lua, Share.lua)
@@ -705,6 +710,11 @@ SlashCmdList.LOREBOUND = function(text)
     elseif text == "untrack" then
         ns.Track.Clear()
         ns.Say("nothing is tracked now.")
+    elseif text == "map" then
+        ns.db.mapQuests = not ns.db.mapQuests
+        ns.Map.Settings()
+        ns.Say(ns.db.mapQuests and "a \"!\" on the world map for each quest you can pick up."
+            or "no \"!\" on the world map now (/lb map brings them back).")
     elseif text == "reset" then
         ns.Journal:ResetWindow()
         ns.Say("the journal is back to its first size, in the middle of the screen (the toast and arrow back too).")
