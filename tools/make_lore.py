@@ -26,7 +26,7 @@ Sources (the addons' files are copied into sources/ by refresh_sources.py; the w
   on last.
 - Quest Completist's Forever data: quests the first hasn't got (name, level, zone, faction, classes,
   one prerequisite, minimum level). Its holiday and profession quests are left out.
-- Questie's quest blacklist: quests it hides on Forever ("Welcome!" in each starting zone, duplicates,
+- Questie's quest blacklist: quests it hides on Forever (those of content phases not out yet, "Welcome!" in each starting zone, duplicates,
   flags), which Zquest leaves out and Quest Completist doesn't.
 - ForeverDungeonJournal's dungeon list: which quests belong to which dungeon (each wing's quests on its
   dungeon's page), and the dungeon quests the others haven't got (Forever's new dungeons). Without it, a
@@ -77,6 +77,10 @@ ADDON_SOURCES = os.path.join(HERE, "..", "sources")
 ZQUEST = os.path.join(ADDON_SOURCES, "Zquest", "Data")
 COMPLETIST = os.path.join(ADDON_SOURCES, "QuestCompletist", "qcQuestData.lua")
 BLACKLIST = os.path.join(ADDON_SOURCES, "Questie", "QuestieQuestBlacklist.lua")
+# Questie's content phases (which phase Forever is in, and the quests of each phase still to come): its blacklist
+# leaves out the quests of phases not out yet, so they join the list by themselves once Questie moves Forever on.
+CONTENT_PHASES = [os.path.join(ADDON_SOURCES, "Questie", "ContentPhases", name) for name in ("ContentPhases.lua",
+                                                                                              "Forever.lua")]
 QUESTIEDB = os.path.join(ADDON_SOURCES, "QuestieDB")  # its src/corrections/Forever files, and enum/ (the names used)
 # QuestieDB's Forever corrections, in the order it lays them over its raw data (its docs/forever.md): the Classic
 # baseline, the generated Forever base, the play traces, the quest links found in them, then the hand-written fixes.
@@ -1052,11 +1056,14 @@ def build():
         QuestieLoader = { CreateModule = Module, ImportModule = Module }
         local expansions = Module(nil, "Expansions")
         expansions.Era, expansions.Tbc, expansions.Wotlk, expansions.Cata, expansions.MoP, expansions.Current = 1, 2, 3, 4, 5, 1
-        setmetatable(Module(nil, "ContentPhases"), { __index = function()
-            return setmetatable({}, { __index = function() return false end })
-        end })
         Questie = { IsForever = true, Debug = function() end, DEBUG_CRITICAL = 1 }
     ''')
+    for path in CONTENT_PHASES:
+        lua.execute(open(path, encoding="utf-8").read())
+    phases = lua.eval('QuestieLoader:ImportModule("ContentPhases")')
+    later = phases.BlacklistForeverQuestsByPhase(lua.eval("{}"), phases.activePhases.Forever)
+    print("Questie's Forever content phase", phases.activePhases.Forever, "- quests of phases still to come:",
+          len(list(later.keys())))
     lua.execute(open(BLACKLIST, encoding="utf-8").read())
     blacklist = lua.eval('QuestieLoader:ImportModule("QuestieQuestBlacklist"):Load()')
     blacklisted = {qid for qid, flag in blacklist.items() if flag is True}

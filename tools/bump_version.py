@@ -51,7 +51,11 @@ def main():
     changelog = os.path.join(ROOT, "CHANGELOG.md")
     text = open(changelog, encoding="utf-8").read()
     at = text.index("\n## ") + 1 if "\n## " in text else len(text)
-    entry = "## %s\n\n- Quest list update: %s.\n\n" % (version, what)
+    entry = "## %s\n\n- Quest list update: %s.\n" % (version, what)
+    note = os.environ.get("LOREBOUND_NOTE", "").strip()  # a run started by hand can say what changed and why
+    if note:
+        entry += "- %s\n" % note
+    entry += "\n"
     open(changelog, "w", encoding="utf-8", newline="\n").write(text[:at] + entry + text[at:])
 
     print("new version", version, "-", what)

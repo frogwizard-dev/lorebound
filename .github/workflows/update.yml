@@ -14,6 +14,15 @@ on:
   schedule:
     - cron: "0 5 * * 1" # Mondays, 05:00 UTC
   workflow_dispatch:
+    inputs:
+      allow_loss:
+        description: "Let more quests leave the list than the build allows (once you've checked why they leave)"
+        type: boolean
+        default: false
+      note:
+        description: "A line for the changelog, saying what changed and why (players read it)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -48,8 +57,13 @@ jobs:
         run: |
           [ -f tools/lore_sources/classicdb.sql.gz ] || curl -sfL -o tools/lore_sources/classicdb.sql.gz \
             https://raw.githubusercontent.com/cmangos/classic-db/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz
-      - name: Questie's quest blacklist, fresh from its repository
-        run: curl -sfL -o sources/Questie/QuestieQuestBlacklist.lua https://raw.githubusercontent.com/Questie/Questie/master/Database/Corrections/QuestieQuestBlacklist.lua
+      - name: Questie's quest blacklist and its Forever content phases, fresh from its repository
+        run: |
+          base=https://raw.githubusercontent.com/Questie/Questie/master/Database/Corrections
+          curl -sfL -o sources/Questie/QuestieQuestBlacklist.lua $base/QuestieQuestBlacklist.lua
+          for file in ContentPhases.lua Forever.lua; do
+            curl -sfL --create-dirs -o sources/Questie/ContentPhases/$file $base/ContentPhases/$file
+          done
       - name: QuestieDB's Forever quests, their corrections and the names they use, fresh from its repository
         run: |
           curl -sfL --create-dirs -o sources/QuestieDB/data/foreverQuestDB.lua \
@@ -65,12 +79,16 @@ jobs:
       - name: Quest list (with players' reports)
         working-directory: tools
         run: python make_lore.py --pull
+        env:
+          LOREBOUND_ALLOW_LOSS: ${{ inputs.allow_loss && '1' || '' }}
       - name: Forever's objectives from Wowhead (new quests only)
         working-directory: tools
         run: python lore_wowhead.py
       - name: Quest list and quest pages again, with Wowhead's text in
         working-directory: tools
         run: python make_lore.py
+        env:
+          LOREBOUND_ALLOW_LOSS: ${{ inputs.allow_loss && '1' || '' }}
       - name: Site art (only what's new)
         working-directory: tools
         run: python make_lore_site_art.py
@@ -84,6 +102,8 @@ jobs:
       - name: New version, if anything changed
         id: version
         run: python tools/bump_version.py
+        env:
+          LOREBOUND_NOTE: ${{ inputs.note }}
       - name: Commit and tag
         if: steps.version.outputs.tag != ''
         run: |
