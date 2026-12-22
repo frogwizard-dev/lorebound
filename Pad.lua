@@ -39,6 +39,13 @@ local comboAt = 0             -- when LT + L3 last fired: that LT press isn't a 
 local settingsIndex = 1
 local marker, hintBar, buttons, tipOwner
 
+-- The panel open over the journal: the reputation picker or the settings ("settings" focus moves in either).
+local function Panel()
+    if frame.picker and frame.picker:IsShown() then return frame.picker end
+    if frame.settings and frame.settings:IsShown() then return frame.settings end
+    return nil
+end
+
 -- A Blizzard gamepad window, the Start radial or a popup has the controller (only read, never driven).
 local function Busy()
     local manager = GamepadMode and GamepadMode.FrameControlsManager
@@ -198,7 +205,8 @@ local function Target()
         local medal = row and row.medals and row.medals[wallCol]
         return medal and medal:IsShown() and medal or nil
     elseif focus == "settings" then
-        return frame.settings and frame.settings:IsShown() and frame.settings.items[settingsIndex]
+        local panel = Panel()
+        return panel and panel.items[settingsIndex]
     end
 end
 
@@ -209,7 +217,7 @@ end
 
 function Pad.Mark()
     if not marker then return end
-    if focus == "settings" and not (frame.settings and frame.settings:IsShown()) then focus = "nav" end
+    if focus == "settings" and not Panel() then focus = "nav" end
     if focus == "nav" then RefindNav() elseif focus == "list" then RefindList() elseif focus == "wall" then RefindWall() end
     local target = bound and Target()
     if bound and not target then -- scrolled away (a redraw keeps the scroll): bring it back
@@ -356,7 +364,15 @@ end
 
 local function CloseSettings()
     ns.Journal:Settings(false)
+    if frame.picker then frame.picker:Hide() end
     focus = "nav"
+    Pad.Mark()
+end
+
+-- A panel opened (the picker, from the settings or a click): the controller moves in it from its top.
+function Pad.PanelOpened()
+    if not frame then return end
+    focus, settingsIndex = "settings", 1
     Pad.Mark()
 end
 
@@ -381,8 +397,8 @@ local function Move(step)
     if focus == "nav" then MoveNav(step)
     elseif focus == "list" then MoveList(step)
     elseif focus == "wall" then MoveWallRow(step > 0 and math.max(1, math.floor(step / 4)) or math.min(-1, math.ceil(step / 4)))
-    elseif focus == "settings" then
-        local count = #frame.settings.items
+    elseif focus == "settings" and Panel() then
+        local count = #Panel().items
         settingsIndex = math.max(1, math.min(count, settingsIndex + (step > 0 and 1 or -1)))
         Pad.Mark()
     end
@@ -410,7 +426,7 @@ local PRESS = {
             return
         end
         if focus == "settings" then
-            local item = frame.settings.items[settingsIndex]
+            local item = Panel() and Panel().items[settingsIndex]
             if item then item:Click() end
         elseif focus == "list" then
             local id = Quest()
@@ -437,7 +453,7 @@ local PRESS = {
         elseif frame.map:IsShown() then
             frame.map:Hide()
             Pad.Mark()
-        elseif frame.settings and frame.settings:IsShown() then
+        elseif Panel() then
             CloseSettings()
         elseif focus == "list" or focus == "wall" then
             Back()

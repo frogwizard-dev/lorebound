@@ -29,6 +29,8 @@ local HEADER_H = 236
 local NAV_ZONE_H, NAV_GROUP_H = 30, 26
 local QUEST_H, SECTION_H, CHAIN_H = 44, 28, 30
 local MAX_DOTS = 16 -- a chain heading's dots, one a step
+local REP_COLOR, REP_HEX = { 0.5, 0.85, 0.5 }, "80d980" -- the reputation filter's faction and amounts
+local PICKER_W, PICKER_ROW_H, PICKER_COLUMN = 220, 20, 16 -- the reputation picker's rows (two columns past 16)
 local WALL_ROW_H, WALL_HEAD_H, MEDAL_W = 104, 30, 110
 local TITLE_FONT = _G.Game30Font and "Game30Font" or "GameFontNormalHuge"
 
@@ -201,6 +203,18 @@ end
 ------------------------------------------------------------------------------
 
 local PINNED = "pinned" -- the zone list's group of pinned zones (kept by name in LoreboundDB.pinned)
+local pickedCounts      -- [zone] = { done, total } of the picked faction's quests (Lore.PickedCounts), while one is
+
+-- A zone's done and total for the zone list: the picked faction's quests while one is picked.
+local function NavCount(zone)
+    if not pickedCounts then
+        local done, total = Lore.Count(zone)
+        return done, total
+    end
+    local tally = pickedCounts[zone]
+    if not tally then return 0, 0 end
+    return tally[1], tally[2]
+end
 
 function Journal:IsPinned(zone)
     local name = Lore.Zone(zone)
@@ -219,21 +233,11 @@ local function PinnedZones()
     local list = {}
     for zone, entry in ipairs(Lore.Zones()) do
         if ns.db.pinned[entry[1]] then
-            local _, total = Lore.Count(zone)
+            local _, total = NavCount(zone)
             if total > 0 then list[#list + 1] = zone end
         end
     end
     return list
-end
-
-local function GroupCount(group)
-    if group ~= PINNED then return Lore.GroupCount(group) end
-    local done, total = 0, 0
-    for _, zone in ipairs(PinnedZones()) do
-        local zoneDone, zoneTotal = Lore.Count(zone)
-        done, total = done + zoneDone, total + zoneTotal
-    end
-    return done, total
 end
 
 local function GroupName(group)
@@ -247,11 +251,21 @@ local function ZonesOf(group)
     local list = {}
     for zone, entry in ipairs(Lore.Zones()) do
         if entry[2] == group then
-            local _, total = Lore.Count(zone)
+            local _, total = NavCount(zone)
             if total > 0 then list[#list + 1] = zone end
         end
     end
     return list
+end
+
+local function GroupCount(group)
+    if group ~= PINNED and not pickedCounts then return Lore.GroupCount(group) end
+    local done, total = 0, 0
+    for _, zone in ipairs(group == PINNED and PinnedZones() or ZonesOf(group)) do
+        local zoneDone, zoneTotal = NavCount(zone)
+        done, total = done + zoneDone, total + zoneTotal
+    end
+    return done, total
 end
 
 local function ZoneTooltip(owner, zone)
@@ -263,6 +277,11 @@ local function ZoneTooltip(owner, zone)
     if locked > 0 then GameTooltip:AddLine(("%d locked out"):format(locked), 0.85, 0.45, 0.45) end
     local levels = Levels(zone)
     if levels ~= "" then GameTooltip:AddLine(levels, 0.7, 0.7, 0.7) end
+    if pickedCounts then
+        local pickedDone, pickedTotal = NavCount(zone)
+        GameTooltip:AddLine(("%d / %d of its %s quests"):format(pickedDone, pickedTotal,
+            Lore.FactionName(Lore.Picked())), unpack(REP_COLOR))
+    end
     local text, color, more = BadgeStatus("zone", zone)
     if text then
         GameTooltip:AddLine(("%s: %s"):format(ns.Badge.Name("zone", zone), (text:gsub("^%u", string.lower))), unpack(color))
@@ -374,7 +393,8 @@ local function InitNavRow(row, data)
         row.name:SetPoint("RIGHT", row.count, "LEFT", -20, 0)
         row.name:SetText(GroupName(data.group))
         row.levels:SetText("")
-        row.count:SetText(("%d / %d"):format(GroupCount(data.group)))
+        local groupText = ("%d / %d"):format(GroupCount(data.group))
+        row.count:SetText(pickedCounts and ("|cff%s%s|r"):format(REP_HEX, groupText) or groupText)
         row.selected:Hide()
         return
     end
@@ -395,11 +415,18 @@ local function InitNavRow(row, data)
     row.name:SetText((Lore.Zone(data.zone)))
     row.levels:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -1)
     row.levels:SetText(Levels(data.zone))
-    row.count:SetText(("%d / %d"):format(done, total))
+    if pickedCounts then
+        row.count:SetText(("|cff%s%d / %d|r"):format(REP_HEX, NavCount(data.zone)))
+    else
+        row.count:SetText(("%d / %d"):format(done, total))
+    end
     row.selected:SetShown(page == data.zone)
 end
 
 function Journal:FillNav()
+    pickedCounts = Lore.Picked() and Lore.PickedCounts() or nil
+    frame.repButton.text:SetText(Lore.Picked() and ("Quests for |cff%s%s|r"):format(REP_HEX,
+        Lore.FactionName(Lore.Picked())) or "Quests for any reputation")
     local provider = CreateDataProvider()
     local pinned = PinnedZones()
     if #pinned > 0 then
@@ -681,11 +708,9 @@ local function InitQuestRow(row, data)
     row.name:SetText((part and ("|cff9a9a9a%s|r  "):format(part) or "")
         .. ns.Track.Starred(id, quest[F.name] or ("Quest " .. id)))
     row.name:SetTextColor(QuestColor(id, state))
-    if data.showZone then
-        row.where:SetText((Lore.Zone(quest[F.zone])))
-    else
-        row.where:SetText(quest[F.starter] or "")
-    end
+    local where = data.showZone and Lore.Zone(quest[F.zone]) or quest[F.starter] or ""
+    local gives = Lore.Gives(id)
+    row.where:SetText(gives and ("|cff%s+%d|r  %s"):format(REP_HEX, gives, where) or where)
     row.line:SetText(Summary(id, state, why))
     if state == Lore.LOCKED then
         row.line:SetTextColor(0.85, 0.45, 0.45)
@@ -832,7 +857,7 @@ function Journal:FillQuests(keepScroll)
         local byStatus = {} -- by section
         for _, id in ipairs(Lore.ZoneQuests(page)) do
             local section = Section(id)
-            if section ~= Lore.HIDDEN then
+            if section ~= Lore.HIDDEN and Lore.Shown(id) then
                 byStatus[section] = byStatus[section] or {}
                 table.insert(byStatus[section], id)
             end
@@ -886,7 +911,9 @@ function Journal:FillQuests(keepScroll)
             end
         end
         if provider:GetSize() == 0 then
-            provider:Insert({ section = 0, label = ns.db.filter == "done" and "Nothing done here yet" or "Nothing left to do here", count = 0 })
+            local empty = ns.db.filter == "done" and "Nothing done here yet" or "Nothing left to do here"
+            if Lore.Picked() then empty = ("%s for %s"):format(empty, Lore.FactionName(Lore.Picked())) end
+            provider:Insert({ section = 0, label = empty, count = 0 })
         end
         self:UpdateFilters(byStatus)
     end
@@ -1678,7 +1705,7 @@ end
 
 local function BuildSettings()
     local panel = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    panel:SetSize(270, 410)
+    panel:SetSize(270, 438)
     panel:SetPoint("TOPRIGHT", frame.header, "TOPRIGHT", -8, -36)
     panel:SetFrameLevel(frame.header:GetFrameLevel() + 20)
     panel:SetBackdrop({
@@ -1762,10 +1789,16 @@ local function BuildSettings()
     reset:SetText("Windows back to normal")
     reset:SetPoint("TOPLEFT", smaller, "BOTTOMLEFT", 0, -6)
     reset:SetScript("OnClick", function() Journal:ResetWindow() end)
+    -- The reputation picker (beside the zone list for a mouse), here too for a controller.
+    local quests = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    quests:SetSize(200, 22)
+    quests:SetText("Quests for a reputation")
+    quests:SetPoint("TOPLEFT", reset, "BOTTOMLEFT", 0, -6)
+    quests:SetScript("OnClick", function() Journal:Picker(true) end)
     -- In order, for the controller (Pad.lua).
     panel.items = { toasts, sound }
     for _, box in ipairs(boxes) do panel.items[#panel.items + 1] = box end
-    for _, item in ipairs({ testToast, testFanfare, smaller, bigger, reset }) do panel.items[#panel.items + 1] = item end
+    for _, item in ipairs({ testToast, testFanfare, smaller, bigger, reset, quests }) do panel.items[#panel.items + 1] = item end
     return panel
 end
 
@@ -1774,7 +1807,87 @@ function Journal:Settings(on)
     frame.settings = frame.settings or BuildSettings()
     if on == nil then on = not frame.settings:IsShown() end
     frame.settings:SetShown(on)
+    if on and frame.picker then frame.picker:Hide() end
     return frame.settings
+end
+
+------------------------------------------------------------------------------
+-- The reputation picker: the zone list, a zone's quests, the search and the map's "!" narrowed to one faction's
+------------------------------------------------------------------------------
+
+local function BuildPicker()
+    local panel = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    panel:SetPoint("TOPLEFT", frame.repButton, "TOPRIGHT", 8, 0)
+    panel:SetFrameLevel(frame.header:GetFrameLevel() + 20)
+    panel:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 },
+    })
+    panel:SetBackdropColor(0.04, 0.04, 0.06, 0.96)
+    panel:SetBackdropBorderColor(0.4, 0.4, 0.45, 1)
+    panel:EnableMouse(true)
+    panel:Hide()
+    panel.rows = {}
+    return panel
+end
+
+local function PickerRow(panel, i)
+    if panel.rows[i] then return panel.rows[i] end
+    local row = CreateFrame("Button", nil, panel)
+    row:SetSize(PICKER_W, PICKER_ROW_H)
+    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    row.name:SetPoint("LEFT", 6, 0)
+    row.count = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    row.count:SetPoint("RIGHT", -6, 0)
+    row.name:SetPoint("RIGHT", row.count, "LEFT", -6, 0)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
+    row:SetScript("OnClick", function(self) Journal:PickFaction(self.faction) end)
+    panel.rows[i] = row
+    return row
+end
+
+-- The picker shown (its factions counted afresh), hidden, or flipped when on is nil.
+function Journal:Picker(on)
+    frame.picker = frame.picker or BuildPicker()
+    local panel = frame.picker
+    if on == nil then on = not panel:IsShown() end
+    if on then
+        if frame.settings then frame.settings:Hide() end
+        local factions = Lore.Factions()
+        table.insert(factions, 1, { 0, "Any reputation" })
+        local columns = #factions > PICKER_COLUMN and 2 or 1
+        local perColumn = math.ceil(#factions / columns)
+        local picked = Lore.Picked() or 0
+        panel.items = {}
+        for i, entry in ipairs(factions) do
+            local row = PickerRow(panel, i)
+            local column, place = math.floor((i - 1) / perColumn), (i - 1) % perColumn
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 6 + column * PICKER_W, -6 - place * PICKER_ROW_H)
+            row.faction = entry[1]
+            row.name:SetText(entry[2])
+            if entry[1] == picked then row.name:SetTextColor(1, 0.82, 0) else row.name:SetTextColor(1, 1, 1) end
+            row.count:SetText(entry[3] and ("%d quests"):format(entry[3]) or "")
+            row:Show()
+            panel.items[i] = row
+        end
+        for i = #factions + 1, #panel.rows do panel.rows[i]:Hide() end
+        panel:SetSize(12 + columns * PICKER_W, 12 + perColumn * PICKER_ROW_H)
+    end
+    panel:SetShown(on)
+    if on then ns.Pad.PanelOpened() end
+    return panel
+end
+
+-- Shows only that faction's quests (0: every quest), in the journal and on the world map.
+function Journal:PickFaction(faction)
+    Lore.PickFaction(faction)
+    if frame.picker then frame.picker:Hide() end
+    self:FillNav()
+    self:Draw(true)
+    ns.Map.Redraw()
 end
 
 local function BuildHeader(content)
@@ -2036,8 +2149,24 @@ local function Build()
     end)
     frame.search = search
 
+    local repButton = CreateFrame("Button", nil, nav)
+    repButton:SetSize(NAV_W - 22, 20)
+    repButton:SetPoint("TOPLEFT", search, "BOTTOMLEFT", -6, -4)
+    repButton:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    local arrow = repButton:CreateTexture(nil, "ARTWORK")
+    arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
+    arrow:SetSize(12, 12)
+    arrow:SetPoint("RIGHT", -4, 0)
+    repButton.text = repButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    repButton.text:SetPoint("LEFT", 4, 0)
+    repButton.text:SetPoint("RIGHT", arrow, "LEFT", -4, 0)
+    repButton.text:SetJustifyH("LEFT")
+    repButton.text:SetWordWrap(false)
+    repButton:SetScript("OnClick", function() Journal:Picker() end)
+    frame.repButton = repButton
+
     local navList, navBar, navView = MakeScrollList(nav)
-    navList:SetPoint("TOPLEFT", search, "BOTTOMLEFT", -10, -6)
+    navList:SetPoint("TOPLEFT", repButton, "BOTTOMLEFT", -4, -4)
     navList:SetPoint("BOTTOMRIGHT", -22, 4)
     navView:SetElementExtentCalculator(function(_, data) return data.group and NAV_GROUP_H or NAV_ZONE_H end)
     navView:SetElementInitializer("Button", InitNavRow)
@@ -2131,6 +2260,7 @@ local function Build()
             searchTimer = nil
         end
         if frame.settings then frame.settings:Hide() end
+        if frame.picker then frame.picker:Hide() end
         if frame.inspect then frame.inspect:Hide() end
         ns.QuestPage.Hide()
         PlaySound(SOUNDKIT.IG_SPELLBOOK_CLOSE or 830)

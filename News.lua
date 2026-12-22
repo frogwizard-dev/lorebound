@@ -2,6 +2,12 @@
 -- the What's new box and page. Don't edit this: edit CHANGELOG.md.
 local _, ns = ...
 ns.news = {
+    { "0.3.26", [=[
+- **Quests for one reputation**: pick a faction under the search box (or in the settings, on a gamepad) and the zone
+  list, each zone's quests, the search and the world map's "!" keep to the quests that raise it, with each one's
+  amount beside it. The zone list counts that faction's quests done in each zone; your rings and badges still count
+  every quest. Pick "Any reputation" for everything again. Thanks to the player who asked for it.
+]=] },
     { "0.3.25", [=[
 - **What quest givers told your journal now lasts through updates.** Each weekly quest list update used to forget
   it, along with the differences waiting in your Share quests code. Now each stays until a new list agrees with what
@@ -19,9 +25,5 @@ ns.news = {
 - Escape closes the journal and the share window with a key handler of their own instead of the game's list of
   windows to close, which ran Blizzard's other windows' closing as Lorebound's and could leave them blocked later.
   Escape still closes them, but not in a fight, and the journal stays open when a Blizzard window opens.
-]=] },
-    { "0.3.23", [=[
-- Quest list update: 11 quests added, 233 removed (4679 in all).
-- Quests from content phases Forever hasn't opened yet (Molten Core, Blackwing Lair, Zul'Gurub, Ahn'Qiraj and more) leave the list for now, as Questie hides them too. They come back by themselves once Forever opens their phase.
 ]=] },
 }

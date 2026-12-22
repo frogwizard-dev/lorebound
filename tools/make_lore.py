@@ -115,7 +115,7 @@ WORLD_MAP_OVERLAY, WORLD_MAP_OVERLAY_TILE = 1134579, 1957212
 NAME, STARTED_BY, FINISHED_BY, REQ_LEVEL, QUEST_LEVEL, RACES, CLASSES, OBJ_TEXT = 1, 2, 3, 4, 5, 6, 7, 8
 OBJECTIVES = 10  # { creatures, objects, items, ... }, each { { id, text }, ... }
 PRE_GROUP, PRE_SINGLE, EXCLUSIVE, ZONE_OR_SORT, REQ_SKILL, MIN_REP, MAX_REP = 12, 13, 16, 17, 18, 19, 20
-NEXT_IN_CHAIN, SPECIAL_FLAGS, PARENT, BREADCRUMB_FOR = 22, 24, 25, 27
+NEXT_IN_CHAIN, SPECIAL_FLAGS, PARENT, REP_REWARD, BREADCRUMB_FOR = 22, 24, 25, 26, 27
 REQ_SPELL, REQ_MAX_LEVEL, UNTIL_COMPLETED, STARTING_WITH, DISABLED_BY = 30, 32, 33, 34, 36
 REPEATABLE = 1  # specialFlags bit 2 is exploration or a scripted objective, not an event: kept
 NPC_NAME, NPC_SPAWNS, NPC_ZONE, NPC_FRIENDLY = 1, 7, 9, 13
@@ -505,7 +505,124 @@ def questiedb_overlay(lua, zquest, zquest_horde, completist_quests):
         print("QuestieDB fields not read (a name or expression this doesn't know; Zquest's value kept, a quest"
               " Zquest hasn't got left out):", {path: "%d quests, %s" % (len(qids), qids[:8])
                                                 for path, qids in missed.items()})
-    return lua.table_from(rows, recursive=True), lua.table_from(horde_fix, recursive=True), added, taken
+    return (lua.table_from(rows, recursive=True), lua.table_from(horde_fix, recursive=True), added, taken,
+            questiedb_reputation(static, dynamic))
+
+
+def top_level_field(body, field):
+    """The source text of a raw row's field (1-based) when it holds a table, else None: the row's commas counted
+    outside its strings and inner tables, so only that one field is parsed."""
+    depth, start, number, quoted, i = 0, None, 1, None, 0
+    while i < len(body):
+        char = body[i]
+        if quoted:
+            if char == "\\":
+                i += 1
+            elif char == quoted:
+                quoted = None
+        elif char in "\"'":
+            quoted = char
+        elif char == "{":
+            depth += 1
+            if depth == 2 and number == field:
+                start = i
+        elif char == "}":
+            depth -= 1
+            if depth == 1 and start is not None:
+                return body[start:i + 1]
+        elif char == "," and depth == 1:
+            number += 1
+            if number > field:
+                return None
+        i += 1
+    return None
+
+
+def questiedb_reputation(static, dynamic):
+    """Each quest's reputation rewards as QuestieDB has them on Forever, for the Alliance and for the Horde
+    ({ quest: { position: { 1: faction, 2: amount } } }): its raw Forever row's, then every correction to that field in
+    the order QuestieDB lays them. Not Zquest's values: they aren't Forever's (Seek Redemption! 200 against 500)."""
+    rows = {}
+    for qid, body in re.findall(r"^\[(\d+)\] = (\{.*\}),$", open(QUESTIEDB_RAW, encoding="utf-8").read(), re.M):
+        text = top_level_field(body, REP_REWARD)
+        if text:
+            rows[int(qid)] = {REP_REWARD: lua_data(lua_ast.parse("return " + text).body.body[0].values[0], {})}
+
+    def rep_only(fixes):
+        out = {}
+        for qid, fix in fixes.items():
+            kept = {key: value for key, value in fix.items() if key % ADD == REP_REWARD}
+            if kept:
+                out[qid] = kept
+        return out
+    for _, fixes in static:
+        fixes = rep_only(fixes)
+        for qid in fixes:
+            rows.setdefault(qid, {})
+        apply_fixes(rows, fixes)
+    horde = {qid: dict(row) for qid, row in rows.items()}
+    for side, view in (("Alliance", rows), ("Horde", horde)):
+        for fixes in dynamic[side]:
+            fixes = rep_only(fixes)
+            for qid in fixes:
+                view.setdefault(qid, {})
+            apply_fixes(view, fixes)
+    return ({qid: row.get(REP_REWARD) for qid, row in rows.items()},
+            {qid: row.get(REP_REWARD) for qid, row in horde.items()})
+
+
+def reputation_gains(listed, reputation):
+    """{ quest: ((faction, amount), ...) } for the listed quests that raise a reputation (losses are left out: the
+    filter is for gaining standing)."""
+    gains = {}
+    for qid in sorted(listed):
+        pairs = tuple((int(pair[1]), int(pair[2])) for pair in positions(reputation.get(qid)) if int(pair[2]) > 0)
+        if pairs:
+            gains[qid] = pairs
+    return gains
+
+
+def reputation_lines(rows, reputation):
+    """Data.lua's rep, repHorde and repNames lines: the Alliance's gains by faction ("quest:amount,..."), the Horde's
+    whole gains for each quest where they differ ("faction:amount,...", "" for none), and every faction's name."""
+    alliance, horde = reputation_gains(rows, reputation[0]), reputation_gains(rows, reputation[1])
+    by_faction = {}
+    for qid, pairs in alliance.items():
+        for faction, amount in pairs:
+            by_faction.setdefault(faction, []).append("%d:%d" % (qid, amount))
+    differ = sorted(qid for qid in set(alliance) | set(horde) if alliance.get(qid) != horde.get(qid))
+    factions = set(by_faction) | {faction for qid in differ for faction, _ in horde.get(qid, ())}
+    table = wago_csv("Faction")
+    names = {int(row["ID"]): row["Name_lang"] for row in table}
+    sides = faction_sides(table)
+    print("reputation: %d factions, %d quests; the Horde's differ on %d" % (len(factions), len(alliance), len(differ)))
+    return [
+        "rep = {" + ",".join("[%d]=%s" % (faction, lua_string(",".join(by_faction[faction])))
+                             for faction in sorted(by_faction)) + "},",
+        "repHorde = {" + ",".join("[%d]=%s" % (qid, lua_string(",".join("%d:%d" % pair for pair in horde.get(qid, ()))))
+                                  for qid in differ) + "},",
+        "repNames = {" + ",".join("[%d]=%s" % (faction, lua_string(names.get(faction, "Faction %d" % faction)))
+                                  for faction in sorted(factions)) + "},",
+        "repSides = {" + ",".join("[%d]=%d" % (faction, sides[faction]) for faction in sorted(factions)
+                                  if faction in sides) + "},",
+    ]
+
+
+def faction_sides(table):
+    """{ faction: 1 (only the Alliance can raise it) or 2 (only the Horde) } from the game's Faction table: the
+    other side's races start it at Hated for good (ReputationBase -42000). QuestieDB credits some neutral quests to
+    both sides' cities (Luck Be With You, Orgrimmar too)."""
+    sides = {}
+    for row in table:
+        for i in range(4):
+            if row.get("ReputationBase_%d" % i) != "-42000":
+                continue
+            races = int(row.get("ReputationRaceMasks%d_0" % i) or 0) & 0xFFFFFFFF
+            if races & ALLIANCE_CLASSIC:
+                sides[int(row["ID"])] = 2
+            elif races & HORDE_CLASSIC:
+                sides[int(row["ID"])] = 1
+    return sides
 
 
 def seq(value):
@@ -1045,7 +1162,7 @@ def build():
     completist_quests = {qid for qid, entry in completist.qcQuestDatabase.items()
                          if data.Q[qid] is None and qc_unavailable[qid] is None and entry[4] == 1
                          and completist.qcQuestHoliday[qid] is None and completist.qcQuestProfession[qid] is None}
-    quests, horde_fix, added, taken = questiedb_overlay(lua, data.Q, data.HordeFix.Q or lua.eval("{}"),
+    quests, horde_fix, added, taken, reputation = questiedb_overlay(lua, data.Q, data.HordeFix.Q or lua.eval("{}"),
                                                         completist_quests)
     print("quests from QuestieDB's Forever corrections that Zquest hasn't got", len(added),
           "and Quest Completist's quests built from QuestieDB", len(taken))
@@ -1843,6 +1960,9 @@ def build():
         "-- wantChoices = { id, ... }: quests whose rewards are known but for any choice (the game tells those only",
         "--   for quests in your log, so players' logs share them).",
         "-- reveal[uiMapArtID] = { { width, height, x, y, tile files row by row }, ... }: every sub-zone's overlay.",
+        "-- rep[factionID] = \"quest:amount,...\": the reputation each quest gives (the journal's reputation filter);",
+        "--   repHorde[questID] = \"faction:amount,...\": a quest's own for the Horde; repNames[factionID] = its name;",
+        "--   repSides[factionID] = the one side that can raise it (1 Alliance, 2 Horde).",
         "LoreboundData = {",
         "version = " + lua_string(version) + ",",
         "groups = " + lua_value(GROUPS) + ",",
@@ -1865,6 +1985,7 @@ def build():
     for art in sorted(overlay_sets):
         lines.append("[%d]={%s}," % (art, ",".join(lua_value(o) for o in overlay_sets[art])))
     lines += ["},"]
+    lines += reputation_lines(rows, reputation)
     skip -= set(rows)
     skip -= unplaced  # no zone anyone knows: learned (and reported) in game with the quest log's zone
     lines.append("skip = {" + ",".join(str(q) for q in sorted(skip)) + "},")

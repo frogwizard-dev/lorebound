@@ -1,5 +1,12 @@
 # Lorebound
 
+## 0.3.26
+
+- **Quests for one reputation**: pick a faction under the search box (or in the settings, on a gamepad) and the zone
+  list, each zone's quests, the search and the world map's "!" keep to the quests that raise it, with each one's
+  amount beside it. The zone list counts that faction's quests done in each zone; your rings and badges still count
+  every quest. Pick "Any reputation" for everything again. Thanks to the player who asked for it.
+
 ## 0.3.25
 
 - **What quest givers told your journal now lasts through updates.** Each weekly quest list update used to forget

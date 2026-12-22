@@ -94,6 +94,11 @@ local wantText = {}     -- [questID] = true: its Forever text isn't known (Share
 local wantRewards = {}  -- [questID] = true: its rewards aren't known (likewise, and Core.lua asks the game)
 local wantChoices = {}  -- [questID] = true: its rewards are known but for any choice (shared from players' logs)
 local lowerNames        -- [questID] = name in lower case, made on the first search
+local repLists, repNames = {}, {} -- [factionID] = "quest:amount,..." and its name, from the list
+local repOwn = {}                 -- [questID] = "faction:amount,...": a quest's own gains for the Horde, in their place
+local repOther = {}               -- [factionID] = true: one only the other side can raise
+local picked, gives = 0, {}       -- the faction the journal shows only the quests of (0: every quest), and
+                                  -- [questID] = the reputation it gives with it
 
 local me = {}           -- level, raceBit, home ({ [uiMap] = true }), faction (1 Alliance, 2 Horde), classBit, skills
 local status = {}
@@ -210,7 +215,12 @@ function Lore.Init(data)
             ns.db.rewards[id], ns.db.rewardsShared[id] = nil, nil
         end
     end
+    repLists, repNames = data.rep or EMPTY, data.repNames or EMPTY
+    repOwn = Faction() == 2 and data.repHorde or EMPTY
+    repOther = {}
+    for faction, side in pairs(data.repSides or EMPTY) do repOther[faction] = side ~= Faction() or nil end
     data.horde, data.skip, data.wantText, data.wantRewards, data.wantChoices = nil, nil, nil, nil, nil
+    Lore.PickFaction(ns.charDB and ns.charDB.rep)
     for i, zone in ipairs(zones) do
         if not zoneByName[zone[1]] then zoneByName[zone[1]] = i end
     end
@@ -1379,7 +1389,93 @@ function Lore.Search(text, found)
     end
     text = text:lower()
     for id, name in pairs(lowerNames) do
-        if name:find(text, 1, true) and Status(id) ~= HIDDEN then found[#found + 1] = id end
+        if name:find(text, 1, true) and Status(id) ~= HIDDEN and Lore.Shown(id) then found[#found + 1] = id end
     end
     return found
+end
+
+------------------------------------------------------------------------------
+-- Reputation: the journal and the world map's "!" narrowed to one faction's quests
+------------------------------------------------------------------------------
+
+-- A faction's name, in the game's words when you've met it.
+function Lore.FactionName(faction)
+    local _, name = Standing(faction)
+    return name or repNames[faction] or ("Faction " .. faction)
+end
+
+-- Each quest that raises a faction, and by how much: fn(questID, amount). None for the other side's factions.
+local function EachGain(faction, fn)
+    if repOther[faction] then return end
+    for id, amount in (repLists[faction] or ""):gmatch("(%d+):(%d+)") do
+        id = tonumber(id)
+        if not repOwn[id] then fn(id, tonumber(amount)) end
+    end
+    for id, text in pairs(repOwn) do
+        for other, amount in text:gmatch("(%d+):(%d+)") do
+            if tonumber(other) == faction then fn(id, tonumber(amount)) end
+        end
+    end
+end
+
+-- The factions this character's quests raise, by name: { { faction, name, quests }, ... }. The lists are read only
+-- here (the picker opening) and for the faction picked.
+function Lore.Factions()
+    local list = {}
+    if not quests then return list end
+    local factions = {}
+    for faction in pairs(repLists) do factions[faction] = true end
+    for _, text in pairs(repOwn) do
+        for faction in text:gmatch("(%d+):") do factions[tonumber(faction)] = true end
+    end
+    for faction in pairs(factions) do
+        local count = 0
+        EachGain(faction, function(id)
+            if quests[id] and Status(id) ~= HIDDEN then count = count + 1 end
+        end)
+        if count > 0 then list[#list + 1] = { faction, Lore.FactionName(faction), count } end
+    end
+    table.sort(list, function(a, b) return a[2] < b[2] end)
+    return list
+end
+
+-- Shows only that faction's quests (0 or nil: every quest again).
+function Lore.PickFaction(faction)
+    wipe(gives)
+    if faction and faction ~= 0 then
+        EachGain(faction, function(id, amount) gives[id] = amount end)
+    end
+    picked = next(gives) and faction or 0
+    if ns.charDB then ns.charDB.rep = picked end
+end
+
+-- The faction picked, or nil.
+function Lore.Picked()
+    return picked ~= 0 and picked or nil
+end
+
+-- The reputation a quest gives with the faction picked (nil when it gives none, or none is picked).
+function Lore.Gives(id)
+    return gives[id]
+end
+
+-- Whether a quest is shown: it gives the picked faction reputation, or no faction is picked.
+function Lore.Shown(id)
+    return picked == 0 or gives[id] ~= nil
+end
+
+-- [zone] = { done, total } of the picked faction's quests this character can have (not locked out).
+function Lore.PickedCounts()
+    local counted = {}
+    for id in pairs(gives) do
+        local row = quests[id]
+        local state = row and Status(id)
+        if state and state ~= HIDDEN and state ~= LOCKED then
+            local tally = counted[row[F.zone]] or { 0, 0 }
+            counted[row[F.zone]] = tally
+            tally[2] = tally[2] + 1
+            if state == DONE then tally[1] = tally[1] + 1 end
+        end
+    end
+    return counted
 end

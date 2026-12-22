@@ -64,6 +64,7 @@ local CHAR_DEFAULTS = {
     gilded = {},         -- [the same keys] = when it turned gold
     met = {},            -- [questID] = true: learned quests this character has met
     turned = {},         -- [questID] = when it was turned in (since Lorebound was installed)
+    rep = 0,             -- the faction whose quests alone the journal and the map's "!" show (0: every quest)
     tracked = {},        -- [questID] = { q = quest, n = giver, m = map, x, y, ids = { creature IDs } } (Track.lua)
     seen = {},           -- [questID] = { o = offered, g = giver, n = giver's name, l = level, s = Lore.Signature,
                          -- v = the list's version, a = Lorebound's, u = lapses at the next level }: what its giver

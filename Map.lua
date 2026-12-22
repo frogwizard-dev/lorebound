@@ -82,7 +82,7 @@ end
 
 -- Whether a quest gets a "!": one you can pick up now, and of a kind the settings show.
 local function WantsPin(id, row, level, grey)
-    if ns.Lore.StatusOf(id) ~= ns.Lore.AVAILABLE then return false end
+    if ns.Lore.StatusOf(id) ~= ns.Lore.AVAILABLE or not ns.Lore.Shown(id) then return false end
     local name, group = ns.Lore.Zone(row[F.zone])
     if DUNGEON_GROUPS[group] and not ns.db.mapDungeons then return false end
     if not ns.db.mapPvP and IsPvP(row, name, group) then return false end
