@@ -1,5 +1,9 @@
 # Lorebound
 
+## 0.3.27
+
+- Quest list update: 12 quests added, 0 removed (4691 in all).
+
 ## 0.3.26
 
 - **Quests for one reputation**: pick a faction under the search box (or in the settings, on a gamepad) and the zone

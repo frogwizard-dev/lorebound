@@ -308,6 +308,9 @@ function ForeverQuestFixes:Load()
         [1049] = { -- Compendium of the Fallen
             [questKeys.requiredRaces] = raceIDs.ALL_HORDE - raceIDs.UNDEAD,
         },
+        [1070] = { -- On Guard in Stonetalon
+            [questKeys.breadcrumbForQuestId] = 0,
+        },
         [1079] = { -- Covert Ops - Alpha
             [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_OBJECT, l10n("Place the NG-5 Explosives (Blue)"), 0, {{"object", 19591}}}},
         },
@@ -315,7 +318,8 @@ function ForeverQuestFixes:Load()
             [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_OBJECT, l10n("Place the NG-5 Explosives (Red)"), 0, {{"object", 19600}}}},
         },
         [1085] = { -- On Guard in Stonetalon
-            [questKeys.preQuestSingle] = {},
+            [questKeys.preQuestSingle] = {1070},
+            [questKeys.breadcrumbs] = {},
         },
         [1086] = { -- The Flying Machine Airport
             [questKeys.triggerEnd] = {},
@@ -512,6 +516,9 @@ function ForeverQuestFixes:Load()
         [2783] = { -- Petty Squabbles
             [questKeys.nextQuestInChain] = 2801,
         },
+        [2841] = { -- Rig Wars
+            [questKeys.disabledByQuest] = 0,
+        },
         [2849] = { -- Wild Leather Vest
             [questKeys.exclusiveTo] = {82657},
         },
@@ -592,14 +599,28 @@ function ForeverQuestFixes:Load()
         [4490] = { -- Summon Felsteed
             [questKeys.breadcrumbs] = {3631,4487,4488,4489},
         },
+        [4506] = { -- Corrupted Sabers
+            [questKeys.triggerEnd] = {},
+            [questKeys.objectives] = {{{9937,nil,Questie.ICON_TYPE_TALK}}},
+        },
         [4729] = { -- Kibler's Exotic Pets
             [questKeys.extraObjectives] = {},
+        },
+        [4735] = { -- Egg Collection
+            [questKeys.objectives] = {nil,nil,{{12241}}},
         },
         [4763] = { -- The Blackwood Corrupted
             [questKeys.extraObjectives] = {
                 {nil, Questie.ICON_TYPE_OBJECT, l10n("Summon Xabraxxis once you have the required items from the Blackwood Stores."), 0, {{"object", 176705}}},
                 {nil, Questie.ICON_TYPE_SLAY, l10n("Kill Xabraxxis"), 0, {{"monster", 10373}}},
             },
+        },
+        [4771] = { -- Dawn's Gambit
+            [questKeys.preQuestSingle] = {5522},
+        },
+        [4882] = { -- Guarding Secrets
+            [questKeys.preQuestSingle] = {},
+            [questKeys.availableStartingWith] = 4721,
         },
         [4903] = { -- Warlord's Command
             [questKeys.availableStartingWith] = 98325,
@@ -614,6 +635,9 @@ function ForeverQuestFixes:Load()
         [5096] = { -- Scarlet Diversions
             [questKeys.triggerEnd] = {},
             [questKeys.objectives] = {nil,{{176210}}},
+        },
+        [5128] = { -- Words of the High Chief
+            [questKeys.nextQuestInChain] = 7741,
         },
         [5141] = { -- Dragonscale Leatherworking
             [questKeys.reputationReward] = {},
@@ -635,6 +659,9 @@ function ForeverQuestFixes:Load()
         },
         [5148] = { -- Tribal Leatherworking
             [questKeys.reputationReward] = {},
+        },
+        [5154] = { -- The Annals of Darrowshire
+            [questKeys.nextQuestInChain] = 5210,
         },
         [5226] = { -- Return to Chillwind Point
             [questKeys.nextQuestInChain] = 5237,
@@ -679,6 +706,9 @@ function ForeverQuestFixes:Load()
         [5511] = { -- The Key to Scholomance
             [questKeys.startedBy] = {{11057}},
             [questKeys.finishedBy] = {{11057}},
+        },
+        [5531] = { -- Betina Bigglezink
+            [questKeys.nextQuestInChain] = 0,
         },
         [5542] = { -- Demon Dogs
             [questKeys.nextQuestInChain] = 0,
@@ -751,6 +781,12 @@ function ForeverQuestFixes:Load()
         },
         [6133] = { -- The Ranger Lord's Behest
             [questKeys.disabledByQuest] = 5961,
+        },
+        [6146] = { -- Nathanos' Ruse
+            [questKeys.requiredSourceItems] = {15875},
+        },
+        [6382] = { -- The Ashenvale Hunt
+            [questKeys.availableUntilCompleted] = 0,
         },
         [6403] = { -- The Great Masquerade
             [questKeys.exclusiveTo] = {99435},
@@ -899,7 +935,14 @@ function ForeverQuestFixes:Load()
             [questKeys.exclusiveTo] = {7638,97174},
         },
         [7741] = { -- Praise from the Emerald Circle <NYI> <TXT>
-            [questKeys.requiredRaces] = raceIDs.NONE, -- Remove once blacklisting was moved
+            [questKeys.startedBy] = {{10920}},
+            [questKeys.finishedBy] = {{10920}},
+            [questKeys.requiredLevel] = 52,
+            [questKeys.questLevel] = 59,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.preQuestSingle] = {5128},
+            -- 6400 xp
         },
         [7790] = { -- River Ends
             [questKeys.name] = "River Ends",
@@ -932,6 +975,7 @@ function ForeverQuestFixes:Load()
         },
         [8152] = { -- Rapid Escape
             [questKeys.name] = "Rapid Escape",
+            [questKeys.finishedBy] = {{16284}},
             [questKeys.requiredLevel] = 53,
             [questKeys.questLevel] = 57,
             [questKeys.preQuestSingle] = {7790},
@@ -983,26 +1027,32 @@ function ForeverQuestFixes:Load()
         [8356] = { -- Flexing for Nougat
             [questKeys.objectivesText] = {"Do a flex emote at Innkeeper Allison, and in exchange you'll receive Stormwind Nougat!"},
         },
+        [8376] = { -- Armaments of War
+            [questKeys.requiredRaces] = raceIDs.NONE,
+        },
+        [8380] = { -- Armaments of War
+            [questKeys.requiredRaces] = raceIDs.NONE,
+        },
         [8409] = { -- Ruined Kegs
             [questKeys.requiredLevel] = 30,
         },
         [8414] = { -- Dispelling Evil
             [questKeys.preQuestSingle] = {},
         },
-        [8461] = { -- Deadwood of the North
-            [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD_AZSHARA,
+        [8467] = { -- Feathers for Nafien
+            [questKeys.zoneOrSort] = zoneIDs.TIMBERMAW_HOLD,
         },
-        [8464] = { -- Winterfall Activity
-            [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD_AZSHARA,
+        [8469] = { -- Beads for Salfa
+            [questKeys.zoneOrSort] = zoneIDs.TIMBERMAW_HOLD,
         },
         [8481] = { -- The Root of All Evil
-            [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD_AZSHARA,
+            [questKeys.zoneOrSort] = zoneIDs.TIMBERMAW_HOLD,
         },
         [8484] = { -- The Brokering of Peace
-            [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD_AZSHARA,
+            [questKeys.zoneOrSort] = zoneIDs.TIMBERMAW_HOLD,
         },
         [8485] = { -- The Brokering of Peace
-            [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD_AZSHARA,
+            [questKeys.zoneOrSort] = zoneIDs.TIMBERMAW_HOLD,
         },
         [8551] = { -- The Captain's Chest
             [questKeys.exclusiveTo] = {614},
@@ -1019,6 +1069,9 @@ function ForeverQuestFixes:Load()
         },
         [8762] = { -- Metzen the Reindeer
             [questKeys.objectives] = {{{15664,nil,Questie.ICON_TYPE_TALK}},nil,{{21211}}},
+        },
+        [8767] = { -- A Gently Shaken Gift
+            [questKeys.requiredClasses] = classIDs.NONE,
         },
         [8905] = { -- An Earnest Proposition
             [questKeys.exclusiveTo] = {8906,8907,8908,8909,8910,8911,8912,84147,84148,84149,84150,84151,84152,84153,84154,97447},
@@ -1086,6 +1139,9 @@ function ForeverQuestFixes:Load()
             [questKeys.startedBy] = {{230317}}, -- Mokvar
             [questKeys.preQuestSingle] = {84171,84172,84173,84174,84175,84176,84177,84178,97412}, -- any Horde "Just Compensation"
         },
+        [8945] = { -- Dead Man's Plea
+            [questKeys.objectives] = {{{16031,nil,Questie.ICON_TYPE_EVENT}}},
+        },
         [8951] = { -- Anthion's Parting Words
             -- Forever's Anthion gives 84179-84194, 97413 and 97449 instead; traces never show this Era ID offered.
             [questKeys.startedBy_remove] = {{16016}}, -- Anthion Harmon
@@ -1125,6 +1181,7 @@ function ForeverQuestFixes:Load()
             [questKeys.objectivesText] = {"Gather the Incendicite of Incendius, the Ember of Emberseer and the Ash of Asharell, along with a Hallowed Brazier, and return them to Bodley inside Blackrock Mountain."},
             [questKeys.objectives] = {nil,nil,{{21987},{21988},{279415},{22014}}}, -- Incendicite of Incendius, Ember of Emberseer, Ash of Asharell, Hallowed Brazier
             [questKeys.preQuestSingle] = {8960}, -- Bodley's Unfortunate Fate
+            [questKeys.extraObjectives] = {{nil, Questie.ICON_TYPE_OBJECT, l10n("Summon Executor Asharell"), 3, {{"object", 670359}}}},
         },
         [8962] = { -- Components of Importance
             -- Bodley assigns this by class, not at random: traces show only these classes taking it.
@@ -1188,15 +1245,19 @@ function ForeverQuestFixes:Load()
         },
         [8989] = { -- The Right Piece of Lord Valthalak's Amulet
             [questKeys.requiredClasses] = classIDs.DRUID + classIDs.PALADIN + classIDs.SHAMAN,
+            [questKeys.requiredSourceItems] = {22046}, -- not placing the other pieces here so they don't pop misleading map icons
         },
         [8990] = { -- The Right Piece of Lord Valthalak's Amulet
             [questKeys.requiredClasses] = classIDs.WARRIOR + classIDs.ROGUE,
+            [questKeys.requiredSourceItems] = {22046}, -- not placing the other pieces here so they don't pop misleading map icons
         },
         [8991] = { -- The Right Piece of Lord Valthalak's Amulet
             [questKeys.requiredClasses] = classIDs.MAGE + classIDs.PRIEST,
+            [questKeys.requiredSourceItems] = {22046}, -- not placing the other pieces here so they don't pop misleading map icons
         },
         [8992] = { -- The Right Piece of Lord Valthalak's Amulet
             [questKeys.requiredClasses] = classIDs.HUNTER + classIDs.WARLOCK,
+            [questKeys.requiredSourceItems] = {22046}, -- not placing the other pieces here so they don't pop misleading map icons
         },
         [8997] = { -- Back to the Beginning
             [questKeys.finishedBy] = {{230319}}, -- Deliana
@@ -2915,7 +2976,7 @@ function ForeverQuestFixes:Load()
         [86798] = { -- Timbermaw Reinforcements
             [questKeys.requiredLevel] = 47,
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.zoneOrSort] = zoneIDs.BLACKMAW_HOLD_AZSHARA,
+            [questKeys.zoneOrSort] = zoneIDs.TIMBERMAW_HOLD,
             [questKeys.requiredMinRep] = {factionIDs.TIMBERMAW_HOLD, 0},
         },
         [86799] = { -- Encroaching Corruption
@@ -3267,14 +3328,18 @@ function ForeverQuestFixes:Load()
             [questKeys.startedBy] = {{256386,256390}},
             [questKeys.finishedBy] = {{256386,256390}},
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.objectives] = {nil,nil,{{248765}}},
         },
         [91900] = { -- A Sealed Crate
             [questKeys.questLevel] = 60,
             [questKeys.startedBy] = {{256386,256390}},
             [questKeys.finishedBy] = {{256386,256390}},
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.objectives] = {nil,nil,{{248766}}},
         },
         [91901] = { -- A Sealed Crate
             [questKeys.questLevel] = 60,
@@ -3282,7 +3347,9 @@ function ForeverQuestFixes:Load()
             [questKeys.startedBy] = {{256386,256390}},
             [questKeys.finishedBy] = {{256386,256390}},
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.objectives] = {nil,nil,{{248767}}},
         },
         [91902] = { -- A Sealed Crate
             [questKeys.questLevel] = 60,
@@ -3290,7 +3357,9 @@ function ForeverQuestFixes:Load()
             [questKeys.startedBy] = {{256386,256390}},
             [questKeys.finishedBy] = {{256386,256390}},
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.objectives] = {nil,nil,{{248768}}},
         },
         [91903] = { -- A Sealed Crate
             [questKeys.questLevel] = 60,
@@ -3300,6 +3369,7 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.objectives] = {nil,nil,{{248769}}},
         },
         [91904] = { -- A Sealed Crate
             [questKeys.questLevel] = 60,
@@ -3307,7 +3377,9 @@ function ForeverQuestFixes:Load()
             [questKeys.startedBy] = {{256386,256390}},
             [questKeys.finishedBy] = {{256386,256390}},
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.objectives] = {nil,nil,{{248770}}},
         },
         [91905] = { -- A Sealed Crate
             [questKeys.questLevel] = 60,
@@ -3315,7 +3387,9 @@ function ForeverQuestFixes:Load()
             [questKeys.startedBy] = {{256386,256390}},
             [questKeys.finishedBy] = {{256386,256390}},
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.objectives] = {nil,nil,{{248771}}},
         },
         [91906] = { -- A Sealed Crate
             [questKeys.questLevel] = 60,
@@ -3323,7 +3397,9 @@ function ForeverQuestFixes:Load()
             [questKeys.startedBy] = {{256386,256390}},
             [questKeys.finishedBy] = {{256386,256390}},
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.objectives] = {nil,nil,{{248772}}},
         },
         [91907] = { -- A Sealed Crate
             [questKeys.name] = "A Sealed Crate",
@@ -3332,7 +3408,9 @@ function ForeverQuestFixes:Load()
             [questKeys.startedBy] = {{256386,256390}},
             [questKeys.finishedBy] = {{256386,256390}},
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.objectives] = {nil,nil,{{248773}}},
         },
         [91920] = { -- Wild Eyes
             [questKeys.preQuestSingle] = {430},
@@ -3377,6 +3455,7 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredLevel] = 55,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.zoneOrSort] = zoneIDs.UN_GORO_CRATER,
+            [questKeys.sourceItemId] = 275903,
         },
         [92064] = { -- Tree Free
             [questKeys.preQuestSingle] = {92702},
@@ -4260,7 +4339,9 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.preQuestSingle] = {93685},
+            [questKeys.nextQuestInChain] = 93686,
             [questKeys.zoneOrSort] = zoneIDs.BLASTED_LANDS,
+            [questKeys.triggerEnd] = {"Protect the draenei refugees as they pass through Kum'isha's rift", {[zoneIDs.BLASTED_LANDS] = {{51.99,35.6}}}},
         },
         [93574] = { -- Corpsefeeder's Carapace
             [questKeys.startedBy] = {nil,nil,{259893}},
@@ -4326,13 +4407,13 @@ function ForeverQuestFixes:Load()
         [93685] = { -- To Serve Kum'isha
             [questKeys.requiredLevel] = 45,
             [questKeys.preQuestSingle] = {93684},
-            [questKeys.nextQuestInChain] = 93686,
+            [questKeys.nextQuestInChain] = 93572,
             [questKeys.zoneOrSort] = zoneIDs.BLASTED_LANDS,
         },
         [93686] = { -- Kum'isha's Endeavors
             [questKeys.requiredLevel] = 45,
             [questKeys.requiredClasses] = classIDs.NONE,
-            [questKeys.preQuestSingle] = {93685},
+            [questKeys.preQuestSingle] = {93572},
             [questKeys.zoneOrSort] = zoneIDs.BLASTED_LANDS,
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
         },
@@ -5047,7 +5128,7 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredLevel] = 20,
         },
         [94316] = { -- Craftsman's Writ: Potion of Demonslaying
-            [questKeys.startedBy] = {{8379},nil,{264116}},
+            [questKeys.startedBy] = {nil,nil,{264116}},
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.requiredLevel] = 35,
         },
@@ -6817,14 +6898,20 @@ function ForeverQuestFixes:Load()
             [questKeys.objectives] = {{{263369}}},
         },
         [96075] = { -- In Demand - Blackrock Legal Records
-            [questKeys.exclusiveTo] = {96076,96088},
+            [questKeys.exclusiveTo] = {96076,96087,96088},
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
             [questKeys.questFlags] = questFlags.WEEKLY,
+            [questKeys.zoneOrSort] = zoneIDs.BOOTY_BAY,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.requiredRaces] = raceIDs.NONE,
         },
         [96076] = { -- In Demand - Ancient Elven Curiosities
-            [questKeys.exclusiveTo] = {96075,96088},
+            [questKeys.exclusiveTo] = {96075,96087,96088},
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
             [questKeys.questFlags] = questFlags.WEEKLY,
+            [questKeys.zoneOrSort] = zoneIDs.BOOTY_BAY,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.requiredRaces] = raceIDs.NONE,
         },
         [96077] = { -- Belle's Ring
             [questKeys.preQuestSingle] = {94832},
@@ -6852,12 +6939,28 @@ function ForeverQuestFixes:Load()
             [questKeys.objectives] = {{{263615}}},
             [questKeys.preQuestSingle] = {96084},
         },
+        [96087] = { -- In Demand - Plague Records
+            [questKeys.name] = "In Demand - Plague Records",
+            [questKeys.startedBy] = {{227853}},
+            [questKeys.finishedBy] = {{227853}},
+            [questKeys.requiredLevel] = 60,
+            [questKeys.questLevel] = 60,
+            [questKeys.objectivesText] = {"Acquire Headmaster's Records from Darkmaster Gandling, Grain Shipment Orders from Baron Rivendare, and Dathrohan's Correspondence from Grand Crusader Saidan Dathrohan, and bring them to Pix Xizzix in Booty Bay."},
+            [questKeys.objectives] = {nil, nil, {{272023}, {272024}, {272025}}},
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.zoneOrSort] = zoneIDs.BOOTY_BAY,
+            [questKeys.exclusiveTo] = {96075,96076,96088},
+            [questKeys.specialFlags] = specialFlags.REPEATABLE,
+            [questKeys.questFlags] = questFlags.WEEKLY,
+        },
         [96088] = { -- In Demand - Titan Relics
             [questKeys.name] = "In Demand - Titan Relics",
             [questKeys.requiredLevel] = 60,
             [questKeys.requiredRaces] = raceIDs.NONE,
-            [questKeys.zoneOrSort] = zoneIDs.STRANGLETHORN_VALE,
-            [questKeys.exclusiveTo] = {96075,96076},
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.zoneOrSort] = zoneIDs.BOOTY_BAY,
+            [questKeys.exclusiveTo] = {96075,96076,96087},
             [questKeys.specialFlags] = specialFlags.REPEATABLE,
             [questKeys.questFlags] = questFlags.WEEKLY,
         },
@@ -7120,6 +7223,7 @@ function ForeverQuestFixes:Load()
         [96422] = { -- Dust to Dust
             [questKeys.questLevel] = 60,
             [questKeys.requiredLevel] = 60,
+            [questKeys.requiredSkill] = {profKeys.ENCHANTING, 300},
         },
         [96435] = { -- A Fitting End
             [questKeys.triggerEnd] = {},
@@ -7754,6 +7858,8 @@ function ForeverQuestFixes:Load()
         },
         [97235] = { -- A Ring of Gems
             [questKeys.requiredLevel] = 60,
+            [questKeys.requiredMinRep] = {factionIDs.THE_WATCHERS,3000},
+            [questKeys.nextQuestInChain] = 97266,
         },
         [97237] = { -- Shelf Picked
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
@@ -7801,8 +7907,15 @@ function ForeverQuestFixes:Load()
             [questKeys.requiredRaces] = raceIDs.ALL_ALLIANCE,
         },
         [97266] = { -- First One's Free
+            [questKeys.startedBy] = {{266861}},
+            [questKeys.finishedBy] = {{266861}},
             [questKeys.questLevel] = 60,
             [questKeys.requiredLevel] = 60,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.preQuestSingle] = {97235},
+            [questKeys.requiredMinRep] = {factionIDs.THE_WATCHERS,9000},
+            [questKeys.zoneOrSort] = zoneIDs.WINTERSPRING,
         },
         [97267] = { -- Unsullied Owl Statuette
             [questKeys.requiredLevel] = 60,
@@ -7814,10 +7927,15 @@ function ForeverQuestFixes:Load()
             [questKeys.zoneOrSort] = 3217, -- The Maul
         },
         [97271] = { -- Maul or Nothing!
+            [questKeys.startedBy] = {{14395}},
+            [questKeys.finishedBy] = {{14395}},
             [questKeys.requiredLevel] = 55,
             [questKeys.questLevel] = 60,
             [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
             [questKeys.zoneOrSort] = 3217, -- The Maul
+            [questKeys.preQuestSingle] = {97270,99233,99234},
+            [questKeys.objectives] = {nil,nil,{{277558},{277556},{277557}}},
         },
         [97275] = { -- Whuut's the Rush
             [questKeys.preQuestSingle] = {97242},
@@ -7900,7 +8018,7 @@ function ForeverQuestFixes:Load()
             [questKeys.preQuestSingle] = {569},
         },
         [97404] = { -- Too Bad to Bear
-            [questKeys.preQuestSingle] = {97264},
+            [questKeys.preQuestGroup] = {97264,97403},
         },
         [97411] = { -- An Earnest Proposition (Horde Paladin)
             [questKeys.name] = "An Earnest Proposition",
@@ -9820,6 +9938,16 @@ function ForeverQuestFixes:Load()
             [questKeys.triggerEnd] = {"Escort Bareth Dawnstone out of Crusader's Outpost", {[zoneIDs.TIRISFAL_GLADES] = {{39,48.75}}}},
             [questKeys.requiredRaces] = raceIDs.ALL_HORDE,
         },
+        [99145] = { -- A Winter Veil Gift
+            [questKeys.name] = "A Winter Veil Gift",
+            [questKeys.startedBy] = {nil,{187236}},
+            [questKeys.finishedBy] = {nil,{187236}},
+            [questKeys.requiredLevel] = 1,
+            [questKeys.questLevel] = 1,
+            [questKeys.requiredRaces] = raceIDs.NONE,
+            [questKeys.requiredClasses] = classIDs.NONE,
+            [questKeys.zoneOrSort] = sortKeys.SEASONAL,
+        },
         [99152] = { -- As Above, So Below
             [questKeys.preQuestSingle] = {96896},
         },
@@ -10044,6 +10172,8 @@ function ForeverQuestFixes:Load()
             [questKeys.zoneOrSort] = 3217, -- The Maul
         },
         [99234] = { -- Brawl at the Maul
+            [questKeys.startedBy] = {nil,nil,{277558}},
+            [questKeys.finishedBy] = {{14395}},
             [questKeys.requiredLevel] = 55,
             [questKeys.requiredRaces] = raceIDs.NONE,
             [questKeys.requiredClasses] = classIDs.NONE,
@@ -10542,30 +10672,48 @@ function ForeverQuestFixes:LoadDynamic()
             [questKeys.zoneOrSort] = zoneIDs.UNDERCITY,
         },
         [91899] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
         },
         [91900] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
         },
         [91901] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
         },
         [91902] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
         },
         [91903] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
         },
         [91904] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
         },
         [91905] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
         },
         [91906] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
         },
         [91907] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
         },
         [92867] = { -- Ground to Keep
@@ -10574,6 +10722,8 @@ function ForeverQuestFixes:LoadDynamic()
             [questKeys.parentQuest] = 96786,
         },
         [93862] = { -- Crate Return
+            [questKeys.startedBy] = {{256386}},
+            [questKeys.finishedBy] = {{256386}},
             [questKeys.zoneOrSort] = zoneIDs.THE_BARRENS,
             [questKeys.reputationReward] = {{factionIDs.DUROTAR_SUPPLY_AND_LOGISTICS,50}},
         },
@@ -11043,6 +11193,9 @@ function ForeverQuestFixes:LoadDynamic()
         [97490] = { -- Halt the Hail
             [questKeys.reputationReward] = {},
         },
+        [98109] = { -- Bleeding Edge
+            [questKeys.nextQuestInChain] = 97988,
+        },
     }
 
     local questFixesAlliance = {
@@ -11373,33 +11526,53 @@ function ForeverQuestFixes:LoadDynamic()
             [questKeys.zoneOrSort] = zoneIDs.STORMWIND_CITY,
         },
         [91899] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
         },
         [91900] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
         },
         [91901] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
         },
         [91902] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
         },
         [91903] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
         },
         [91904] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
         },
         [91905] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
         },
         [91906] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
         },
         [91907] = { -- A Sealed Crate
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
         },
         [93862] = { -- Crate Return
+            [questKeys.startedBy] = {{256390}},
+            [questKeys.finishedBy] = {{256390}},
             [questKeys.zoneOrSort] = zoneIDs.REDRIDGE_MOUNTAINS,
             [questKeys.reputationReward] = {{factionIDs.AZEROTH_COMMERCE_AUTHORITY,50}},
         },
@@ -11856,6 +12029,9 @@ function ForeverQuestFixes:LoadDynamic()
         [97286] = { -- Research Access
             [questKeys.startedBy] = {{211033}},
             [questKeys.finishedBy] = {{211033}},
+        },
+        [98109] = { -- Bleeding Edge
+            [questKeys.nextQuestInChain] = 97987,
         },
     }
 

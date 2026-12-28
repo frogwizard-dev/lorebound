@@ -2,6 +2,9 @@
 -- the What's new box and page. Don't edit this: edit CHANGELOG.md.
 local _, ns = ...
 ns.news = {
+    { "0.3.27", [=[
+- Quest list update: 12 quests added, 0 removed (4691 in all).
+]=] },
     { "0.3.26", [=[
 - **Quests for one reputation**: pick a faction under the search box (or in the settings, on a gamepad) and the zone
   list, each zone's quests, the search and the world map's "!" keep to the quests that raise it, with each one's
@@ -14,16 +17,5 @@ ns.news = {
   the giver said, so nothing you haven't shared is lost however often you update.
 - **On a gamepad, hold D-pad left over a "!"** on the world map to see its chain and what it opens up, as Shift does
   with a mouse. The tooltip no longer says to click on a gamepad, as A moves the map instead.
-]=] },
-    { "0.3.24", [=[
-- **The world map's "!" and tracked quests' markers show over OpenMap's map.** With OpenMap installed, its stitched
-  world map covered them. Thanks to the player who reported it.
-- **A "!" on the world map tells you more**: point at one for the quest's objective, its step in its chain and how
-  many quests it opens up. Hold Shift for the whole chain (steps you've done ticked, this one marked) and the quests
-  that need it first. Thanks to the player who asked for it.
-- The What's new box now shows the weekly quest list updates too.
-- Escape closes the journal and the share window with a key handler of their own instead of the game's list of
-  windows to close, which ran Blizzard's other windows' closing as Lorebound's and could leave them blocked later.
-  Escape still closes them, but not in a fight, and the journal stays open when a Blizzard window opens.
 ]=] },
 }
